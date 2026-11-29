@@ -670,5 +670,10 @@
             Fixed fee transaction audit.
          </action>
       </release>
+      <release version="0.7.16" date="2026-11-29" description="Docker">
+         <action dev="bmg" type="add">
+            Testing production docker.
+         </action>
+      </release>
    </body>
 </document>
