@@ -37,6 +37,7 @@ import org.springframework.data.jpa.domain.Specification;
 import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.model.ActivityEntityConstants;
 import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.model.ActivityEntityMapper;
 import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.specification.ActivitySpecifications;
+import com.bernardomg.association.calendar.activity.domain.exception.MissingActivityException;
 import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
@@ -88,12 +89,14 @@ public final class JpaActivityRepository implements ActivityRepository {
 
     @Override
     public final void delete(final long number) {
-        final Optional<CalendarInfoEntity> calendar;
+        final Optional<CalendarInfoEntity>      calendar;
+        final Specification<CalendarInfoEntity> spec;
 
         log.debug("Deleting activity {}", number);
 
         // TODO: check the date is deleted
-        calendar = calendarInfoSpringRepository.findByNumber(number);
+        spec = ActivitySpecifications.number(number);
+        calendar = calendarInfoSpringRepository.findOne(spec);
         if (calendar.isPresent()) {
             calendarInfoSpringRepository.deleteById(calendar.get()
                 .getId());
@@ -106,11 +109,13 @@ public final class JpaActivityRepository implements ActivityRepository {
 
     @Override
     public final boolean exists(final long number) {
-        final boolean exists;
+        final boolean                           exists;
+        final Specification<CalendarInfoEntity> spec;
 
         log.debug("Checking if activity {} exists", number);
 
-        exists = calendarInfoSpringRepository.existsByNumber(number);
+        spec = ActivitySpecifications.number(number);
+        exists = calendarInfoSpringRepository.exists(spec);
 
         log.debug("Activity {} exists: {}", number, exists);
 
@@ -123,25 +128,17 @@ public final class JpaActivityRepository implements ActivityRepository {
         final org.springframework.data.domain.Page<CalendarInfoEntity> page;
         final org.springframework.data.domain.Page<Activity>           read;
         final Pageable                                                 pageable;
-        final Optional<Specification<CalendarInfoEntity>>              spec;
+        final Specification<CalendarInfoEntity>                        spec;
 
         log.debug("Finding activities with filter {}, pagination {} and sorting {}", filter, pagination, sorting);
 
         pageable = SpringPagination.toPageable(pagination, sorting);
         spec = ActivitySpecifications.filter(filter);
-        if (spec.isEmpty()) {
-            if (sorting.properties()
-                .isEmpty()) {
-                page = calendarInfoSpringRepository.findAllOrderByFirstDate(pageable);
-            } else {
-                page = calendarInfoSpringRepository.findAll(pageable);
-            }
-        } else if (sorting.properties()
+        if (sorting.properties()
             .isEmpty()) {
-            page = calendarInfoSpringRepository.findAll(spec.get()
-                .and(ActivitySpecifications.orderByFirstDate()), pageable);
+            page = calendarInfoSpringRepository.findAll(spec.and(ActivitySpecifications.orderByFirstDate()), pageable);
         } else {
-            page = calendarInfoSpringRepository.findAll(spec.get(), pageable);
+            page = calendarInfoSpringRepository.findAll(spec, pageable);
         }
         read = page.map(ActivityEntityMapper::toDomain);
 
@@ -152,11 +149,13 @@ public final class JpaActivityRepository implements ActivityRepository {
 
     @Override
     public final Optional<Activity> findOne(final Long number) {
-        final Optional<Activity> activity;
+        final Optional<Activity>                activity;
+        final Specification<CalendarInfoEntity> spec;
 
         log.debug("Finding activity with number {}", number);
 
-        activity = calendarInfoSpringRepository.findByNumber(number)
+        spec = ActivitySpecifications.number(number);
+        activity = calendarInfoSpringRepository.findOne(spec)
             .map(ActivityEntityMapper::toDomain);
 
         log.debug("Found activity with number {}: {}", number, activity);
@@ -166,21 +165,25 @@ public final class JpaActivityRepository implements ActivityRepository {
 
     @Override
     public final Activity save(final Activity activity) {
-        final Optional<CalendarInfoEntity> existing;
-        final CalendarInfoEntity           entity;
-        final List<CalendarDateEntity>     createdDates;
-        final CalendarInfoEntity           created;
-        final Activity                     saved;
-        final Long                         number;
+        final Optional<CalendarInfoEntity>      existing;
+        final CalendarInfoEntity                entity;
+        final List<CalendarDateEntity>          createdDates;
+        final CalendarInfoEntity                created;
+        final Activity                          saved;
+        final Long                              number;
+        final Specification<CalendarInfoEntity> spec;
 
         log.debug("Saving activity {}", activity);
 
         entity = ActivityEntityMapper.toEntity(activity);
 
-        existing = calendarInfoSpringRepository.findByNumber(activity.number());
+        spec = ActivitySpecifications.number(activity.number());
+        existing = calendarInfoSpringRepository.findOne(spec);
         if (existing.isPresent()) {
             entity.setId(existing.get()
                 .getId());
+        } else if (calendarInfoSpringRepository.existsByNumber(activity.number())) {
+            throw new MissingActivityException(activity.number());
         } else {
             number = calendarInfoSpringRepository.findNextNumber();
             entity.setNumber(number);

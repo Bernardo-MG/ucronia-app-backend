@@ -27,7 +27,6 @@ package com.bernardomg.association.calendar.activity.adapter.inbound.jpa.specifi
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BinaryOperator;
 
 import org.springframework.data.jpa.domain.Specification;
 
@@ -42,7 +41,7 @@ import jakarta.persistence.criteria.Subquery;
 
 public final class ActivitySpecifications {
 
-    public static final Optional<Specification<CalendarInfoEntity>> filter(final ActivityFilter filter) {
+    public static final Specification<CalendarInfoEntity> filter(final ActivityFilter filter) {
         final Optional<Specification<CalendarInfoEntity>> fromSpec;
         final Optional<Specification<CalendarInfoEntity>> toSpec;
 
@@ -55,7 +54,11 @@ public final class ActivitySpecifications {
             .stream()
             .filter(Optional::isPresent)
             .map(Optional::get)
-            .reduce((BinaryOperator<Specification<CalendarInfoEntity>>) Specification::and);
+            .reduce(activity(), Specification::and);
+    }
+
+    public static final Specification<CalendarInfoEntity> number(final long number) {
+        return activity().and((root, query, cb) -> cb.equal(root.get("number"), number));
     }
 
     public static final Specification<CalendarInfoEntity> orderByFirstDate() {
@@ -70,6 +73,10 @@ public final class ActivitySpecifications {
 
             return cb.conjunction();
         };
+    }
+
+    private static final Specification<CalendarInfoEntity> activity() {
+        return (root, query, cb) -> cb.equal(root.type(), CalendarInfoEntity.class);
     }
 
     private static final Specification<CalendarInfoEntity> endingOnOrAfter(final Instant date) {
