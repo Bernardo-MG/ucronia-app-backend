@@ -12,7 +12,6 @@ import org.springframework.test.context.jdbc.Sql;
 
 @Sql("/db/queries/calendarInfo/activity.sql")
 @Sql("/db/queries/calendarDate/multiple_day_out_of_order.sql")
-@Sql("/db/queries/calendarInfo/relationship_multiple_date.sql")
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Retention(RetentionPolicy.RUNTIME)
 @Documented

@@ -25,6 +25,7 @@
 package com.bernardomg.association.calendar.activity.adapter.inbound.jpa.model;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
@@ -47,6 +48,8 @@ public final class ActivityEntityMapper {
 
         dates = entity.getCalendarDates()
             .stream()
+            .sorted(Comparator.comparing(CalendarDateEntity::getStart)
+                .thenComparing(CalendarDateEntity::getEnd))
             .map(ActivityEntityMapper::toDomain)
             .toList();
 

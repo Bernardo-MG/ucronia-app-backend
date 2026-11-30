@@ -36,9 +36,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
@@ -48,21 +52,26 @@ import jakarta.persistence.Transient;
 public class CalendarDateEntity implements Serializable {
 
     @Transient
-    private static final long serialVersionUID = 370515764532595412L;
+    private static final long  serialVersionUID = 370515764532595412L;
 
     @Embedded
-    private AuditMetadata     audit            = new AuditMetadata();
+    private AuditMetadata      audit            = new AuditMetadata();
 
-    @Column(name = "end_date")
-    private Instant           end;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "calendar_info_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_calendar_dates_calendar_info"))
+    private CalendarInfoEntity calendarInfo;
+
+    @Column(name = "end_date", nullable = false)
+    private Instant            end;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, unique = true)
-    private Long              id;
+    private Long               id;
 
     @Column(name = "start_date", nullable = false)
-    private Instant           start;
+    private Instant            start;
 
     @Override
     public boolean equals(final Object obj) {
@@ -72,11 +81,15 @@ public class CalendarDateEntity implements Serializable {
         if (!(obj instanceof final CalendarDateEntity other)) {
             return false;
         }
-        return Objects.equals(id, other.id);
+        return (id != null) && Objects.equals(id, other.id);
     }
 
     public AuditMetadata getAudit() {
         return audit;
+    }
+
+    public CalendarInfoEntity getCalendarInfo() {
+        return calendarInfo;
     }
 
     public Instant getEnd() {
@@ -93,11 +106,15 @@ public class CalendarDateEntity implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return CalendarDateEntity.class.hashCode();
     }
 
     public void setAudit(final AuditMetadata audit) {
         this.audit = audit;
+    }
+
+    public void setCalendarInfo(final CalendarInfoEntity calendarInfo) {
+        this.calendarInfo = calendarInfo;
     }
 
     public void setEnd(final Instant end) {

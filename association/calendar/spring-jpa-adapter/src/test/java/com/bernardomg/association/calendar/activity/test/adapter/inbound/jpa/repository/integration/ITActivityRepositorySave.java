@@ -45,7 +45,8 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("activities")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
+                "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "audit")
             .containsExactly(CalendarInfoEntities.publishedWithMultipleDays());
     }
 
@@ -65,7 +66,7 @@ class ITActivityRepositorySave {
         Assertions.assertThat(created)
             .as("created")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(activity);
     }
 
@@ -86,7 +87,8 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("activities")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
+                "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "audit")
             .containsExactly(CalendarInfoEntities.published());
     }
 
@@ -106,7 +108,7 @@ class ITActivityRepositorySave {
         Assertions.assertThat(created)
             .as("created")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(Activities.singleDay());
     }
 
@@ -128,7 +130,8 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("activities")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
+                "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "audit")
             .containsExactly(CalendarInfoEntities.titleChangePublished());
     }
 
@@ -149,7 +152,7 @@ class ITActivityRepositorySave {
         Assertions.assertThat(created)
             .as("created")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(Activities.titleChange());
     }
 

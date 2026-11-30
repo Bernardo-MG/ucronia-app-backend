@@ -33,7 +33,6 @@ import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.reposito
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
-import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarDateSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
@@ -46,11 +45,10 @@ public class AssociationActivityAutoConfiguration {
 
     @Bean("activityRepository")
     public ActivityRepository getActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepository,
-            final CalendarDateSpringRepository calendarDateSpringRepository,
             final CalendarTypeSpringRepository calendarTypeSpringRepository,
             final CalendarStatusSpringRepository calendarStatusSpringRepository) {
-        return new JpaActivityRepository(calendarInfoSpringRepository, calendarDateSpringRepository,
-            calendarTypeSpringRepository, calendarStatusSpringRepository);
+        return new JpaActivityRepository(calendarInfoSpringRepository, calendarTypeSpringRepository,
+            calendarStatusSpringRepository);
     }
 
     @Bean("activityService")

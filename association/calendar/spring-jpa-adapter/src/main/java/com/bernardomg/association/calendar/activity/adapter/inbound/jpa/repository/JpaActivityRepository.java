@@ -25,7 +25,6 @@
 package com.bernardomg.association.calendar.activity.adapter.inbound.jpa.repository;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -41,11 +40,9 @@ import com.bernardomg.association.calendar.activity.domain.exception.MissingActi
 import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
-import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarDateEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarStatusEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarTypeEntity;
-import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarDateSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
@@ -67,8 +64,6 @@ public final class JpaActivityRepository implements ActivityRepository {
      */
     private static final Logger                  log = LoggerFactory.getLogger(JpaActivityRepository.class);
 
-    private final CalendarDateSpringRepository   calendarDateSpringRepository;
-
     private final CalendarInfoSpringRepository   calendarInfoSpringRepository;
 
     private final CalendarStatusSpringRepository calendarStatusSpringRepository;
@@ -76,13 +71,11 @@ public final class JpaActivityRepository implements ActivityRepository {
     private final CalendarTypeSpringRepository   calendarTypeSpringRepository;
 
     public JpaActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepo,
-            final CalendarDateSpringRepository calendarDateSpringRepo,
             final CalendarTypeSpringRepository calendarTypeSpringRepo,
             final CalendarStatusSpringRepository calendarStatusSpringRepo) {
         super();
 
         calendarInfoSpringRepository = Objects.requireNonNull(calendarInfoSpringRepo);
-        calendarDateSpringRepository = Objects.requireNonNull(calendarDateSpringRepo);
         calendarTypeSpringRepository = Objects.requireNonNull(calendarTypeSpringRepo);
         calendarStatusSpringRepository = Objects.requireNonNull(calendarStatusSpringRepo);
     }
@@ -94,7 +87,6 @@ public final class JpaActivityRepository implements ActivityRepository {
 
         log.debug("Deleting activity {}", number);
 
-        // TODO: check the date is deleted
         spec = ActivitySpecifications.number(number);
         calendar = calendarInfoSpringRepository.findOne(spec);
         if (calendar.isPresent()) {
@@ -167,7 +159,7 @@ public final class JpaActivityRepository implements ActivityRepository {
     public final Activity save(final Activity activity) {
         final Optional<CalendarInfoEntity>      existing;
         final CalendarInfoEntity                entity;
-        final List<CalendarDateEntity>          createdDates;
+        final CalendarInfoEntity                mapped;
         final CalendarInfoEntity                created;
         final Activity                          saved;
         final Long                              number;
@@ -175,24 +167,24 @@ public final class JpaActivityRepository implements ActivityRepository {
 
         log.debug("Saving activity {}", activity);
 
-        entity = ActivityEntityMapper.toEntity(activity);
+        mapped = ActivityEntityMapper.toEntity(activity);
 
         spec = ActivitySpecifications.number(activity.number());
         existing = calendarInfoSpringRepository.findOne(spec);
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
+            entity = existing.get();
+            entity.setTitle(mapped.getTitle());
+            entity.setDescription(mapped.getDescription());
+            entity.setLocation(mapped.getLocation());
+            entity.setImage(mapped.getImage());
+            entity.setCalendarDates(mapped.getCalendarDates());
         } else if (calendarInfoSpringRepository.existsByNumber(activity.number())) {
             throw new MissingActivityException(activity.number());
         } else {
+            entity = mapped;
             number = calendarInfoSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
-
-        // TODO: shouldn't be needed
-        createdDates = calendarDateSpringRepository.saveAll(entity.getCalendarDates());
-
-        entity.setCalendarDates(createdDates);
 
         setType(entity);
         setStatus(entity, CalendarStatus.PUBLISHED);

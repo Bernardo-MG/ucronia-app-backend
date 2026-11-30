@@ -26,6 +26,7 @@ package com.bernardomg.association.calendar.adapter.inbound.jpa.model;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Set;
@@ -34,6 +35,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -49,6 +51,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -60,17 +63,18 @@ import jakarta.persistence.Transient;
 public class CalendarInfoEntity implements Serializable {
 
     @Transient
-    private static final long              serialVersionUID = 4603617058960663867L;
+    private static final long serialVersionUID = 4603617058960663867L;
+
+    private static boolean sameDate(final CalendarDateEntity first, final CalendarDateEntity second) {
+        return Objects.equals(first.getStart(), second.getStart()) && Objects.equals(first.getEnd(), second.getEnd());
+    }
 
     @Embedded
-    private AuditMetadata                  audit            = new AuditMetadata();
+    private AuditMetadata                  audit         = new AuditMetadata();
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(schema = "calendar", name = "calendar_info_dates",
-            joinColumns = @JoinColumn(name = "calendar_info_id", nullable = false),
-            inverseJoinColumns = @JoinColumn(name = "calendar_date_id", nullable = false))
+    @OneToMany(mappedBy = "calendarInfo", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("start, end ASC")
-    private Collection<CalendarDateEntity> calendarDates;
+    private final Collection<CalendarDateEntity> calendarDates = new ArrayList<>();
 
     @Column(name = "description", length = 200)
     private String                         description;
@@ -178,7 +182,23 @@ public class CalendarInfoEntity implements Serializable {
     }
 
     public void setCalendarDates(final Collection<CalendarDateEntity> calendarDates) {
-        this.calendarDates = calendarDates;
+        // Retain existing occurrences when their dates have not changed.
+        this.calendarDates.removeIf(existing -> {
+            if (calendarDates.stream()
+                .anyMatch(date -> sameDate(existing, date))) {
+                return false;
+            }
+            existing.setCalendarInfo(null);
+            return true;
+        });
+
+        for (final CalendarDateEntity date : calendarDates) {
+            if (this.calendarDates.stream()
+                .noneMatch(existing -> sameDate(existing, date))) {
+                date.setCalendarInfo(this);
+                this.calendarDates.add(date);
+            }
+        }
     }
 
     public void setDescription(final String description) {

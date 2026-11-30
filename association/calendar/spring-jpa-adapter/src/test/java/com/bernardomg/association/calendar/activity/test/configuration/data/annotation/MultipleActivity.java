@@ -12,7 +12,6 @@ import org.springframework.test.context.jdbc.Sql;
 
 @Sql("/db/queries/calendarInfo/multiple_activity.sql")
 @Sql("/db/queries/calendarDate/multiple.sql")
-@Sql("/db/queries/calendarInfo/relationship_multiple.sql")
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
