@@ -324,32 +324,6 @@ databaseChangeLog:
 
         - createTable:
             schemaName: calendar
-            tableName: calendar_info_calendar_status
-            columns:
-              - column:
-                  name: calendar_info_id
-                  type: bigint
-                  constraints:
-                    nullable: false
-                    foreignKeyName: fk_calendar_info_calendar_status_calendar_info
-                    references: calendar.calendar_info(id)
-                    deleteCascade: true
-              - column:
-                  name: calendar_status_id
-                  type: bigint
-                  constraints:
-                    nullable: false
-                    foreignKeyName: fk_calendar_info_calendar_status_calendar_status
-                    references: calendar.calendar_status(id)
-                    deleteCascade: true
-        - addPrimaryKey:
-            schemaName: calendar
-            tableName: calendar_info_calendar_status
-            columnNames: calendar_info_id, calendar_status_id
-            constraintName: pk_calendar_info_calendar_status
-
-        - createTable:
-            schemaName: calendar
             tableName: calendar_info_dates
             columns:
               - column:
