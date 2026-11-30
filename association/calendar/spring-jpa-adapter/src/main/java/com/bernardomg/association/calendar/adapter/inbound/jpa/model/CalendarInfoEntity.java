@@ -70,48 +70,48 @@ public class CalendarInfoEntity implements Serializable {
     }
 
     @Embedded
-    private AuditMetadata                  audit         = new AuditMetadata();
+    private AuditMetadata                        audit         = new AuditMetadata();
 
     @OneToMany(mappedBy = "calendarInfo", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("start, end ASC")
     private final Collection<CalendarDateEntity> calendarDates = new ArrayList<>();
 
     @Column(name = "description", length = 200)
-    private String                         description;
+    private String                               description;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, unique = true)
-    private Long                           id;
+    private Long                                 id;
 
     @Column(name = "image", length = 200)
-    private String                         image;
+    private String                               image;
 
     @Column(name = "location", length = 200)
-    private String                         location;
+    private String                               location;
 
     @Column(name = "number", nullable = false, unique = true)
-    private Long                           number;
+    private Long                                 number;
 
     @Embedded
-    private CalendarInfoRecurrence         recurrence;
+    private CalendarInfoRecurrence               recurrence;
 
     @Column(name = "start_date")
-    private Instant                        start;
+    private Instant                              start;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "calendar_status_id", nullable = false,
             foreignKey = @ForeignKey(name = "fk_calendar_info_calendar_status"))
-    private CalendarStatusEntity           status;
+    private CalendarStatusEntity                 status;
 
     @Column(name = "title", length = 100)
-    private String                         title;
+    private String                               title;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(schema = "calendar", name = "calendar_info_types",
             joinColumns = @JoinColumn(name = "calendar_info_id", nullable = false),
             inverseJoinColumns = @JoinColumn(name = "calendar_type_id", nullable = false))
-    private Set<CalendarTypeEntity>        types;
+    private Set<CalendarTypeEntity>              types;
 
     @Override
     public boolean equals(final Object obj) {

@@ -2,14 +2,14 @@
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
 import java.util.List;
-import java.util.Map;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.data.domain.Sort;
 
 import com.bernardomg.association.calendar.TestApplication;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
@@ -18,33 +18,38 @@ import com.bernardomg.association.calendar.activity.test.configuration.data.anno
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.SingleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityConstants;
-import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarDateEntity;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarDateSpringRepository;
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
 import com.bernardomg.test.annotation.IntegrationTest;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
 @DisplayName("ActivityRepository - date ownership")
 class ITActivityRepositoryDateOwnership {
 
+    private static Tuple dateData(final CalendarDateEntity date) {
+        final AuditMetadata audit;
+
+        audit = date.getAudit();
+        if (audit == null) {
+            return Tuple.tuple(date.getId(), date.getStart(), date.getEnd(), null, null, null, null);
+        }
+        return Tuple.tuple(date.getId(), date.getStart(), date.getEnd(), audit.getCreatedAt(), audit.getCreatedById(),
+            audit.getUpdatedAt(), audit.getUpdatedById());
+    }
+
     @Autowired
-    private JdbcTemplate                 jdbcTemplate;
+    private CalendarDateSpringRepository dateRepository;
+
+    @PersistenceContext
+    private EntityManager                entityManager;
 
     @Autowired
     private ActivityRepository           repository;
-
-    @Autowired
-    private CalendarInfoSpringRepository springRepository;
-
-    private List<Map<String, Object>> readDates(final long number) {
-        return jdbcTemplate.queryForList("""
-                SELECT date.id, date.start_date, date.end_date, date.created_at, date.created_by,
-                       date.updated_at, date.updated_by
-                FROM calendar.calendar_dates date
-                JOIN calendar.calendar_info info ON info.id = date.calendar_info_id
-                WHERE info.number = ?
-                ORDER BY date.start_date, date.end_date
-                """, number);
-    }
 
     @Test
     @DisplayName("When deleting an activity, then its dates are also deleted")
@@ -52,10 +57,11 @@ class ITActivityRepositoryDateOwnership {
     void testDelete_RemovesDates() {
         // WHEN
         repository.delete(ActivityConstants.NUMBER);
-        springRepository.flush();
+        dateRepository.flush();
 
         // THEN
-        Assertions.assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM calendar.calendar_dates", Long.class))
+        Assertions.assertThat(dateRepository.count())
+            .as("dates")
             .isZero();
     }
 
@@ -63,21 +69,26 @@ class ITActivityRepositoryDateOwnership {
     @DisplayName("When adding dates, then the unchanged date is retained")
     @SingleDayActivity
     void testSave_AddsDates() {
-        final List<Map<String, Object>> dates;
+        final List<CalendarDateEntity> dates;
+        final Tuple                    original;
 
         // GIVEN
-        dates = readDates(ActivityConstants.NUMBER);
+        dates = dateRepository.findAll();
         Assertions.assertThat(dates)
             .hasSize(1);
+        original = dateData(dates.getFirst());
 
         // WHEN
         repository.save(Activities.multipleDay());
-        springRepository.flush();
+        dateRepository.flush();
+        entityManager.clear();
 
         // THEN
-        Assertions.assertThat(readDates(ActivityConstants.NUMBER))
+        Assertions.assertThat(dateRepository.findAll())
+            .as("dates")
             .hasSize(5)
-            .containsAll(dates);
+            .extracting(ITActivityRepositoryDateOwnership::dateData)
+            .contains(original);
     }
 
     @Test
@@ -87,53 +98,66 @@ class ITActivityRepositoryDateOwnership {
 
         // WHEN
         activity = repository.save(Activities.multipleDay());
-        springRepository.flush();
+        dateRepository.flush();
+        entityManager.clear();
 
         // THEN
-        Assertions.assertThat(readDates(activity.number()))
-            .hasSize(5);
+        Assertions.assertThat(dateRepository.findAll())
+            .as("dates")
+            .hasSize(5)
+            .extracting(date -> date.getCalendarInfo()
+                .getNumber())
+            .containsOnly(activity.number());
     }
 
     @Test
     @DisplayName("When removing dates, then the orphan rows are deleted and the unchanged date is retained")
     @MultipleDayActivity
     void testSave_RemovesOrphans() {
-        final List<Map<String, Object>> dates;
+        final List<CalendarDateEntity> dates;
+        final Tuple                    original;
 
         // GIVEN
-        dates = readDates(ActivityConstants.NUMBER);
+        dates = dateRepository.findAll(Sort.by("start", "end"));
         Assertions.assertThat(dates)
             .hasSize(5);
+        original = dateData(dates.getFirst());
 
         // WHEN
         repository.save(Activities.singleDay());
-        springRepository.flush();
+        dateRepository.flush();
+        entityManager.clear();
 
         // THEN
-        Assertions.assertThat(readDates(ActivityConstants.NUMBER))
-            .containsExactly(dates.getFirst());
-        Assertions.assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM calendar.calendar_dates", Long.class))
-            .isEqualTo(1L);
+        Assertions.assertThat(dateRepository.findAll())
+            .as("dates")
+            .extracting(ITActivityRepositoryDateOwnership::dateData)
+            .containsExactly(original);
     }
 
     @Test
     @DisplayName("When changing only the title, then date IDs and audit information are retained")
     @SingleDayActivity
     void testSave_RetainsUnchangedDates() {
-        final List<Map<String, Object>> dates;
+        final List<CalendarDateEntity> dates;
+        final Tuple                    original;
 
         // GIVEN
-        dates = readDates(ActivityConstants.NUMBER);
+        dates = dateRepository.findAll();
         Assertions.assertThat(dates)
             .hasSize(1);
+        original = dateData(dates.getFirst());
 
         // WHEN
         repository.save(Activities.titleChange());
-        springRepository.flush();
+        dateRepository.flush();
+        entityManager.clear();
 
         // THEN
-        Assertions.assertThat(readDates(ActivityConstants.NUMBER))
-            .containsExactlyElementsOf(dates);
+        Assertions.assertThat(dateRepository.findAll())
+            .as("dates")
+            .extracting(ITActivityRepositoryDateOwnership::dateData)
+            .containsExactly(original);
     }
 
 }
