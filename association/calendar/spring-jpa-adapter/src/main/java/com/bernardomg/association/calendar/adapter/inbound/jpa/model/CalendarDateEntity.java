@@ -28,23 +28,30 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.util.Objects;
 
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
-/**
- * TODO: creation and edition dates
- */
 @Entity(name = "CalendarDate")
 @Table(schema = "calendar", name = "calendar_dates")
+@EntityListeners(AuditingEntityListener.class)
 public class CalendarDateEntity implements Serializable {
 
     @Transient
     private static final long serialVersionUID = 370515764532595412L;
+
+    @Embedded
+    private AuditMetadata     audit            = new AuditMetadata();
 
     @Column(name = "end_date")
     private Instant           end;
@@ -68,6 +75,10 @@ public class CalendarDateEntity implements Serializable {
         return Objects.equals(id, other.id);
     }
 
+    public AuditMetadata getAudit() {
+        return audit;
+    }
+
     public Instant getEnd() {
         return end;
     }
@@ -83,6 +94,10 @@ public class CalendarDateEntity implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hash(id);
+    }
+
+    public void setAudit(final AuditMetadata audit) {
+        this.audit = audit;
     }
 
     public void setEnd(final Instant end) {
