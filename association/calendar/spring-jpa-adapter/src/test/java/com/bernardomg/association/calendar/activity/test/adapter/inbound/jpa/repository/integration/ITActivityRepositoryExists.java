@@ -11,6 +11,8 @@ import com.bernardomg.association.calendar.TestApplication;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.SingleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityConstants;
+import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
+import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGameConstants;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
@@ -47,6 +49,20 @@ class ITActivityRepositoryExists {
         // THEN
         Assertions.assertThat(exists)
             .as("exists")
+            .isFalse();
+    }
+
+    @Test
+    @DisplayName("When checking whether a scheduled game exists as an activity, then it is not found")
+    @WeeklyScheduledGame
+    void testExists_ScheduledGame() {
+        final Boolean exists;
+
+        // WHEN
+        exists = repository.exists(ScheduledGameConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(exists)
             .isFalse();
     }
 

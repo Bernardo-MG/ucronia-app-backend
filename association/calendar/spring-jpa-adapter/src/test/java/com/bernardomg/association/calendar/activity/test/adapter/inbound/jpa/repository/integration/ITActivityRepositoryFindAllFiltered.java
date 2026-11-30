@@ -17,6 +17,7 @@ import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.MultipleActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
+import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
 import com.bernardomg.association.calendar.test.configuration.factory.CalendarDateConstants;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
@@ -97,6 +98,27 @@ class ITActivityRepositoryFindAllFiltered {
             .containsExactlyInAnyOrder(Activities.forNumberAndMonth(10L, Month.JANUARY),
                 Activities.forNumberAndMonth(11L, Month.JANUARY), Activities.forNumberAndMonth(12L, Month.JANUARY),
                 Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY));
+    }
+
+    @Test
+    @DisplayName("When filtering past activities, then scheduled games without dates are excluded")
+    @WeeklyScheduledGame
+    void testFindAll_ScheduledGame() {
+        final Page<Activity> activities;
+        final Activity       activity;
+        final ActivityFilter filter;
+
+        // GIVEN
+        activity = repository.save(Activities.forNumberAndMonth(11L, Month.JANUARY));
+        filter = new ActivityFilter(Optional.empty(), Optional.of(CalendarDateConstants.END));
+
+        // WHEN
+        activities = repository.findAll(filter, new Pagination(1, 10), Sorting.unsorted());
+
+        // THEN
+        Assertions.assertThat(activities.content())
+            .extracting(Activity::number)
+            .containsExactly(activity.number());
     }
 
     @Test

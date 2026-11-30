@@ -21,6 +21,8 @@ import com.bernardomg.association.calendar.activity.test.configuration.data.anno
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.SingleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityConstants;
+import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
+import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGameConstants;
 import com.bernardomg.association.calendar.test.configuration.factory.CalendarDateConstants;
 import com.bernardomg.test.annotation.IntegrationTest;
 
@@ -146,6 +148,20 @@ class ITActivityRepositoryFindOne {
         // THEN
         Assertions.assertThat(activity)
             .as("When there is no activity, then nothing is returned")
+            .isEmpty();
+    }
+
+    @Test
+    @DisplayName("When reading a scheduled game as an activity, then nothing is returned")
+    @WeeklyScheduledGame
+    void testFindOne_ScheduledGame() {
+        final Optional<Activity> activity;
+
+        // WHEN
+        activity = repository.findOne(ScheduledGameConstants.NUMBER);
+
+        // WHEN / THEN
+        Assertions.assertThat(activity)
             .isEmpty();
     }
 

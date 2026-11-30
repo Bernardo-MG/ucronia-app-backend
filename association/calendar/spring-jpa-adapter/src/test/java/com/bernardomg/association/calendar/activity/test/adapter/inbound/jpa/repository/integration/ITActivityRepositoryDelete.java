@@ -9,9 +9,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.calendar.TestApplication;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
+import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.MultipleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.SingleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityConstants;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarDateSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
+import com.bernardomg.association.calendar.game.domain.repository.ScheduledGameRepository;
+import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
+import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGameConstants;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
@@ -20,7 +25,13 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITActivityRepositoryDelete {
 
     @Autowired
+    private CalendarDateSpringRepository dateRepository;
+
+    @Autowired
     private ActivityRepository           repository;
+
+    @Autowired
+    private ScheduledGameRepository      scheduledGameRepository;
 
     @Autowired
     private CalendarInfoSpringRepository springRepository;
@@ -38,6 +49,19 @@ class ITActivityRepositoryDelete {
     }
 
     @Test
+    @DisplayName("When deleting an activity, then its dates are also deleted")
+    @MultipleDayActivity
+    void testDelete_RemovesDates() {
+        // WHEN
+        repository.delete(ActivityConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(dateRepository.findAll())
+            .as("dates")
+            .isEmpty();
+    }
+
+    @Test
     @DisplayName("When the activity exists, then it is removed")
     @SingleDayActivity
     void testDelete_RemovesEntity() {
@@ -48,6 +72,18 @@ class ITActivityRepositoryDelete {
         Assertions.assertThat(springRepository.count())
             .as("activities")
             .isZero();
+    }
+
+    @Test
+    @DisplayName("When deleting a scheduled game as an activity, then the game is retained")
+    @WeeklyScheduledGame
+    void testDelete_ScheduledGame() {
+        // WHEN
+        repository.delete(ScheduledGameConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(scheduledGameRepository.exists(ScheduledGameConstants.NUMBER))
+            .isTrue();
     }
 
 }

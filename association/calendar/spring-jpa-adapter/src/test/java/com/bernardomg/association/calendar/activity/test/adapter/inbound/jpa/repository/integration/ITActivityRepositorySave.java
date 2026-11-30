@@ -1,6 +1,9 @@
 
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Month;
+import java.util.List;
+
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -8,12 +11,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.calendar.TestApplication;
+import com.bernardomg.association.calendar.activity.domain.exception.MissingActivityException;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
+import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.MultipleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.SingleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
+import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityConstants;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarDateEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoEntity;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarDateSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
+import com.bernardomg.association.calendar.game.domain.repository.ScheduledGameRepository;
+import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
+import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGameConstants;
+import com.bernardomg.association.calendar.test.factory.CalendarDateEntities;
 import com.bernardomg.association.calendar.test.factory.CalendarInfoEntities;
 import com.bernardomg.test.annotation.IntegrationTest;
 
@@ -23,10 +35,64 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITActivityRepositorySave {
 
     @Autowired
+    private CalendarDateSpringRepository dateRepository;
+
+    @Autowired
     private ActivityRepository           repository;
 
     @Autowired
+    private ScheduledGameRepository      scheduledGameRepository;
+
+    @Autowired
     private CalendarInfoSpringRepository springRepository;
+
+    @Test
+    @DisplayName("When adding dates, then the unchanged date is retained")
+    @SingleDayActivity
+    void testSave_AddsDates() {
+        final List<CalendarDateEntity> dates;
+
+        // WHEN
+        repository.save(Activities.multipleDay());
+
+        // THEN
+        dates = dateRepository.findAll();
+
+        Assertions.assertThat(dates)
+            .as("dates")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+            .containsExactlyInAnyOrderElementsOf(CalendarDateEntities.multipleDays());
+        Assertions.assertThat(dates)
+            .as("unchanged date")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+            .contains(CalendarDateEntities.valid());
+        Assertions.assertThat(dates)
+            .extracting(date -> date.getCalendarInfo()
+                .getNumber())
+            .containsOnly(ActivityConstants.NUMBER);
+    }
+
+    @Test
+    @DisplayName("When creating an activity, then each date belongs to the activity")
+    void testSave_CreatesOwnedDates() {
+        final Activity                 activity;
+        final List<CalendarDateEntity> dates;
+
+        // WHEN
+        activity = repository.save(Activities.multipleDay());
+
+        // THEN
+        dates = dateRepository.findAll();
+
+        Assertions.assertThat(dates)
+            .as("dates")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+            .containsExactlyInAnyOrderElementsOf(CalendarDateEntities.multipleDays());
+        Assertions.assertThat(dates)
+            .extracting(date -> date.getCalendarInfo()
+                .getNumber())
+            .containsOnly(activity.number());
+    }
 
     @Test
     @DisplayName("When there is an activity with multiple days, then it is persisted")
@@ -93,6 +159,50 @@ class ITActivityRepositorySave {
     }
 
     @Test
+    @DisplayName("When removing dates, then the orphan rows are deleted and the unchanged date is retained")
+    @MultipleDayActivity
+    void testSave_RemovesOrphans() {
+        final List<CalendarDateEntity> dates;
+
+        // WHEN
+        repository.save(Activities.singleDay());
+
+        // THEN
+        dates = dateRepository.findAll();
+
+        Assertions.assertThat(dates)
+            .as("dates")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+            .containsExactly(CalendarDateEntities.valid());
+        Assertions.assertThat(dates)
+            .extracting(date -> date.getCalendarInfo()
+                .getNumber())
+            .containsOnly(ActivityConstants.NUMBER);
+    }
+
+    @Test
+    @DisplayName("When changing only the title, then date IDs and audit information are retained")
+    @SingleDayActivity
+    void testSave_RetainsUnchangedDates() {
+        final List<CalendarDateEntity> dates;
+
+        // WHEN
+        repository.save(Activities.titleChange());
+
+        // THEN
+        dates = dateRepository.findAll();
+
+        Assertions.assertThat(dates)
+            .as("dates")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+            .containsExactly(CalendarDateEntities.valid());
+        Assertions.assertThat(dates)
+            .extracting(date -> date.getCalendarInfo()
+                .getNumber())
+            .containsOnly(ActivityConstants.NUMBER);
+    }
+
+    @Test
     @DisplayName("When there is a valid activity, then it is returned")
     void testSave_ReturnedData() {
         final Activity created;
@@ -110,6 +220,22 @@ class ITActivityRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("number", "audit")
             .isEqualTo(Activities.singleDay());
+    }
+
+    @Test
+    @DisplayName("When saving an activity with a scheduled game's number, then the save is rejected")
+    @WeeklyScheduledGame
+    void testSave_ScheduledGame() {
+        final Activity activity;
+
+        // GIVEN
+        activity = Activities.forNumberAndMonth(ScheduledGameConstants.NUMBER, Month.JANUARY);
+
+        // WHEN / THEN
+        Assertions.assertThatThrownBy(() -> repository.save(activity))
+            .isInstanceOf(MissingActivityException.class);
+        Assertions.assertThat(scheduledGameRepository.exists(ScheduledGameConstants.NUMBER))
+            .isTrue();
     }
 
     @Test
