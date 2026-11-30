@@ -38,6 +38,7 @@ import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInf
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarStatusEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarTypeEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.RecurrenceStatusEntity;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.GameTableSpringRepository;
@@ -72,6 +73,8 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
      */
     private static final Logger                        log = LoggerFactory.getLogger(JpaScheduledGameRepository.class);
 
+    private final CalendarInfoSpringRepository         calendarInfoSpringRepository;
+
     private final CalendarStatusSpringRepository       calendarStatusSpringRepository;
 
     private final CalendarTypeSpringRepository         calendarTypeSpringRepository;
@@ -89,13 +92,15 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
             final CalendarTypeSpringRepository calendarTypeSpringRepo,
             final CalendarStatusSpringRepository calendarStatusSpringRepo,
             final RecurrenceStatusSpringRepository recurrenceStatusSpringRepo,
-            final GameTableSpringRepository gameTableSpringRepo) {
+            final GameTableSpringRepository gameTableSpringRepo,
+            final CalendarInfoSpringRepository calendarInfoSpringRepo) {
         super();
 
         scheduledGameSpringRepository = Objects.requireNonNull(scheduledGameSpringRepo);
         scheduledGameProfileSpringRepository = Objects.requireNonNull(scheduledGameProfileSpringRepo);
         calendarTypeSpringRepository = Objects.requireNonNull(calendarTypeSpringRepo);
         calendarStatusSpringRepository = Objects.requireNonNull(calendarStatusSpringRepo);
+        calendarInfoSpringRepository = Objects.requireNonNull(calendarInfoSpringRepo);
         recurrenceStatusSpringRepository = Objects.requireNonNull(recurrenceStatusSpringRepo);
         gameTableSpringRepository = Objects.requireNonNull(gameTableSpringRepo);
     }
@@ -184,7 +189,7 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
             entity.setId(existing.get()
                 .getId());
         } else {
-            number = scheduledGameSpringRepository.findNextNumber();
+            number = calendarInfoSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
 

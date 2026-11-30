@@ -80,10 +80,11 @@ public class TestConfiguration {
             final CalendarTypeSpringRepository calendarTypeSpringRepository,
             final CalendarStatusSpringRepository calendarStatusSpringRepository,
             final RecurrenceStatusSpringRepository recurrenceStatusSpringRepository,
-            final GameTableSpringRepository gameTableSpringRepository) {
+            final GameTableSpringRepository gameTableSpringRepository,
+            final CalendarInfoSpringRepository calendarInfoSpringRepository) {
         return new JpaScheduledGameRepository(scheduledGameSpringRepository, scheduledGameProfileSpringRepository,
             calendarTypeSpringRepository, calendarStatusSpringRepository, recurrenceStatusSpringRepository,
-            gameTableSpringRepository);
+            gameTableSpringRepository, calendarInfoSpringRepository);
     }
 
 }
