@@ -50,7 +50,7 @@ class TestAssetContentServiceGetOne {
 
         // THEN
         Assertions.assertThat(actual)
-            .as("existing asset")
+            .as("When the component is queried, then an existing asset is returned")
             .isEqualTo(asset);
     }
 
@@ -67,7 +67,7 @@ class TestAssetContentServiceGetOne {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("missing asset rejection")
+            .as("When a missing asset is requested, then it is rejected")
             .isInstanceOf(AssetNotExistingException.class);
     }
 

@@ -169,10 +169,10 @@ class TestKeyAssignmentControllerCreateKeyAssignment {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(authorization.resource())
-                .as("Uses the key assignment resource for create authorization")
+                .as("When creation authorization is inspected, then the create action is required")
                 .isEqualTo("KEY_ASSIGNMENT");
             softly.assertThat(authorization.action())
-                .as("Requires create permission for key assignment creation")
+                .as("When creation authorization is inspected, then the create action is required")
                 .isEqualTo(Actions.CREATE);
         });
     }

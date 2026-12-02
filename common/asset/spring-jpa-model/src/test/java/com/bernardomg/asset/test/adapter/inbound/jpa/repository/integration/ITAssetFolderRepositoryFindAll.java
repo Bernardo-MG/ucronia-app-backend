@@ -35,7 +35,7 @@ class ITAssetFolderRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(folders)
-            .as("file folders")
+            .as("When there are file folders, then they are returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(AssetFolders.valid());
     }
@@ -50,7 +50,7 @@ class ITAssetFolderRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(folders)
-            .as("file folders")
+            .as("When there are no file folders, then nothing is returned")
             .isEmpty();
     }
 

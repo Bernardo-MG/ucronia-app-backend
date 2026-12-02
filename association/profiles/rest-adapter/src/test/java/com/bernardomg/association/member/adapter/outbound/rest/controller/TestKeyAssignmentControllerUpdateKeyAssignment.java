@@ -72,10 +72,10 @@ class TestKeyAssignmentControllerUpdateKeyAssignment {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(authorization.resource())
-                .as("Uses the key assignment resource for update authorization")
+                .as("When update authorization is inspected, then the update action is required")
                 .isEqualTo("KEY_ASSIGNMENT");
             softly.assertThat(authorization.action())
-                .as("Requires update permission for key assignment updates")
+                .as("When update authorization is inspected, then the update action is required")
                 .isEqualTo(Actions.UPDATE);
         });
     }

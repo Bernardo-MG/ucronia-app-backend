@@ -55,7 +55,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When values are around zero, then the correct amounts are returned")
             .containsExactly(TransactionEvolutionMonths.currentMonth(amount));
     }
 
@@ -75,7 +75,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When the component is queried, then evolution for the end of the current month is returned")
             .containsExactly(TransactionEvolutionMonths.currentMonth(1));
     }
 
@@ -95,7 +95,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When the component is queried, then evolution for the start of the current month is returned")
             .containsExactly(TransactionEvolutionMonths.currentMonth(1));
     }
 
@@ -116,7 +116,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When monthly evolution is requested, then current and adjacent months are returned")
             .containsExactly(TransactionEvolutionMonths.forAmount(date, 1F));
     }
 
@@ -137,7 +137,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When decimal values are used, then the correct amounts are returned")
             .containsExactly(TransactionEvolutionMonths.currentMonth(amount));
     }
 
@@ -156,7 +156,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When decimal values sum to zero, then the evolution is zero")
             .containsExactly(TransactionEvolutionMonths.forAmount(0F));
     }
 
@@ -175,7 +175,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When there is a full year, then it returns twelve months")
             .containsExactly(TransactionEvolutionMonths.forAmount(Month.JANUARY, 1, 1),
                 TransactionEvolutionMonths.forAmount(Month.FEBRUARY, 1, 2),
                 TransactionEvolutionMonths.forAmount(Month.MARCH, 1, 3),
@@ -206,7 +206,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When the component is queried, then evolution for the current month is returned")
             .containsExactly(TransactionEvolutionMonths.currentMonth(1));
     }
 
@@ -225,7 +225,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When there are multiple transactions for a single month, then it returns a single month")
             .containsExactly(TransactionEvolutionMonths.forAmount(5F));
     }
 
@@ -245,7 +245,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When the next month is queried, then no evolution for the next month")
             .isEmpty();
     }
 
@@ -263,7 +263,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When there is no data, then it returns nothing")
             .isEmpty();
     }
 

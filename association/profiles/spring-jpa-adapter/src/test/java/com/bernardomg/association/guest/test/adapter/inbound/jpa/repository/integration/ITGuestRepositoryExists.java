@@ -33,7 +33,7 @@ class ITGuestRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a guest, then it exists")
             .isTrue();
     }
 
@@ -47,7 +47,7 @@ class ITGuestRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no guest, then nothing exists")
             .isFalse();
     }
 
@@ -62,7 +62,7 @@ class ITGuestRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no guest role, then nothing exists")
             .isFalse();
     }
 

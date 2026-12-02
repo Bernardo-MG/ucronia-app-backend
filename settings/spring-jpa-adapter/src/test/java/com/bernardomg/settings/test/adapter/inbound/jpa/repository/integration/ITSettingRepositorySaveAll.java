@@ -33,7 +33,7 @@ class ITSettingRepositorySaveAll {
     private SettingsSpringRepository settingSpringRepository;
 
     @Test
-    @DisplayName("When updating the fee amount, then the setting is persisted")
+    @DisplayName("When saving a setting, then it is persisted")
     @CleanSetting
     @IntegerSetting
     void testSaveAll_ChangeAmount_Persisted() {
@@ -50,13 +50,13 @@ class ITSettingRepositorySaveAll {
         settings = settingSpringRepository.findAll();
 
         Assertions.assertThat(settings)
-            .as("settings")
+            .as("When saving a setting, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(SettingEntities.intValue());
     }
 
     @Test
-    @DisplayName("When updating the fee amount, then the setting is returned")
+    @DisplayName("When saving a setting, then it is returned")
     @IntegerSetting
     void testSaveAll_ChangeAmount_Returned() {
         final Setting             setting;
@@ -70,7 +70,7 @@ class ITSettingRepositorySaveAll {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When saving a setting, then it is returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Settings.intValue());
     }
@@ -86,12 +86,12 @@ class ITSettingRepositorySaveAll {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When no data is received, then nothing is saved")
             .isEmpty();
     }
 
     @Test
-    @DisplayName("When saving the fee amount and with no existing setting, then the setting is persisted")
+    @DisplayName("When no setting exists, then the new setting is persisted")
     @CleanSetting
     void testSaveAll_Persisted() {
         final Setting                    setting;
@@ -107,7 +107,7 @@ class ITSettingRepositorySaveAll {
         settings = settingSpringRepository.findAll();
 
         Assertions.assertThat(settings)
-            .as("settings")
+            .as("When no setting exists, then the new setting is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id")
             .containsExactly(SettingEntities.intValue());
     }

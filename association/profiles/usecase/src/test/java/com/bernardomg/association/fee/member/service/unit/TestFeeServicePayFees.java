@@ -81,7 +81,7 @@ class TestFeeServicePayFees {
 
         // THEN
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When duplicated dates is provided, then they are removed")
             .containsExactly(Fees.paid());
     }
 
@@ -101,7 +101,7 @@ class TestFeeServicePayFees {
 
         // THEN
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When there is no fees, then nothing is saved")
             .isEmpty();
     }
 
@@ -145,7 +145,7 @@ class TestFeeServicePayFees {
 
         // THEN
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When pay a multiple fees is requested, then the fees can be paid")
             .containsExactly(Fees.paid(), Fees.paidForMonth(Month.MARCH.getValue()));
     }
 
@@ -243,7 +243,7 @@ class TestFeeServicePayFees {
 
         // THEN
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When pay a single fee is requested, then the fees can be paid")
             .containsExactly(Fees.paid());
     }
 

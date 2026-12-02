@@ -110,7 +110,7 @@ class TestActivityServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("activity")
+            .as("When there is an activity with multiple days, then it is returned")
             .isEqualTo(activity);
     }
 
@@ -147,7 +147,7 @@ class TestActivityServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("activity")
+            .as("When there is a valid activity, then it is returned")
             .isEqualTo(Activities.singleDay());
     }
 

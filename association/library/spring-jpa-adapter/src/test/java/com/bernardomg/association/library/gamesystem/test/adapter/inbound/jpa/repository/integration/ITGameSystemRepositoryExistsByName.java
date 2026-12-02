@@ -32,7 +32,7 @@ class ITGameSystemRepositoryExistsByName {
 
         // THEN
         Assertions.assertThat(existByName)
-            .as("existByName")
+            .as("When there is an author, then it existByName")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITGameSystemRepositoryExistsByName {
 
         // THEN
         Assertions.assertThat(existByName)
-            .as("existByName")
+            .as("When there is no data, then nothing existByName")
             .isFalse();
     }
 

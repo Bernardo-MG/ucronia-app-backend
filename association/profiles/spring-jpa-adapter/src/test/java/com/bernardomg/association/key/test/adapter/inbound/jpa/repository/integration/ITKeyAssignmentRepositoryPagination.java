@@ -101,7 +101,7 @@ class ITKeyAssignmentRepositoryPagination extends AbstractPaginationIT<KeyAssign
 
         // THEN
         Assertions.assertThat(assignments)
-            .as("Sorting is applied before pagination")
+            .as("When results are sorted and paginated, then sorting is applied before pagination")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .containsExactly(KeyAssignments.unassignedAlternative());

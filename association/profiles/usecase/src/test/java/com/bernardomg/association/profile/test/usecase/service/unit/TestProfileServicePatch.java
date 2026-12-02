@@ -62,7 +62,7 @@ class TestProfileServicePatch {
     }
 
     @Test
-    @DisplayName("When there is a not existing profile, then an exception is thrown")
+    @DisplayName("When there is a nonexistent profile, then an exception is thrown")
     void testPatch_NotExisting_Exception() {
         final Profile          profile;
         final ThrowingCallable action;
@@ -77,7 +77,7 @@ class TestProfileServicePatch {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing profile, then an exception is thrown")
+            .as("When there is a nonexistent profile, then an exception is thrown")
             .isInstanceOf(MissingProfileException.class);
     }
 
@@ -149,12 +149,12 @@ class TestProfileServicePatch {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("profile")
+            .as("When updating a profile, then the change is returned")
             .isEqualTo(Profiles.nameChange());
     }
 
     @Test
-    @DisplayName("When there is a profile with a not existing profile method, then an exception is thrown")
+    @DisplayName("When there is a profile with a nonexistent profile method, then an exception is thrown")
     void testPatch_WithContactChannel_NotExistingContactMethod() {
         final Profile          profile;
         final ThrowingCallable action;
@@ -170,7 +170,7 @@ class TestProfileServicePatch {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a profile with a not existing profile method, then an exception is thrown")
+            .as("When there is a profile with a nonexistent profile method, then an exception is thrown")
             .isInstanceOf(MissingContactMethodException.class);
     }
 

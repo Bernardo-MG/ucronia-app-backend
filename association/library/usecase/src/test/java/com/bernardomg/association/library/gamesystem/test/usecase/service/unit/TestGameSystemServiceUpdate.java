@@ -72,7 +72,7 @@ class TestGameSystemServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing game system, then an exception is thrown")
+    @DisplayName("When there is a nonexistent game system, then an exception is thrown")
     void testUpdate_NotExisting() {
         final GameSystem       gameSystem;
         final ThrowingCallable action;
@@ -87,7 +87,7 @@ class TestGameSystemServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing game system, then an exception is thrown")
+            .as("When there is a nonexistent game system, then an exception is thrown")
             .isInstanceOf(MissingGameSystemException.class);
     }
 

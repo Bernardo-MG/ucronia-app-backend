@@ -46,7 +46,7 @@ class TestTransactionServiceGetOne {
 
         // THEN
         Assertions.assertThat(read)
-            .as("transaction")
+            .as("When there is data, then it is returned")
             .contains(transaction);
     }
 

@@ -29,7 +29,7 @@ class TestRestrictedContentPolicy {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("Empty content is rejected")
+            .as("When empty content is submitted, then the content is rejected")
             .isInstanceOf(ContentEmptyException.class);
     }
 
@@ -43,7 +43,7 @@ class TestRestrictedContentPolicy {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("Oversized content is rejected")
+            .as("When oversized content is submitted, then the content is rejected")
             .isInstanceOf(ContentTooLargeException.class);
     }
 
@@ -57,7 +57,7 @@ class TestRestrictedContentPolicy {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("Content with an unsupported media type is rejected")
+            .as("When content with an unsupported media type is submitted, then the content is rejected")
             .isInstanceOf(ContentTypeNotAllowedException.class);
     }
 
@@ -71,7 +71,7 @@ class TestRestrictedContentPolicy {
 
         // THEN
         Assertions.assertThatCode(action)
-            .as("Content matching the restrictions is accepted")
+            .as("When content matching the restrictions, then the request is accepted")
             .doesNotThrowAnyException();
     }
 

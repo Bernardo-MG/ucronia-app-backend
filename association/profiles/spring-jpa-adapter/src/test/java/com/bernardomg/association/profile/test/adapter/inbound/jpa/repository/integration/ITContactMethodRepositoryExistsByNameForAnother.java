@@ -32,7 +32,7 @@ class ITContactMethodRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing contact method name and looking for another number, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITContactMethodRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no contact method, then nothing exists")
             .isFalse();
     }
 
@@ -61,7 +61,7 @@ class ITContactMethodRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing contact method name and looking for the same number, then it doesn't exist")
             .isFalse();
     }
 

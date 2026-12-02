@@ -62,7 +62,7 @@ class TestGuestServiceGetAll {
         Assertions.assertThat(guests)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("guests")
+            .as("When there is no data, then it returns nothing")
             .isEmpty();
     }
 
@@ -90,7 +90,7 @@ class TestGuestServiceGetAll {
         Assertions.assertThat(guests)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("guests")
+            .as("When there is data, then it returns all the guests")
             .containsExactly(Guests.noGames());
     }
 

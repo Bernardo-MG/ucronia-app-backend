@@ -32,7 +32,7 @@ class ITFeeTypeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a fee type, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITFeeTypeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 

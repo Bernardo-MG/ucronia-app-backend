@@ -77,7 +77,7 @@ class TestScheduledGameServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing entity, then an exception is thrown")
+    @DisplayName("When there is a nonexistent entity, then an exception is thrown")
     void testUpdate_NotExisting_Exception() {
         final ScheduledGame    scheduledGame;
         final ThrowingCallable action;
@@ -92,7 +92,7 @@ class TestScheduledGameServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing entity, then an exception is thrown")
+            .as("When there is a nonexistent entity, then an exception is thrown")
             .isInstanceOf(MissingScheduledGameException.class);
     }
 
@@ -130,7 +130,7 @@ class TestScheduledGameServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("scheduled game")
+            .as("When there is a valid scheduled game, then it is returned")
             .isEqualTo(ScheduledGames.weeklyOneshot());
     }
 

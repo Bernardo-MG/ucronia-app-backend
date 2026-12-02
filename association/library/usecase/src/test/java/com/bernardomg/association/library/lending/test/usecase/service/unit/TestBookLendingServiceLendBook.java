@@ -122,7 +122,7 @@ class TestBookLendingServiceLendBook {
     }
 
     @Test
-    @DisplayName("When lending a book for a not existing book, then an exception is thrown")
+    @DisplayName("When lending a book for a nonexistent book, then an exception is thrown")
     void testLendBook_NoBook_Exception() {
         final ThrowingCallable action;
 
@@ -134,7 +134,7 @@ class TestBookLendingServiceLendBook {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When lending a book for a not existing book, then an exception is thrown")
+            .as("When lending a book for a nonexistent book, then an exception is thrown")
             .isInstanceOf(MissingBookException.class);
     }
 
@@ -182,7 +182,7 @@ class TestBookLendingServiceLendBook {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When lending a book, then it is returned with the current date")
             .isEqualTo(BookLendings.lent());
     }
 

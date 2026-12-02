@@ -32,7 +32,7 @@ class ITAuthorRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When another author with the same name is provided, then it exists")
             .isTrue();
     }
 
@@ -47,7 +47,7 @@ class ITAuthorRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When only the edited author is provided, then nothing exists")
             .isFalse();
     }
 
@@ -61,7 +61,7 @@ class ITAuthorRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 

@@ -45,7 +45,7 @@ class ITAuthorRepositoryFindAll {
         Assertions.assertThat(authors)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("authors")
+            .as("When there are authors, then they are returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Authors.valid());
     }
@@ -68,7 +68,7 @@ class ITAuthorRepositoryFindAll {
         Assertions.assertThat(authors)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("authors")
+            .as("When there are no authors, then nothing is returned")
             .isEmpty();
     }
 

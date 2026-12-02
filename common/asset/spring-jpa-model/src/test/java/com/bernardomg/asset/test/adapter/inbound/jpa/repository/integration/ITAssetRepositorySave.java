@@ -43,7 +43,7 @@ class ITAssetRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("files")
+            .as("When the file name is changed, then it is updated")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(AssetEntities.nameChange());
     }
@@ -63,7 +63,7 @@ class ITAssetRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("file")
+            .as("When the file name is changed, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Assets.nameChange());
@@ -77,7 +77,7 @@ class ITAssetRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("files")
+            .as("When saving, then an file is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(AssetEntities.publicAccess());
     }
@@ -92,7 +92,7 @@ class ITAssetRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("file")
+            .as("When saving, then the persisted file is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Assets.publicAccess());

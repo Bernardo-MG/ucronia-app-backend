@@ -54,7 +54,7 @@ class TestBookTypeServiceGetAll {
         Assertions.assertThat(types)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("book types")
+            .as("When there are book types, then they are returned")
             .containsExactly(BookTypes.valid());
     }
 
@@ -80,7 +80,7 @@ class TestBookTypeServiceGetAll {
         Assertions.assertThat(types)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("book types")
+            .as("When there are no book types, then nothing is returned")
             .isEmpty();
     }
 

@@ -47,27 +47,27 @@ class ITGameSystemRepositorySave {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(created.audit()
                 .createdAt())
-                .as("creation timestamp is set")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isNotNull();
             softly.assertThat(created.audit()
                 .updatedAt())
-                .as("update timestamp is set")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isNotNull();
             softly.assertThat(updated.audit()
                 .createdAt())
-                .as("creation timestamp is preserved")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isEqualTo(created.audit()
                     .createdAt());
             softly.assertThat(updated.audit()
                 .updatedAt())
-                .as("update timestamp advances")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isAfterOrEqualTo(created.audit()
                     .updatedAt());
             softly.assertThat(repository.findOne(created.number())
                 .orElseThrow()
                 .audit()
                 .createdAt())
-                .as("persisted creation timestamp is preserved")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isEqualTo(created.audit()
                     .createdAt());
         });
@@ -86,7 +86,7 @@ class ITGameSystemRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("game systems")
+            .as("When the game system name is changed, then it is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("id", "audit")
                 .build())
@@ -108,7 +108,7 @@ class ITGameSystemRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("game system")
+            .as("When the game system name is changed, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(GameSystems.nameChange());
@@ -127,7 +127,7 @@ class ITGameSystemRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("game systems")
+            .as("When saving, then a game system is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("id", "audit")
                 .build())
@@ -148,7 +148,7 @@ class ITGameSystemRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("game system")
+            .as("When saving, then the persisted game system is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(GameSystems.valid());

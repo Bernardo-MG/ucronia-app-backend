@@ -43,7 +43,7 @@ class ITCalendarTypeRepositoryFindAll {
         Assertions.assertThat(calendarTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("calendar types")
+            .as("When the default calendar types is provided, then all are returned")
             .contains(CalendarTypes.activity());
     }
 
@@ -65,7 +65,7 @@ class ITCalendarTypeRepositoryFindAll {
         Assertions.assertThat(calendarTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("calendar types count")
+            .as("When the default calendar types are loaded, then they have the expected count")
             .hasSize(3);
     }
 

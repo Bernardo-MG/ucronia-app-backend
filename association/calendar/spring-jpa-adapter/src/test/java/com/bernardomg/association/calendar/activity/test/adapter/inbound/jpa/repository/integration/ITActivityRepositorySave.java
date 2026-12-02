@@ -130,7 +130,7 @@ class ITActivityRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When there is an activity with multiple days, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number", "audit")
             .isEqualTo(activity);
@@ -216,7 +216,7 @@ class ITActivityRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When there is a valid activity, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number", "audit")
             .isEqualTo(Activities.singleDay());
@@ -276,7 +276,7 @@ class ITActivityRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When changing the title, then the data is returned")
             .usingRecursiveComparison()
             .ignoringFields("number", "audit")
             .isEqualTo(Activities.titleChange());

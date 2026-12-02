@@ -62,7 +62,7 @@ class TestProfileGuestServiceConvert {
     }
 
     @Test
-    @DisplayName("When there is a not existing profile, then an exception is thrown")
+    @DisplayName("When there is a nonexistent profile, then an exception is thrown")
     void testConvertToGuest_NotExistingProfile_Exception() {
         final ThrowingCallable action;
 
@@ -76,7 +76,7 @@ class TestProfileGuestServiceConvert {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing profile, then an exception is thrown")
+            .as("When there is a nonexistent profile, then an exception is thrown")
             .isInstanceOf(MissingProfileException.class);
     }
 
@@ -120,7 +120,7 @@ class TestProfileGuestServiceConvert {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("guest")
+            .as("When converting to guest, then the change is returned")
             .isEqualTo(guest);
     }
 

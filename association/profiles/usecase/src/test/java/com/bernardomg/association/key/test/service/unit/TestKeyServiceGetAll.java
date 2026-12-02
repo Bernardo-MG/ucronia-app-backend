@@ -56,7 +56,7 @@ class TestKeyServiceGetAll {
         Assertions.assertThat(keys)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("keys")
+            .as("When there is data, then it is returned")
             .containsExactly(key);
     }
 

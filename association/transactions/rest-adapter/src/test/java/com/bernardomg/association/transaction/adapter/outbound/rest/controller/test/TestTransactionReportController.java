@@ -78,7 +78,7 @@ class TestTransactionReportController {
         action = () -> mockMvc.perform(get("/transaction/report"));
 
         // THEN
-        assertThatThrownBy(action).as("Wraps report generation failures in a servlet exception")
+        assertThatThrownBy(action).as("When report generation fails, then a servlet exception is raised")
             .isInstanceOf(ServletException.class);
     }
 

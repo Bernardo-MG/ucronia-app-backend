@@ -34,12 +34,12 @@ class ITCalendarTypeRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(calendarType)
-            .as("calendar type")
+            .as("When there is an existing calendar type, then it is returned")
             .contains(CalendarTypes.activity());
     }
 
     @Test
-    @DisplayName("When there is a not existing calendar type number, then nothing is returned")
+    @DisplayName("When there is a nonexistent calendar type number, then nothing is returned")
     void testFindOne_NotFound() {
         final Optional<CalendarType> calendarType;
 
@@ -48,7 +48,7 @@ class ITCalendarTypeRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(calendarType)
-            .as("calendar type")
+            .as("When there is a nonexistent calendar type number, then nothing is returned")
             .isEmpty();
     }
 

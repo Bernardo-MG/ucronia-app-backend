@@ -47,7 +47,7 @@ class ITGameTableRepositorySave {
         gameTables = springRepository.findAll();
 
         Assertions.assertThat(gameTables)
-            .as("game tables")
+            .as("When changing the title, then the data is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
             .containsExactly(GameTableEntities.nameChange());
     }
@@ -67,7 +67,7 @@ class ITGameTableRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When changing the title, then the data is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(GameTables.nameChange());
@@ -89,7 +89,7 @@ class ITGameTableRepositorySave {
         gameTables = springRepository.findAll();
 
         Assertions.assertThat(gameTables)
-            .as("game tables")
+            .as("When creating a table, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
             .containsExactly(GameTableEntities.valid());
     }
@@ -108,7 +108,7 @@ class ITGameTableRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When creating a table, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(GameTables.valid());

@@ -159,13 +159,13 @@ class TestExcelLogoPaletteStyling {
                 .getRow(4)
                 .getCell(1)
                 .getCellStyle()).getFillForegroundColorColor()))
-                .as("book rows use the logo mint band color")
+                .as("When book and lending rows alternate, then the logo mint band color is used")
                 .isEqualTo(BAND_BACKGROUND);
             softly.assertThat(toHex(((XSSFCellStyle) workbook.getSheet("Préstamos")
                 .getRow(4)
                 .getCell(1)
                 .getCellStyle()).getFillForegroundColorColor()))
-                .as("lending rows use the logo mint band color")
+                .as("When book and lending rows alternate, then the logo mint band color is used")
                 .isEqualTo(BAND_BACKGROUND);
         });
     }

@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,10 +49,10 @@ class TestDefaultLibraryApachePoiWorkbookLoader {
         .withZone(ZoneId.systemDefault());
 
     private static void assertDateCell(final Cell cell, final Date expected) {
-        assertThat(cell.getDateCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+        assertThat(cell.getDateCellValue()).as("Date cell value")
             .isEqualTo(expected);
         assertThat(cell.getCellStyle()
-            .getDataFormatString()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getDataFormatString()).as("Date cell format")
                 .isEqualTo(DATE_FORMAT);
     }
 
@@ -62,36 +63,36 @@ class TestDefaultLibraryApachePoiWorkbookLoader {
             .orElseThrow();
 
         assertThat(row.getCell(1)
-            .getNumericCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getNumericCellValue()).as("Book number")
                 .isEqualTo(book.number());
         assertThat(row.getCell(2)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book title")
                 .isEqualTo(book.title()
                     .fullTitle());
         assertThat(row.getCell(3)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book language")
                 .isEqualTo("Inglés");
         assertThat(row.getCell(4)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book ISBN")
                 .isEqualTo(book.isbn());
         assertDateCell(row.getCell(5), Date.from(book.publishDate()
             .orElseThrow()));
         assertThat(row.getCell(6)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book authors")
                 .isEqualTo(authorNames(book));
         assertThat(row.getCell(7)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book publishers")
                 .isEqualTo(publisherNames(book));
         assertThat(row.getCell(8)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book donors")
                 .isEqualTo(donorNames(donation));
         assertDateCell(row.getCell(9), Date.from(donation.date()
             .orElseThrow()));
         assertThat(row.getCell(10)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Lending status")
                 .isEqualTo(expectedLendingStatus);
 
-        assertThat(row.getPhysicalNumberOfCells()).as("DefaultLibraryApachePoiWorkbookLoader")
+        assertThat(row.getPhysicalNumberOfCells()).as("Fiction book row cell count")
             .isEqualTo(10);
     }
 
@@ -102,46 +103,46 @@ class TestDefaultLibraryApachePoiWorkbookLoader {
             .orElseThrow();
 
         assertThat(row.getCell(1)
-            .getNumericCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getNumericCellValue()).as("Book number")
                 .isEqualTo(book.number());
         assertThat(row.getCell(2)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book title")
                 .isEqualTo(book.title()
                     .fullTitle());
         assertThat(row.getCell(3)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book language")
                 .isEqualTo("Inglés");
         assertThat(row.getCell(4)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book ISBN")
                 .isEqualTo(book.isbn());
         assertDateCell(row.getCell(5), Date.from(book.publishDate()
             .orElseThrow()));
         assertThat(row.getCell(6)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Game system")
                 .isEqualTo(book.gameSystem()
                     .map(GameSystem::name)
                     .orElse(""));
         assertThat(row.getCell(7)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book type")
                 .isEqualTo(book.bookType()
                     .map(BookType::name)
                     .orElse(""));
         assertThat(row.getCell(8)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book authors")
                 .isEqualTo(authorNames(book));
         assertThat(row.getCell(9)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book publishers")
                 .isEqualTo(publisherNames(book));
         assertThat(row.getCell(10)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Book donors")
                 .isEqualTo(donorNames(donation));
         assertDateCell(row.getCell(11), Date.from(donation.date()
             .orElseThrow()));
         assertThat(row.getCell(12)
-            .getStringCellValue()).as("DefaultLibraryApachePoiWorkbookLoader")
+            .getStringCellValue()).as("Lending status")
                 .isEqualTo(expectedLendingStatus);
 
-        assertThat(row.getPhysicalNumberOfCells()).as("DefaultLibraryApachePoiWorkbookLoader")
+        assertThat(row.getPhysicalNumberOfCells()).as("Game book row cell count")
             .isEqualTo(12);
     }
 
@@ -199,22 +200,28 @@ class TestDefaultLibraryApachePoiWorkbookLoader {
         loader.loadWorkbook(workbook, List.of(), List.of());
 
         // THEN
-        assertThat(workbook.getSheetAt(0)
-            .getRow(3)
-            .getPhysicalNumberOfCells()).as("Empty collections leave all sheets without data rows")
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(workbook.getSheetAt(0)
+                .getRow(3)
+                .getPhysicalNumberOfCells())
+                .as("When collections are empty, then all sheets have no data rows")
                 .isZero();
-        assertThat(workbook.getSheetAt(1)
-            .getRow(3)
-            .getPhysicalNumberOfCells()).as("Empty collections leave all sheets without data rows")
+            softly.assertThat(workbook.getSheetAt(1)
+                .getRow(3)
+                .getPhysicalNumberOfCells())
+                .as("When collections are empty, then all sheets have no data rows")
                 .isZero();
-        assertThat(workbook.getSheetAt(2)
-            .getRow(3)
-            .getPhysicalNumberOfCells()).as("Empty collections leave all sheets without data rows")
+            softly.assertThat(workbook.getSheetAt(2)
+                .getRow(3)
+                .getPhysicalNumberOfCells())
+                .as("When collections are empty, then all sheets have no data rows")
                 .isZero();
-        assertThat(workbook.getSheetAt(3)
-            .getRow(3)
-            .getPhysicalNumberOfCells()).as("Empty collections leave all sheets without data rows")
+            softly.assertThat(workbook.getSheetAt(3)
+                .getRow(3)
+                .getPhysicalNumberOfCells())
+                .as("When collections are empty, then all sheets have no data rows")
                 .isZero();
+        });
     }
 
     @Test
@@ -254,17 +261,20 @@ class TestDefaultLibraryApachePoiWorkbookLoader {
         loader.loadWorkbook(workbook, List.of(lentGame), List.of(lentFiction));
 
         // THEN
-        assertThat(workbook.getSheet("Juegos")
-            .getRow(3)
-            .getCell(12)
-            .getStringCellValue()).as("Lent books show the borrower, lending date and number of days")
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(workbook.getSheet("Juegos")
+                .getRow(3)
+                .getCell(12)
+                .getStringCellValue())
+                .as("When lent books are written, then they show the borrower, lending date and number of days")
                 .isEqualTo(expectedStatus);
-
-        assertThat(workbook.getSheet("Ficción")
-            .getRow(3)
-            .getCell(10)
-            .getStringCellValue()).as("Lent books show the borrower, lending date and number of days")
+            softly.assertThat(workbook.getSheet("Ficción")
+                .getRow(3)
+                .getCell(10)
+                .getStringCellValue())
+                .as("When lent books are written, then they show the borrower, lending date and number of days")
                 .isEqualTo(expectedStatus);
+        });
     }
 
     @Test

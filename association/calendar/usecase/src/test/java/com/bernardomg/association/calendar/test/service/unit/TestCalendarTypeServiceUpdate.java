@@ -45,12 +45,12 @@ class TestCalendarTypeServiceUpdate {
 
         // THEN
         Assertions.assertThat(calendarType)
-            .as("calendar type")
+            .as("When updating an existing calendar type, then the updated data is returned")
             .isEqualTo(CalendarTypes.nameChange());
     }
 
     @Test
-    @DisplayName("When updating a not existing calendar type, then an exception is thrown")
+    @DisplayName("When updating a nonexistent calendar type, then an exception is thrown")
     void testUpdate_NotExisting() {
         final ThrowingCallable action;
 
@@ -62,7 +62,7 @@ class TestCalendarTypeServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When updating a not existing calendar type, then an exception is thrown")
+            .as("When updating a nonexistent calendar type, then an exception is thrown")
             .isInstanceOf(MissingCalendarTypeException.class);
     }
 

@@ -209,7 +209,7 @@ class TestFictionBookServiceCreate {
     }
 
     @Test
-    @DisplayName("When persisting a book for a not existing author, then an exception is thrown")
+    @DisplayName("When persisting a book for a nonexistent author, then an exception is thrown")
     void testCreate_NoAuthor() {
         final FictionBook      book;
         final ThrowingCallable action;
@@ -224,12 +224,12 @@ class TestFictionBookServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When persisting a book for a not existing author, then an exception is thrown")
+            .as("When persisting a book for a nonexistent author, then an exception is thrown")
             .isInstanceOf(MissingAuthorException.class);
     }
 
     @Test
-    @DisplayName("When persisting a book for a not existing donor, then an exception is thrown")
+    @DisplayName("When persisting a book for a nonexistent donor, then an exception is thrown")
     void testCreate_NoDonor() {
         final FictionBook      book;
         final ThrowingCallable action;
@@ -246,12 +246,12 @@ class TestFictionBookServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When persisting a book for a not existing donor, then an exception is thrown")
+            .as("When persisting a book for a nonexistent donor, then an exception is thrown")
             .isInstanceOf(MissingDonorException.class);
     }
 
     @Test
-    @DisplayName("When persisting a book for a not existing publisher, then an exception is thrown")
+    @DisplayName("When persisting a book for a nonexistent publisher, then an exception is thrown")
     void testCreate_NoPublisher() {
         final FictionBook      book;
         final ThrowingCallable action;
@@ -267,7 +267,7 @@ class TestFictionBookServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When persisting a book for a not existing publisher, then an exception is thrown")
+            .as("When persisting a book for a nonexistent publisher, then an exception is thrown")
             .isInstanceOf(MissingPublisherException.class);
     }
 

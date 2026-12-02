@@ -59,7 +59,7 @@ class TestKeyServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("key")
+            .as("When there is a valid key, then it is returned")
             .isEqualTo(saved);
     }
 

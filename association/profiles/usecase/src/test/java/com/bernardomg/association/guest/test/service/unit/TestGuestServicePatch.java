@@ -60,7 +60,7 @@ class TestGuestServicePatch {
     }
 
     @Test
-    @DisplayName("When there is a not existing guest, then an exception is thrown")
+    @DisplayName("When there is a nonexistent guest, then an exception is thrown")
     void testPatch_NotExisting_Exception() {
         final Guest            guest;
         final ThrowingCallable action;
@@ -75,7 +75,7 @@ class TestGuestServicePatch {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing guest, then an exception is thrown")
+            .as("When there is a nonexistent guest, then an exception is thrown")
             .isInstanceOf(MissingGuestException.class);
     }
 
@@ -147,7 +147,7 @@ class TestGuestServicePatch {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("guest")
+            .as("When updating a guest, then the change is returned")
             .isEqualTo(Guests.firstNameChange());
     }
 

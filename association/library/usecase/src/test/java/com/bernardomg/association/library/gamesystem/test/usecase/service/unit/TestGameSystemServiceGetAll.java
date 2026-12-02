@@ -54,7 +54,7 @@ class TestGameSystemServiceGetAll {
         Assertions.assertThat(systems)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("game systems")
+            .as("When there are game systems, then they are returned")
             .containsExactly(GameSystems.valid());
     }
 
@@ -80,7 +80,7 @@ class TestGameSystemServiceGetAll {
         Assertions.assertThat(systems)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("game systems")
+            .as("When there are no game systems, then nothing is returned")
             .isEmpty();
     }
 

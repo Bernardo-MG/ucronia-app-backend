@@ -53,7 +53,7 @@ class TestSpringSecurityAssetReadAuthorizer {
 
         // THEN
         Assertions.assertThat(authorized)
-            .as("Private assets can be read when permission is granted")
+            .as("When read permission is granted, then private assets can be read")
             .isTrue();
     }
 
@@ -74,7 +74,7 @@ class TestSpringSecurityAssetReadAuthorizer {
 
         // THEN
         Assertions.assertThat(authorized)
-            .as("Private assets can't be read when permission is denied")
+            .as("When read permission is denied, then private assets cannot be read")
             .isFalse();
     }
 
@@ -95,7 +95,7 @@ class TestSpringSecurityAssetReadAuthorizer {
 
         // THEN
         Assertions.assertThatCode(action)
-            .as("private asset is accepted")
+            .as("When read permission is granted, then a private asset is accepted")
             .doesNotThrowAnyException();
     }
 
@@ -116,7 +116,7 @@ class TestSpringSecurityAssetReadAuthorizer {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("private asset is rejected")
+            .as("When read permission is missing, then a private asset is rejected")
             .isInstanceOf(AccessDeniedException.class)
             .hasMessage("No permissions for reading private assets");
     }
@@ -131,7 +131,7 @@ class TestSpringSecurityAssetReadAuthorizer {
 
         // THEN
         Assertions.assertThatCode(action)
-            .as("public asset is accepted")
+            .as("When a public asset is requested, then it is accepted without checking permissions")
             .doesNotThrowAnyException();
     }
 

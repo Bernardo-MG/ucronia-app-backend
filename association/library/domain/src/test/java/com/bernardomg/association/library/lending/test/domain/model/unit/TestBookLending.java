@@ -43,7 +43,7 @@ class TestBookLending {
 
         // THEN
         Assertions.assertThat(days)
-            .as("calculated lending days")
+            .as("When there is no return date, then the days are calculated")
             .isEqualTo(2L);
     }
 
@@ -65,7 +65,7 @@ class TestBookLending {
 
         // THEN
         Assertions.assertThat(days)
-            .as("calculated lending days")
+            .as("When there is no return date and was lent today, then the days are calculated")
             .isEqualTo(1L);
     }
 
@@ -87,7 +87,7 @@ class TestBookLending {
 
         // THEN
         Assertions.assertThat(days)
-            .as("calculated lending days")
+            .as("When the return date is the lending date, then the days are calculated")
             .isEqualTo(1L);
     }
 
@@ -112,7 +112,7 @@ class TestBookLending {
 
         // THEN
         Assertions.assertThat(days)
-            .as("calculated lending days")
+            .as("When there is a return date, then the days are calculated")
             .isEqualTo(3L);
     }
 

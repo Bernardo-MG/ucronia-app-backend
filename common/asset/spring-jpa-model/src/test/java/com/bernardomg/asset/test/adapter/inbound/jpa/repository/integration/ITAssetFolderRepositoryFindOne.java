@@ -36,7 +36,7 @@ class ITAssetFolderRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(folder)
-            .as("file folder")
+            .as("When there is an file folder, then it is returned")
             .get()
             .usingRecursiveComparison()
             .ignoringFields("audit")
@@ -53,7 +53,7 @@ class ITAssetFolderRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(folder)
-            .as("file folder")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

@@ -36,7 +36,7 @@ class ITAuthorRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(author)
-            .as("author")
+            .as("When there is an author, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is an author, then it is returned")
                 .usingRecursiveComparison()
@@ -54,7 +54,7 @@ class ITAuthorRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(author)
-            .as("author")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

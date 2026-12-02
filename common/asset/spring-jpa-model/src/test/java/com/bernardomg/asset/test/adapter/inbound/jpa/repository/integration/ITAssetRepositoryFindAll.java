@@ -48,7 +48,7 @@ class ITAssetRepositoryFindAll {
         Assertions.assertThat(files)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("files")
+            .as("When there are files, then they are returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Assets.publicAccess());
     }
@@ -102,7 +102,7 @@ class ITAssetRepositoryFindAll {
         Assertions.assertThat(files)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("files")
+            .as("When there are no files, then nothing is returned")
             .isEmpty();
     }
 }

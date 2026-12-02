@@ -61,7 +61,7 @@ class ITMyFeeRepositoryFindAllForMember {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a full year, then it returns all the fees")
             .containsExactly(myFee(Fees.paidForMonth(Month.JANUARY.getValue())),
                 myFee(Fees.paidForMonth(Month.FEBRUARY.getValue())), myFee(Fees.paidForMonth(Month.MARCH.getValue())),
                 myFee(Fees.paidForMonth(Month.APRIL.getValue())), myFee(Fees.paidForMonth(Month.MAY.getValue())),
@@ -89,7 +89,7 @@ class ITMyFeeRepositoryFindAllForMember {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is no data, then it returns nothing")
             .isEmpty();
     }
 
@@ -113,7 +113,7 @@ class ITMyFeeRepositoryFindAllForMember {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is no fee, then it returns nothing")
             .isEmpty();
     }
 
@@ -138,7 +138,7 @@ class ITMyFeeRepositoryFindAllForMember {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a not paid fee, for an active member, then it returns all the fees")
             .containsExactly(myFee(Fees.notPaid()));
     }
 
@@ -160,11 +160,11 @@ class ITMyFeeRepositoryFindAllForMember {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(fees.content())
-                .as("fees on the requested page")
+                .as("When one page of matching fees is read, then the total number of matching fees is returned")
                 .containsExactly(myFee(Fees.paidForMonth(Month.DECEMBER.getValue())),
                     myFee(Fees.paidForMonth(Month.NOVEMBER.getValue())));
             softly.assertThat(fees.totalElements())
-                .as("total matching fee count")
+                .as("When one page of matching fees is read, then the total number of matching fees is returned")
                 .isEqualTo(12);
         });
     }
@@ -190,7 +190,7 @@ class ITMyFeeRepositoryFindAllForMember {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a paid fee, for an active member, then it returns all the fees")
             .containsExactly(myFee(Fees.paid()));
     }
 
@@ -215,7 +215,7 @@ class ITMyFeeRepositoryFindAllForMember {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a wrong member, then it returns nothing")
             .isEmpty();
     }
 

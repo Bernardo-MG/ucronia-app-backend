@@ -45,7 +45,7 @@ class ITActivityRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(activity)
-            .as("file")
+            .as("When there is an existing activity, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is an existing activity, then it is returned")
                 .usingRecursiveComparison()
@@ -81,7 +81,7 @@ class ITActivityRepositoryFindOne {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             Assertions.assertThat(activity)
-                .as("file")
+                .as("When there is an existing activity having multiple days, then it is returned")
                 .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                     .as("When there is an existing activity having multiple days, then it is returned")
                     .usingRecursiveComparison()
@@ -96,7 +96,7 @@ class ITActivityRepositoryFindOne {
     }
 
     @Test
-    @DisplayName("When there is an existing activity having multiple days our of order, then it is returned in order")
+    @DisplayName("When there is an existing activity having multiple days out of order, then it is returned in order")
     @MultipleDayOutOfOrderActivity
     void testFindOne_MultipleDays_OutOfOrder() {
         final Optional<Activity> activity;
@@ -123,14 +123,14 @@ class ITActivityRepositoryFindOne {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             Assertions.assertThat(activity)
-                .as("file")
+                .as("When there is an existing activity having multiple days out of order, then it is returned in order")
                 .hasValueSatisfying(actual -> Assertions.assertThat(actual)
-                    .as("When there is an existing activity having multiple days our of order, then it is returned in order")
+                    .as("When there is an existing activity having multiple days out of order, then it is returned in order")
                     .usingRecursiveComparison()
                     .ignoringFields("audit")
                     .isEqualTo(Activities.multipleDay()));
             Assertions.assertThat(activity.get())
-                .as("When there is an existing activity having multiple days our of order, then it is returned in order")
+                .as("When there is an existing activity having multiple days out of order, then it is returned in order")
                 .extracting(Activity::dates)
                 .asInstanceOf(InstanceOfAssertFactories.SET)
                 .containsExactly(date1, date2, date3, date4, date5);

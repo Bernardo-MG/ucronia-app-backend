@@ -50,7 +50,7 @@ class ITFeeTransactionRepositorySave {
             .next();
 
         Assertions.assertThat(entity.getAmount())
-            .as("amount")
+            .as("When saving a transaction with a decimal value, then it is persisted")
             .isEqualTo(amount);
     }
 
@@ -69,7 +69,7 @@ class ITFeeTransactionRepositorySave {
 
         // THEN
         Assertions.assertThat(transaction.amount())
-            .as("amount")
+            .as("When a transaction with a decimal value is saved, then it is returned")
             .isEqualTo(amount);
     }
 
@@ -90,7 +90,7 @@ class ITFeeTransactionRepositorySave {
         transactions = springRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("transactions")
+            .as("When the transaction value is changed, then it is updated")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(TransactionEntities.decimal());
     }
@@ -110,7 +110,7 @@ class ITFeeTransactionRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When the transaction value is changed, then it is returned")
             .isEqualTo(Transactions.positive());
     }
 
@@ -130,7 +130,7 @@ class ITFeeTransactionRepositorySave {
         transactions = springRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("transactions")
+            .as("When valid data is saved, then the data is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(TransactionEntities.valid());
     }
@@ -149,7 +149,7 @@ class ITFeeTransactionRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When the component is queried, then the created data is returned")
             .isEqualTo(Transactions.positive());
     }
 

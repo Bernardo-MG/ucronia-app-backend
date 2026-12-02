@@ -36,7 +36,7 @@ class ITAuthorRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("authors")
+            .as("When there is an author, then it is deleted")
             .isZero();
     }
 
@@ -50,7 +50,7 @@ class ITAuthorRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("authors")
+            .as("When the author is assigned to a book, then it is deleted")
             .isZero();
     }
 
@@ -62,7 +62,7 @@ class ITAuthorRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("authors")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 

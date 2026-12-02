@@ -155,7 +155,7 @@ class TestMemberServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("profile")
+            .as("When there is a valid member, then the created profile is returned")
             .isEqualTo(Members.active());
     }
 

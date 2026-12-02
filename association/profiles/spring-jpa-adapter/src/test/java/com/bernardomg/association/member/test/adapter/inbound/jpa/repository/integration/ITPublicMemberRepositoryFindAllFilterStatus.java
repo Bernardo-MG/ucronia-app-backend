@@ -201,7 +201,7 @@ class ITPublicMemberRepositoryFindAllFilterStatus {
 
         // THEN
         Assertions.assertThat(members.content())
-            .as("The last paid month is returned for an inactive member")
+            .as("When a member is inactive, then the last paid month is returned")
             .singleElement()
             .extracting(PublicMember::lastPaidMonth)
             .isEqualTo(Optional.of(FeeConstants.APRIL_DATE));

@@ -66,7 +66,7 @@ class ITActivityRepositoryFindAllWithFilter {
     }
 
     @Test
-    @DisplayName("When there are multiple activites, then it returns all the activities")
+    @DisplayName("When there are multiple activities, then it returns all the activities")
     @MultipleActivity
     void testFindAll_Multiple() {
         final Page<Activity> activities;
@@ -85,7 +85,7 @@ class ITActivityRepositoryFindAllWithFilter {
 
         // THEN
         Assertions.assertThat(activities)
-            .as("When there are multiple activites, then it returns all the activities")
+            .as("When there are multiple activities, then it returns all the activities")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
@@ -95,7 +95,7 @@ class ITActivityRepositoryFindAllWithFilter {
     }
 
     @Test
-    @DisplayName("When there are multiple activites out of order, then it returns all the activities ordered")
+    @DisplayName("When there are multiple activities out of order, then it returns all the activities ordered")
     @MultipleActivityOutOfOrder
     void testFindAll_Multiple_OutOfOrder() {
         final Page<Activity> activities;
@@ -114,7 +114,7 @@ class ITActivityRepositoryFindAllWithFilter {
 
         // THEN
         Assertions.assertThat(activities)
-            .as("When there are multiple activites out of order, then it returns all the activities ordered")
+            .as("When there are multiple activities out of order, then it returns all the activities ordered")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
@@ -174,7 +174,7 @@ class ITActivityRepositoryFindAllWithFilter {
     }
 
     @Test
-    @DisplayName("When there is an existing activity having multiple days our of order, then it is returned in order")
+    @DisplayName("When there is an existing activity having multiple days out of order, then it is returned in order")
     @MultipleDayOutOfOrderActivity
     void testFindAll_MultipleDays_OutOfOrder() {
         final Page<Activity> activities;
@@ -209,13 +209,13 @@ class ITActivityRepositoryFindAllWithFilter {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             Assertions.assertThat(activities)
-                .as("When there is an existing activity having multiple days our of order, then it is returned in order")
+                .as("When there is an existing activity having multiple days out of order, then it is returned in order")
                 .extracting(Page::content)
                 .asInstanceOf(InstanceOfAssertFactories.LIST)
                 .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
                 .containsExactly(Activities.multipleDay());
             Assertions.assertThat(activities.content())
-                .as("When there is an existing activity having multiple days our of order, then it is returned in order")
+                .as("When there is an existing activity having multiple days out of order, then it is returned in order")
                 .first()
                 .extracting(Activity::dates)
                 .asInstanceOf(InstanceOfAssertFactories.SET)

@@ -54,7 +54,7 @@ class TestFeeTypeServiceGetAll {
         Assertions.assertThat(feeTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fee types")
+            .as("When there is data, then it is returned")
             .containsExactly(FeeTypes.positive());
     }
 
@@ -80,7 +80,7 @@ class TestFeeTypeServiceGetAll {
         Assertions.assertThat(feeTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fee types")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

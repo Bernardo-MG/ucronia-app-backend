@@ -40,7 +40,7 @@ class ITMemberRepositoryFindAllWithRenewalMismatch {
 
         // THEN
         Assertions.assertThat(members)
-            .as("members")
+            .as("When there is a profile without member role, then nothing is returned")
             .isEmpty();
     }
 
@@ -56,7 +56,7 @@ class ITMemberRepositoryFindAllWithRenewalMismatch {
 
         // THEN
         Assertions.assertThat(members)
-            .as("members")
+            .as("When there is an active membership to not renew, then it is returned")
             .containsExactly(Members.activeNoRenew());
     }
 
@@ -72,7 +72,7 @@ class ITMemberRepositoryFindAllWithRenewalMismatch {
 
         // THEN
         Assertions.assertThat(members)
-            .as("members")
+            .as("When there is an inactive membership to not renew, then nothing is returned")
             .isEmpty();
     }
 
@@ -88,7 +88,7 @@ class ITMemberRepositoryFindAllWithRenewalMismatch {
 
         // THEN
         Assertions.assertThat(members)
-            .as("members")
+            .as("When there is an active membership to renew, then nothing is returned")
             .isEmpty();
     }
 
@@ -104,7 +104,7 @@ class ITMemberRepositoryFindAllWithRenewalMismatch {
 
         // THEN
         Assertions.assertThat(members)
-            .as("members")
+            .as("When there is an inactive membership to renew, then it is returned")
             .containsExactly(Members.inactiveToRenew());
     }
 

@@ -32,7 +32,7 @@ class ITScheduledGameRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing scheduled game, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITScheduledGameRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no scheduled game, then nothing exists")
             .isFalse();
     }
 

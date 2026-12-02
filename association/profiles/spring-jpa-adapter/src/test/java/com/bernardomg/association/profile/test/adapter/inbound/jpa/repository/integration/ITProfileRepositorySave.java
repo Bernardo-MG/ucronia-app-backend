@@ -51,7 +51,7 @@ class ITProfileRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a profile exists and a contact method is added, then the profile is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id", "audit")
             .containsExactly(ProfileEntities.withEmail());
     }
@@ -73,7 +73,7 @@ class ITProfileRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a profile exists, then the profile is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
             .containsExactly(ProfileEntities.firstNameChange());
     }
@@ -93,7 +93,7 @@ class ITProfileRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("profile")
+            .as("When a profile exists, then the created profile is returned")
             .isEqualTo(Profiles.firstNameChange());
     }
 
@@ -115,7 +115,7 @@ class ITProfileRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a profile exists and a contact method is removed, then the profile is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
             .containsExactly(ProfileEntities.valid());
     }
@@ -137,7 +137,7 @@ class ITProfileRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a profile exists and a type is removed, then the profile is not changed")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
             .containsExactly(ProfileEntities.withType(ProfileConstants.TYPE_MEMBER));
     }
@@ -158,7 +158,7 @@ class ITProfileRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a valid profile, then the profile is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
             .containsExactly(ProfileEntities.valid());
     }
@@ -177,7 +177,7 @@ class ITProfileRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("profile")
+            .as("When there is a valid profile, then the created profile is returned")
             .isEqualTo(Profiles.created());
     }
 
@@ -198,7 +198,7 @@ class ITProfileRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a profile with a contact method, then the profile is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id",
                 "contactChannels.profile", "contactChannels.contactMethod", "audit")
             .containsExactly(ProfileEntities.withEmail());
@@ -219,7 +219,7 @@ class ITProfileRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("profile")
+            .as("When there is a profile with a contact method, then the profile is returned")
             .isEqualTo(Profiles.createdWithEmail());
     }
 
@@ -241,7 +241,7 @@ class ITProfileRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a profile with two profile channels for different methods, then the profile is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id",
                 "contactChannels.profile", "contactChannels.contactMethod", "audit")
             .containsExactly(ProfileEntities.withEmailAndPhone());
@@ -264,7 +264,7 @@ class ITProfileRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a profile with two profile channels for the same method, then the profile is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id",
                 "contactChannels.profile", "contactChannels.contactMethod", "audit")
             .containsExactly(ProfileEntities.withTwoEmails());

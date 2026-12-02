@@ -45,7 +45,7 @@ class ITFictionBookRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("books")
+            .as("When the fiction book exists, then it is deleted")
             .isZero();
     }
 
@@ -57,7 +57,7 @@ class ITFictionBookRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("books")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 
@@ -72,10 +72,10 @@ class ITFictionBookRepositoryDelete {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(authorSpringRepository.count())
-                .as("authors")
+                .as("When the fiction book is deleted, then the related entities are kept")
                 .isNotZero();
             softly.assertThat(publisherSpringRepository.count())
-                .as("publishers")
+                .as("When the fiction book is deleted, then the related entities are kept")
                 .isNotZero();
         });
     }

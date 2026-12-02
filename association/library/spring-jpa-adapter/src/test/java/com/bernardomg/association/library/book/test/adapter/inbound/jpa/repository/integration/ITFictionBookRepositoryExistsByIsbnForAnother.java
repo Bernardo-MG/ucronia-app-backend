@@ -34,7 +34,7 @@ class ITFictionBookRepositoryExistsByIsbnForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When the fiction book exists and looking for another book, then it exists")
             .isTrue();
     }
 
@@ -48,12 +48,12 @@ class ITFictionBookRepositoryExistsByIsbnForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 
     @Test
-    @DisplayName("When the fiction book exists and looking for the same book, then it doesn't exists")
+    @DisplayName("When the fiction book exists and looking for the same book, then it doesn't exist")
     @ValidProfile
     @FullFictionBook
     void testExistsByIsbnForAnother_SameNumber() {
@@ -64,7 +64,7 @@ class ITFictionBookRepositoryExistsByIsbnForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When the fiction book exists and looking for the same book, then it doesn't exist")
             .isFalse();
     }
 

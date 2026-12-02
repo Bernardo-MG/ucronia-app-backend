@@ -44,7 +44,7 @@ class TestSettingServiceGetOne {
 
         // THEN
         Assertions.assertThat(settings)
-            .as("settings")
+            .as("When the setting exists, then it is returned")
             .contains(Settings.stringValue());
     }
 

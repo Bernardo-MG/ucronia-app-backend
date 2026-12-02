@@ -32,7 +32,7 @@ class ITMemberContactMethodRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing contact method, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITMemberContactMethodRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no contact method, then nothing exists")
             .isFalse();
     }
 

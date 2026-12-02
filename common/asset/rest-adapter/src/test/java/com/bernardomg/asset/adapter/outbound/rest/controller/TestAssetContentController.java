@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,12 +67,14 @@ class TestAssetContentController {
 
                 disposition = ContentDisposition.parse(result.getResponse()
                     .getHeader(HttpHeaders.CONTENT_DISPOSITION));
-                Assertions.assertThat(disposition.getType())
-                    .as("Returns content as an attachment when requested")
-                    .isEqualTo("attachment");
-                Assertions.assertThat(disposition.getFilename())
-                    .as("Returns content as an attachment when requested")
-                    .isEqualTo(asset.name());
+                SoftAssertions.assertSoftly(softly -> {
+                    softly.assertThat(disposition.getType())
+                        .as("When content is requested for download, then it is returned as an attachment")
+                        .isEqualTo("attachment");
+                    softly.assertThat(disposition.getFilename())
+                        .as("When content is requested for download, then it is returned as an attachment")
+                        .isEqualTo(asset.name());
+                });
             });
     }
 

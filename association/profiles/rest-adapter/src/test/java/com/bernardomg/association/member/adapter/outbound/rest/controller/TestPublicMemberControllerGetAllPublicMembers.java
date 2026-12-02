@@ -112,7 +112,7 @@ class TestPublicMemberControllerGetAllPublicMembers {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("all filter is denied")
+            .as("When inactive read permission is missing, then the all filter is rejected")
             .isInstanceOf(AccessDeniedException.class);
         verifyNoInteractions(service);
     }
@@ -157,7 +157,7 @@ class TestPublicMemberControllerGetAllPublicMembers {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("inactive filter is denied")
+            .as("When inactive read permission is missing, then the inactive filter is rejected")
             .isInstanceOf(AccessDeniedException.class);
         verifyNoInteractions(service);
     }

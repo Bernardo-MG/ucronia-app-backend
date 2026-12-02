@@ -33,7 +33,7 @@ class ITSponsorRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an sponsor, then it exists")
             .isTrue();
     }
 
@@ -47,7 +47,7 @@ class ITSponsorRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no sponsor, then nothing exists")
             .isFalse();
     }
 
@@ -62,7 +62,7 @@ class ITSponsorRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a sponsor with no sponsor role, then it returns nothing")
             .isFalse();
     }
 

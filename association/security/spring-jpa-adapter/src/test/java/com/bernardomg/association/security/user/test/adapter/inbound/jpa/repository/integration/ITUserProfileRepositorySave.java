@@ -51,21 +51,21 @@ class ITUserProfileRepositorySave {
             final UserAssignedProfileEntity profile;
 
             softly.assertThat(profiles)
-                .as("profiles")
+                .as("When the data already exists, then the relationship is persisted")
                 .hasSize(1);
 
             profile = profiles.iterator()
                 .next();
             softly.assertThat(profile.getUserId())
-                .as("user id")
+                .as("When the data already exists, then the relationship is persisted")
                 .isNotNull();
             softly.assertThat(profile.getProfile()
                 .getNumber())
-                .as("profile number")
+                .as("When the data already exists, then the relationship is persisted")
                 .isEqualTo(UserProfileConstants.ALTERNATIVE_NUMBER);
             softly.assertThat(profile.getUser()
                 .getUsername())
-                .as("username")
+                .as("When the data already exists, then the relationship is persisted")
                 .isEqualTo(UserConstants.USERNAME);
         });
     }
@@ -164,21 +164,21 @@ class ITUserProfileRepositorySave {
             final UserAssignedProfileEntity profile;
 
             softly.assertThat(profiles)
-                .as("profiles")
+                .as("When there is valid data, then the relationship is persisted")
                 .hasSize(1);
 
             profile = profiles.iterator()
                 .next();
             softly.assertThat(profile.getUserId())
-                .as("user id")
+                .as("When there is valid data, then the relationship is persisted")
                 .isNotNull();
             softly.assertThat(profile.getProfile()
                 .getNumber())
-                .as("profile number")
+                .as("When there is valid data, then the relationship is persisted")
                 .isEqualTo(UserProfileConstants.NUMBER);
             softly.assertThat(profile.getUser()
                 .getUsername())
-                .as("username")
+                .as("When there is valid data, then the relationship is persisted")
                 .isEqualTo(UserConstants.USERNAME);
         });
     }

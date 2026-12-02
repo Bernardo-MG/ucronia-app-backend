@@ -44,7 +44,7 @@ class ITActivityRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("activities")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 
@@ -70,7 +70,7 @@ class ITActivityRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("activities")
+            .as("When the activity exists, then it is removed")
             .isZero();
     }
 

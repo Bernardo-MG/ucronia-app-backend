@@ -35,7 +35,7 @@ class ITMemberRepositoryExistsByIdentifierForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When another member profile is provided, then it exists")
             .isTrue();
     }
 
@@ -51,7 +51,7 @@ class ITMemberRepositoryExistsByIdentifierForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing identifier, then it exists")
             .isFalse();
     }
 
@@ -65,12 +65,12 @@ class ITMemberRepositoryExistsByIdentifierForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no member profile, then nothing exists")
             .isFalse();
     }
 
     @Test
-    @DisplayName("When there is a not existing identifier, then it doesn't exist")
+    @DisplayName("When there is a nonexistent identifier, then it doesn't exist")
     @PositiveFeeType
     @ActiveMember
     void testExists_NotExisting() {
@@ -81,7 +81,7 @@ class ITMemberRepositoryExistsByIdentifierForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a nonexistent identifier, then it doesn't exist")
             .isFalse();
     }
 

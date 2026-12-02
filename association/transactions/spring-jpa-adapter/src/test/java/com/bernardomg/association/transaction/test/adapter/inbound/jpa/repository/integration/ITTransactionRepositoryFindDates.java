@@ -41,7 +41,7 @@ class ITTransactionRepositoryFindDates {
 
         // THEN
         Assertions.assertThat(range.months())
-            .as("months")
+            .as("When there is a single transaction, then a single month is returned")
             .containsExactly(YearMonth.of(2020, Month.FEBRUARY));
     }
 
@@ -56,7 +56,7 @@ class ITTransactionRepositoryFindDates {
 
         // THEN
         Assertions.assertThat(range.months())
-            .as("months")
+            .as("When there is two full consecutive years, then a range for them is returned")
             .hasSize(24)
             .containsExactlyElementsOf(TransactionCalendarMonthsRanges.CONSECUTIVE_FULL_YEAR_MONTHS);
     }
@@ -72,7 +72,7 @@ class ITTransactionRepositoryFindDates {
 
         // THEN
         Assertions.assertThat(range.months())
-            .as("months")
+            .as("When there is a full year, then a range for the full year is returned")
             .hasSize(12)
             .containsExactlyElementsOf(TransactionCalendarMonthsRanges.FULL_YEAR_MONTHS);
     }
@@ -88,7 +88,7 @@ class ITTransactionRepositoryFindDates {
 
         // THEN
         Assertions.assertThat(range.months())
-            .as("months")
+            .as("When there are multiple transactions the same day, then a single month is returned")
             .hasSize(1)
             .containsExactly(YearMonth.of(2020, Month.JANUARY));
     }
@@ -104,7 +104,7 @@ class ITTransactionRepositoryFindDates {
 
         // THEN
         Assertions.assertThat(range.months())
-            .as("months")
+            .as("When there are multiple transactions the same month, then a single month is returned")
             .containsExactly(YearMonth.of(2020, Month.JANUARY));
     }
 
@@ -118,7 +118,7 @@ class ITTransactionRepositoryFindDates {
 
         // THEN
         Assertions.assertThat(range.months())
-            .as("months")
+            .as("When there is no data, then an empty range is returned")
             .isEmpty();
     }
 
@@ -133,7 +133,7 @@ class ITTransactionRepositoryFindDates {
 
         // THEN
         Assertions.assertThat(range.months())
-            .as("months")
+            .as("When there is two full not consecutive years, then a range for them is returned")
             .hasSize(24)
             .containsExactlyElementsOf(TransactionCalendarMonthsRanges.NOT_CONSECUTIVE_FULL_YEAR_MONTHS);
     }

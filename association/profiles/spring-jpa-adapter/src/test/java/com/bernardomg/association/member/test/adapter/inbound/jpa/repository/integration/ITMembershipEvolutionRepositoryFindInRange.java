@@ -53,7 +53,7 @@ class ITMembershipEvolutionRepositoryFindInRange {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("evolution")
+            .as("When filtering having only the end date, then the matching data is returned")
             .containsExactlyInAnyOrder(
                 MembershipEvolutionMonths.forMonth(MembershipEvolutionMonthConstants.START_MONTH.atZone(ZoneOffset.UTC)
                     .toInstant()),
@@ -82,7 +82,7 @@ class ITMembershipEvolutionRepositoryFindInRange {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("evolution")
+            .as("When no range is applied, then all evolution data is returned")
             .containsExactlyInAnyOrder(
                 MembershipEvolutionMonths.forMonth(MembershipEvolutionMonthConstants.START_MONTH),
                 MembershipEvolutionMonths.forMonth(MembershipEvolutionMonthConstants.START_MONTH.atZone(ZoneOffset.UTC)
@@ -134,7 +134,7 @@ class ITMembershipEvolutionRepositoryFindInRange {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("evolution")
+            .as("When reading all with no data, then nothing is returned")
             .isEmpty();
     }
 
@@ -153,7 +153,7 @@ class ITMembershipEvolutionRepositoryFindInRange {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("evolution")
+            .as("When reading all with a profile with no member role, then nothing is returned")
             .isEmpty();
     }
 
@@ -182,7 +182,7 @@ class ITMembershipEvolutionRepositoryFindInRange {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("evolution")
+            .as("When filtering having in a range, then the matching data is returned")
             .containsExactlyInAnyOrder(
                 MembershipEvolutionMonths.forMonth(MembershipEvolutionMonthConstants.START_MONTH.atZone(ZoneOffset.UTC)
                     .plusMonths(1)
@@ -216,7 +216,7 @@ class ITMembershipEvolutionRepositoryFindInRange {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("evolution")
+            .as("When filtering having only the start date, then the matching data is returned")
             .containsExactlyInAnyOrder(
                 MembershipEvolutionMonths.forMonth(MembershipEvolutionMonthConstants.START_MONTH.atZone(ZoneOffset.UTC)
                     .plusMonths(1)

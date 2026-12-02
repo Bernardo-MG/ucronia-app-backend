@@ -32,7 +32,7 @@ class ITTransactionTypeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing transaction type, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITTransactionTypeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no transaction type, then nothing exists")
             .isFalse();
     }
 

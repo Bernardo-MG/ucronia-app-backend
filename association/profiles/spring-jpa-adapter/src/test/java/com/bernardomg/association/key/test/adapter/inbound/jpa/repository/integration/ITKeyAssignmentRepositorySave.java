@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +56,7 @@ class ITKeyAssignmentRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("Saving a key twice doesn't duplicate it")
+            .as("When a key is saved twice, then its assignment is not duplicated")
             .containsExactly(KeyAssignmentEntities.assigned());
     }
 
@@ -74,7 +75,7 @@ class ITKeyAssignmentRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("An inactive member can keep and receive a key assignment")
+            .as("When an inactive member receives a key assignment, then the assignment is retained")
             .containsExactly(KeyAssignmentEntities.assigned());
     }
 
@@ -110,7 +111,7 @@ class ITKeyAssignmentRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("A profile without membership can receive a key")
+            .as("When a profile without membership receives a key, then the key is assigned")
             .containsExactly(KeyAssignmentEntities.assigned());
     }
 
@@ -135,12 +136,14 @@ class ITKeyAssignmentRepositorySave {
         previous = repository.findProfileAssignments(ProfileConstants.NUMBER);
         current = repository.findProfileAssignments(ProfileConstants.ALTERNATIVE_NUMBER);
 
-        Assertions.assertThat(previous)
-            .as("Reassigning a key preserves the previous profile's other assignments")
-            .containsExactly(other);
-        Assertions.assertThat(current)
-            .as("Reassigning a key preserves the previous profile's other assignments")
-            .containsExactly(KeyAssignments.reassigned());
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(previous)
+                .as("When a key is reassigned, then the previous profile's other assignments are preserved")
+                .containsExactly(other);
+            softly.assertThat(current)
+                .as("When a key is reassigned, then the previous profile's other assignments are preserved")
+                .containsExactly(KeyAssignments.reassigned());
+        });
     }
 
     @Test
@@ -158,18 +161,18 @@ class ITKeyAssignmentRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("Reassigning a key replaces the persisted profile without duplicating the assignment")
+            .as("When a key is reassigned, then its profile is updated without duplicating the assignment")
             .singleElement()
-            .satisfies(entity -> {
-                Assertions.assertThat(entity.getKey()
+            .satisfies(entity -> SoftAssertions.assertSoftly(softly -> {
+                softly.assertThat(entity.getKey()
                     .getNumber())
-                    .as("Reassigning a key replaces the persisted profile without duplicating the assignment")
+                    .as("When a key is reassigned, then its profile is updated without duplicating the assignment")
                     .isEqualTo(KeyConstants.NUMBER);
-                Assertions.assertThat(entity.getProfile()
+                softly.assertThat(entity.getProfile()
                     .getNumber())
-                    .as("Reassigning a key replaces the persisted profile without duplicating the assignment")
+                    .as("When a key is reassigned, then its profile is updated without duplicating the assignment")
                     .isEqualTo(ProfileConstants.ALTERNATIVE_NUMBER);
-            });
+            }));
     }
 
     @Test
@@ -188,12 +191,14 @@ class ITKeyAssignmentRepositorySave {
         previous = repository.findProfileAssignments(ProfileConstants.NUMBER);
         current = repository.findProfileAssignments(ProfileConstants.ALTERNATIVE_NUMBER);
 
-        Assertions.assertThat(previous)
-            .as("Reassigning a key removes it from the previous profile and gives it to the new profile")
-            .isEmpty();
-        Assertions.assertThat(current)
-            .as("Reassigning a key removes it from the previous profile and gives it to the new profile")
-            .containsExactly(KeyAssignments.reassigned());
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(previous)
+                .as("When a key is reassigned, then it is removed from the previous profile and assigned to the new profile")
+                .isEmpty();
+            softly.assertThat(current)
+                .as("When a key is reassigned, then it is removed from the previous profile and assigned to the new profile")
+                .containsExactly(KeyAssignments.reassigned());
+        });
     }
 
     @Test
@@ -208,12 +213,14 @@ class ITKeyAssignmentRepositorySave {
         assignment = repository.save(KeyConstants.NUMBER, ProfileConstants.ALTERNATIVE_NUMBER);
 
         // THEN
-        Assertions.assertThat(assignment)
-            .as("Reassigning a key returns the new profile")
-            .isEqualTo(KeyAssignments.reassigned());
-        Assertions.assertThat(repository.findOne(KeyConstants.NUMBER))
-            .as("Reassigning a key returns the new profile")
-            .contains(KeyAssignments.reassigned());
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(assignment)
+                .as("When a key is reassigned, then the new profile is returned")
+                .isEqualTo(KeyAssignments.reassigned());
+            softly.assertThat(repository.findOne(KeyConstants.NUMBER))
+                .as("When a key is reassigned, then the new profile is returned")
+                .contains(KeyAssignments.reassigned());
+        });
     }
 
     @Test
@@ -247,7 +254,7 @@ class ITKeyAssignmentRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("Two keys can be assigned to the same profile")
+            .as("When two keys are assigned to one profile, then both assignments are retained")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "profile.audit", "profile.types")
             .containsExactly(KeyAssignmentEntities.assigned(), KeyAssignmentEntities.assignedAlternative());
     }

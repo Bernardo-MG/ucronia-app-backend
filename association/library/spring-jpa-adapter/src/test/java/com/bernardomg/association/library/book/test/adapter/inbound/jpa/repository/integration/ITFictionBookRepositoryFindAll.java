@@ -48,7 +48,7 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("books")
+            .as("When there is a fiction book, then it is returned")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFieldsOfTypes(AuditDetails.class)
                 .build())
@@ -73,7 +73,7 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("books")
+            .as("When there is a lent fiction book, then it is returned")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFieldsOfTypes(AuditDetails.class)
                 .build())
@@ -99,7 +99,7 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("books")
+            .as("When there is a lent fiction book and it has history, then it is returned")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFieldsOfTypes(AuditDetails.class)
                 .build())
@@ -120,7 +120,7 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("books")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 
@@ -142,7 +142,7 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("books")
+            .as("When there is a returned fiction book, then it is returned")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFieldsOfTypes(AuditDetails.class)
                 .build())
@@ -168,7 +168,7 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("books")
+            .as("When there is a returned fiction book and it has history, then it is returned")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFieldsOfTypes(AuditDetails.class)
                 .build())

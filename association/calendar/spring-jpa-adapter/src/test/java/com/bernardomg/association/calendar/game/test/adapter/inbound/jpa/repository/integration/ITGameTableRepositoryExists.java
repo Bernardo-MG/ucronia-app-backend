@@ -32,12 +32,12 @@ class ITGameTableRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing game table, then it exists")
             .isTrue();
     }
 
     @Test
-    @DisplayName("When there is a not existing game table, then nothing exists")
+    @DisplayName("When there is a nonexistent game table, then nothing exists")
     void testExists_NoData() {
         final boolean exists;
 
@@ -46,7 +46,7 @@ class ITGameTableRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a nonexistent game table, then nothing exists")
             .isFalse();
     }
 

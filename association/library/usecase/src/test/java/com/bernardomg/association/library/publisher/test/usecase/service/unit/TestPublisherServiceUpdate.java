@@ -73,7 +73,7 @@ class TestPublisherServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing publisher, then an exception is thrown")
+    @DisplayName("When there is a nonexistent publisher, then an exception is thrown")
     void testUpdate_NotExisting() {
         final Publisher        publisher;
         final ThrowingCallable action;
@@ -88,7 +88,7 @@ class TestPublisherServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing publisher, then an exception is thrown")
+            .as("When there is a nonexistent publisher, then an exception is thrown")
             .isInstanceOf(MissingPublisherException.class);
     }
 

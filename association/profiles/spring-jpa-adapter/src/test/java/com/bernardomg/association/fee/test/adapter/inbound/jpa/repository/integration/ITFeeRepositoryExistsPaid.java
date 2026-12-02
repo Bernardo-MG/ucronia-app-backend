@@ -38,7 +38,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no fee, then nothing exists")
             .isFalse();
     }
 
@@ -55,7 +55,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing not paid fee for an active member, then it doesn't exist")
             .isFalse();
     }
 
@@ -72,7 +72,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing paid fee for an active member, then it exists")
             .isTrue();
     }
 
@@ -89,7 +89,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing not paid fee for an inactive member, then it doesn't exist")
             .isFalse();
     }
 
@@ -106,7 +106,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing paid fee for an inactive member, then it exists")
             .isTrue();
     }
 
@@ -120,7 +120,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 
@@ -137,7 +137,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing  paid fee for an active member, and checking an invalid date, then nothing exists")
             .isFalse();
     }
 
@@ -154,7 +154,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing paid fee for an active member, and checking an invalid number, then nothing exists")
             .isFalse();
     }
 

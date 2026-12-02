@@ -32,7 +32,7 @@ class ITPublisherRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an publisher, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITPublisherRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 

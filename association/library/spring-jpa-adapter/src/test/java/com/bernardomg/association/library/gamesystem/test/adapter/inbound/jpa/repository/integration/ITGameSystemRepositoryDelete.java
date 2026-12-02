@@ -36,7 +36,7 @@ class ITGameSystemRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("game systems")
+            .as("When there is a game system, then it is deleted")
             .isZero();
     }
 
@@ -50,7 +50,7 @@ class ITGameSystemRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("game systems")
+            .as("When the game system is assigned to a book, then it is deleted")
             .isZero();
     }
 
@@ -62,7 +62,7 @@ class ITGameSystemRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("game systems")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 

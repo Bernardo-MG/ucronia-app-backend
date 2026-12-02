@@ -43,7 +43,7 @@ class ITUserProfileRepositoryUnassignProfile {
 
         // THEN
         Assertions.assertThat(userProfileSpringRepository.count())
-            .as("user members")
+            .as("When there is a member assigned to the user, then it removes the member")
             .isZero();
     }
 
@@ -56,7 +56,7 @@ class ITUserProfileRepositoryUnassignProfile {
 
         // THEN
         Assertions.assertThat(userProfileSpringRepository.count())
-            .as("user members")
+            .as("When there is no member assigned to the user, then it does nothing")
             .isZero();
     }
 
@@ -70,7 +70,7 @@ class ITUserProfileRepositoryUnassignProfile {
 
         // THEN
         Assertions.assertThat(profileSpringRepository.count())
-            .as("profiles count")
+            .as("When there is a member assigned to the user, then it doesn't remove the profile")
             .isEqualTo(1);
     }
 
@@ -84,7 +84,7 @@ class ITUserProfileRepositoryUnassignProfile {
 
         // THEN
         Assertions.assertThat(userSpringRepository.count())
-            .as("users count")
+            .as("When there is a member assigned to the user, then it doesn't remove the user")
             .isEqualTo(1);
     }
 

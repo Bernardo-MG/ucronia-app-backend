@@ -46,7 +46,7 @@ class ITTransactionSummaryRepositoryFindCurrent {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("With values around zero it returns the correct amounts")
+            .as("When values are around zero, then the correct amounts are returned")
             .contains(TransactionSummaries.amount(amount));
     }
 
@@ -134,7 +134,7 @@ class ITTransactionSummaryRepositoryFindCurrent {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("With decimal values it returns the correct amounts")
+            .as("When decimal values are used, then the correct amounts are returned")
             .contains(TransactionSummaries.amount(amount));
     }
 
@@ -154,7 +154,7 @@ class ITTransactionSummaryRepositoryFindCurrent {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("With decimal values which sum zero the returned evolution is zero")
+            .as("When decimal values sum to zero, then the evolution is zero")
             .contains(TransactionSummaries.amount(0));
     }
 

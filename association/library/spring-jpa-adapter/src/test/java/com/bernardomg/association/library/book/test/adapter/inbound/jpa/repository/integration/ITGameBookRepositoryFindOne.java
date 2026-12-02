@@ -48,7 +48,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is a game book and it has a donation without date, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a game book and it has a donation without date, then it is returned")
                 .usingRecursiveComparison()
@@ -67,7 +67,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is a game book and it has a donation without donors, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a game book and it has a donation without donors, then it is returned")
                 .usingRecursiveComparison()
@@ -87,7 +87,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is a full game book, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a full game book, then it is returned")
                 .usingRecursiveComparison()
@@ -109,7 +109,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is a lent game book, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a lent game book, then it is returned")
                 .usingRecursiveComparison()
@@ -132,7 +132,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is a lent game book and it has history, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a lent game book and it has history, then it is returned")
                 .usingRecursiveComparison()
@@ -151,7 +151,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is a minimal game book, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a minimal game book, then it is returned")
                 .usingRecursiveComparison()
@@ -169,7 +169,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 
@@ -187,7 +187,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is a returned game book, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a returned game book, then it is returned")
                 .usingRecursiveComparison()
@@ -210,7 +210,7 @@ class ITGameBookRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(book)
-            .as("book")
+            .as("When there is a returned game book with history, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a returned game book with history, then it is returned")
                 .usingRecursiveComparison()

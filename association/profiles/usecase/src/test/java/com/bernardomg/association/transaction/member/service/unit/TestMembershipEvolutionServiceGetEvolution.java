@@ -57,7 +57,7 @@ class TestMembershipEvolutionServiceGetEvolution {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("evolution")
+            .as("When covering previous and current, then the queried data is returned")
             .containsExactly(MembershipEvolutionMonths.currentMonth());
     }
 
@@ -102,7 +102,7 @@ class TestMembershipEvolutionServiceGetEvolution {
 
         // THEN
         Assertions.assertThat(evolution)
-            .as("evolution")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

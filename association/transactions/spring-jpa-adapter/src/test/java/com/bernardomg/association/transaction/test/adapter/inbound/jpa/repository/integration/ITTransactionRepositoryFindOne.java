@@ -46,7 +46,7 @@ class ITTransactionRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(transaction)
-            .as("transaction")
+            .as("When there is an existing transaction, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is an existing transaction, then it is returned")
                 .usingRecursiveComparison()
@@ -68,7 +68,7 @@ class ITTransactionRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(transaction)
-            .as("transaction")
+            .as("When a related entity has a value around zero, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("With a value around zero, the related entity is returned")
                 .usingRecursiveComparison()
@@ -90,7 +90,7 @@ class ITTransactionRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(transaction)
-            .as("transaction")
+            .as("When a related entity has a decimal value, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("With a decimal value, the related entity is returned")
                 .usingRecursiveComparison()
@@ -109,9 +109,9 @@ class ITTransactionRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(transaction)
-            .as("transaction")
+            .as("When a negative value is read, then the correct data is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
-                .as("Returns the correct data when reading a negative value")
+                .as("When a negative value is read, then the correct data is returned")
                 .usingRecursiveComparison()
                 .ignoringFields("audit")
                 .isEqualTo(Transactions.forAmount(-1F)));

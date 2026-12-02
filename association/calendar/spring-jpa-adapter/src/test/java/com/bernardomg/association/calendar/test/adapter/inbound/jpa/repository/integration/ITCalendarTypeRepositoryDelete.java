@@ -38,7 +38,7 @@ class ITCalendarTypeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("activities")
+            .as("When the calendar type doesn't exist, then nothing is removed")
             .isEqualTo(count);
     }
 
@@ -56,7 +56,7 @@ class ITCalendarTypeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("activities")
+            .as("When the calendar type exists, then it is deleted")
             .isLessThan(count);
     }
 
