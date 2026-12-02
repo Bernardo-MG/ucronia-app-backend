@@ -30,7 +30,7 @@ class ITFeeRepositoryExistsPaid {
     @DisplayName("When there is no fee, then nothing exists")
     @PositiveFeeType
     @ActiveMember
-    void testExists_NoFee() {
+    void testExistsPaid_NoFee() {
         final boolean exists;
 
         // WHEN
@@ -43,7 +43,7 @@ class ITFeeRepositoryExistsPaid {
     }
 
     @Test
-    @DisplayName("When there is an existing not paid fee for an active member, then it doesn't exist")
+    @DisplayName("When an active member has an unpaid fee, then it is not considered paid")
     @PositiveFeeType
     @ActiveMember
     @NotPaidFee
@@ -55,7 +55,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("When there is an existing not paid fee for an active member, then it doesn't exist")
+            .as("When an active member has an unpaid fee, then it is not considered paid")
             .isFalse();
     }
 
@@ -77,7 +77,7 @@ class ITFeeRepositoryExistsPaid {
     }
 
     @Test
-    @DisplayName("When there is an existing not paid fee for an inactive member, then it doesn't exist")
+    @DisplayName("When an inactive member has an unpaid fee, then it is not considered paid")
     @PositiveFeeType
     @InactiveMember
     @NotPaidFee
@@ -89,7 +89,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("When there is an existing not paid fee for an inactive member, then it doesn't exist")
+            .as("When an inactive member has an unpaid fee, then it is not considered paid")
             .isFalse();
     }
 
@@ -125,7 +125,7 @@ class ITFeeRepositoryExistsPaid {
     }
 
     @Test
-    @DisplayName("When there is an existing  paid fee for an active member, and checking an invalid date, then nothing exists")
+    @DisplayName("When a paid fee for an active member is queried with an invalid date, then it is not found")
     @PositiveFeeType
     @ActiveMember
     @PaidFee
@@ -137,7 +137,7 @@ class ITFeeRepositoryExistsPaid {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("When there is an existing  paid fee for an active member, and checking an invalid date, then nothing exists")
+            .as("When a paid fee for an active member is queried with an invalid date, then it is not found")
             .isFalse();
     }
 

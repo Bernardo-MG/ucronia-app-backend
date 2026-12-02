@@ -63,6 +63,7 @@ class ITActivityRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
+            .as("When checking whether a scheduled game exists as an activity, then it is not found")
             .isFalse();
     }
 

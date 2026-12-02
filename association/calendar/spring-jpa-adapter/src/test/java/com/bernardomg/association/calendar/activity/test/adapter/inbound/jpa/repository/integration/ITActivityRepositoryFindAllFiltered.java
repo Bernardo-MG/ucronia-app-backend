@@ -117,6 +117,7 @@ class ITActivityRepositoryFindAllFiltered {
 
         // THEN
         Assertions.assertThat(activities.content())
+            .as("When filtering past activities, then scheduled games without dates are excluded")
             .extracting(Activity::number)
             .containsExactly(activity.number());
     }

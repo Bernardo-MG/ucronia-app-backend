@@ -5,6 +5,8 @@ import java.time.Month;
 import java.util.List;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +49,7 @@ class ITActivityRepositorySave {
     private CalendarInfoSpringRepository springRepository;
 
     @Test
-    @DisplayName("When adding dates, then the unchanged date is retained")
+    @DisplayName("When adding dates, then new and unchanged dates are persisted")
     @SingleDayActivity
     void testSave_AddsDates() {
         final List<CalendarDateEntity> dates;
@@ -58,18 +60,21 @@ class ITActivityRepositorySave {
         // THEN
         dates = dateRepository.findAll();
 
-        Assertions.assertThat(dates)
-            .as("dates")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-            .containsExactlyInAnyOrderElementsOf(CalendarDateEntities.multipleDays());
-        Assertions.assertThat(dates)
-            .as("unchanged date")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-            .contains(CalendarDateEntities.valid());
-        Assertions.assertThat(dates)
-            .extracting(date -> date.getCalendarInfo()
-                .getNumber())
-            .containsOnly(ActivityConstants.NUMBER);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(dates)
+                .as("When adding dates, then the new and unchanged dates are persisted")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+                .containsExactlyInAnyOrderElementsOf(CalendarDateEntities.multipleDays());
+            softly.assertThat(dates)
+                .as("When adding dates, then the unchanged date is retained")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+                .contains(CalendarDateEntities.valid());
+            softly.assertThat(dates)
+                .as("When adding dates, then each date belongs to the activity")
+                .extracting(date -> date.getCalendarInfo()
+                    .getNumber())
+                .containsOnly(ActivityConstants.NUMBER);
+        });
     }
 
     @Test
@@ -84,14 +89,17 @@ class ITActivityRepositorySave {
         // THEN
         dates = dateRepository.findAll();
 
-        Assertions.assertThat(dates)
-            .as("dates")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-            .containsExactlyInAnyOrderElementsOf(CalendarDateEntities.multipleDays());
-        Assertions.assertThat(dates)
-            .extracting(date -> date.getCalendarInfo()
-                .getNumber())
-            .containsOnly(activity.number());
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(dates)
+                .as("When creating an activity, then each date belongs to the activity")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+                .containsExactlyInAnyOrderElementsOf(CalendarDateEntities.multipleDays());
+            softly.assertThat(dates)
+                .as("When creating an activity, then each date belongs to the new activity")
+                .extracting(date -> date.getCalendarInfo()
+                    .getNumber())
+                .containsOnly(activity.number());
+        });
     }
 
     @Test
@@ -110,7 +118,7 @@ class ITActivityRepositorySave {
         activities = springRepository.findAll();
 
         Assertions.assertThat(activities)
-            .as("activities")
+            .as("When there is an activity with multiple days, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
                 "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "audit")
             .containsExactly(CalendarInfoEntities.publishedWithMultipleDays());
@@ -152,7 +160,7 @@ class ITActivityRepositorySave {
         activities = springRepository.findAll();
 
         Assertions.assertThat(activities)
-            .as("activities")
+            .as("When there is a valid activity, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
                 "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "audit")
             .containsExactly(CalendarInfoEntities.published());
@@ -170,14 +178,17 @@ class ITActivityRepositorySave {
         // THEN
         dates = dateRepository.findAll();
 
-        Assertions.assertThat(dates)
-            .as("dates")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-            .containsExactly(CalendarDateEntities.valid());
-        Assertions.assertThat(dates)
-            .extracting(date -> date.getCalendarInfo()
-                .getNumber())
-            .containsOnly(ActivityConstants.NUMBER);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(dates)
+                .as("When removing dates, then orphan dates are deleted and the unchanged date is retained")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+                .containsExactly(CalendarDateEntities.valid());
+            softly.assertThat(dates)
+                .as("When removing dates, then remaining dates still belong to the activity")
+                .extracting(date -> date.getCalendarInfo()
+                    .getNumber())
+                .containsOnly(ActivityConstants.NUMBER);
+        });
     }
 
     @Test
@@ -192,14 +203,17 @@ class ITActivityRepositorySave {
         // THEN
         dates = dateRepository.findAll();
 
-        Assertions.assertThat(dates)
-            .as("dates")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-            .containsExactly(CalendarDateEntities.valid());
-        Assertions.assertThat(dates)
-            .extracting(date -> date.getCalendarInfo()
-                .getNumber())
-            .containsOnly(ActivityConstants.NUMBER);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(dates)
+                .as("When changing only the title, then date IDs and audit information are retained")
+                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
+                .containsExactly(CalendarDateEntities.valid());
+            softly.assertThat(dates)
+                .as("When changing only the title, then dates remain associated with the activity")
+                .extracting(date -> date.getCalendarInfo()
+                    .getNumber())
+                .containsOnly(ActivityConstants.NUMBER);
+        });
     }
 
     @Test
@@ -226,16 +240,24 @@ class ITActivityRepositorySave {
     @DisplayName("When saving an activity with a scheduled game's number, then the save is rejected")
     @WeeklyScheduledGame
     void testSave_ScheduledGame() {
+        final ThrowingCallable action;
         final Activity activity;
 
         // GIVEN
         activity = Activities.forNumberAndMonth(ScheduledGameConstants.NUMBER, Month.JANUARY);
 
-        // WHEN / THEN
-        Assertions.assertThatThrownBy(() -> repository.save(activity))
-            .isInstanceOf(MissingActivityException.class);
-        Assertions.assertThat(scheduledGameRepository.exists(ScheduledGameConstants.NUMBER))
-            .isTrue();
+        // WHEN
+        action = () -> repository.save(activity);
+
+        // THEN
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThatCode(action)
+                .as("When saving an activity with a scheduled game's number, then the save is rejected")
+                .isInstanceOf(MissingActivityException.class);
+            softly.assertThat(scheduledGameRepository.exists(ScheduledGameConstants.NUMBER))
+                .as("When saving an activity with a scheduled game's number, then the game is retained")
+                .isTrue();
+        });
     }
 
     @Test
@@ -255,7 +277,7 @@ class ITActivityRepositorySave {
         activities = springRepository.findAll();
 
         Assertions.assertThat(activities)
-            .as("activities")
+            .as("When changing the title, then the data is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
                 "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "audit")
             .containsExactly(CalendarInfoEntities.titleChangePublished());

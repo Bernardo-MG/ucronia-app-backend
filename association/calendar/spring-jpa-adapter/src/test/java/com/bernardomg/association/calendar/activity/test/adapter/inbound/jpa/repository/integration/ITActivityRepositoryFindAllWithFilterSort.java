@@ -111,6 +111,7 @@ class ITActivityRepositoryFindAllWithFilterSort {
 
         // THEN
         Assertions.assertThat(activities.content())
+            .as("When filtering and sorting activities, then scheduled games are excluded")
             .extracting(Activity::number)
             .containsExactly(activity.number());
     }
@@ -173,7 +174,7 @@ class ITActivityRepositoryFindAllWithFilterSort {
 
     @Test
     @DisplayName("When ordering by a nonexistent field, then an error is generated")
-    void testGetAll_NotExisting() {
+    void testFindAll_InvalidSortField() {
         final Pagination       pagination;
         final Sorting          sorting;
         final ThrowingCallable action;

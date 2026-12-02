@@ -57,7 +57,7 @@ class ITActivityRepositoryDelete {
 
         // THEN
         Assertions.assertThat(dateRepository.findAll())
-            .as("dates")
+            .as("When deleting an activity, then its dates are also deleted")
             .isEmpty();
     }
 
@@ -83,6 +83,7 @@ class ITActivityRepositoryDelete {
 
         // THEN
         Assertions.assertThat(scheduledGameRepository.exists(ScheduledGameConstants.NUMBER))
+            .as("When deleting a scheduled game as an activity, then the game is retained")
             .isTrue();
     }
 

@@ -8,7 +8,7 @@ import java.sql.Statement;
 
 import javax.sql.DataSource;
 
-import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +26,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("Calendar - shared number generation")
+@DisplayName("CalendarInfoSpringRepository - findNextNumber")
 @ValidProfile
 class ITCalendarNumberGeneration {
 
@@ -44,16 +44,26 @@ class ITCalendarNumberGeneration {
         try (final Connection connection = dataSource.getConnection();
                 final Statement statement = connection.createStatement();
                 final ResultSet result = statement.executeQuery("SELECT pg_try_advisory_xact_lock(1128352844, 1)")) {
-            Assertions.assertThat(result.next())
-                .isTrue();
-            Assertions.assertThat(result.getBoolean(1))
-                .isFalse();
+            final boolean resultIsAvailable;
+            final boolean lockIsAcquired;
+
+            resultIsAvailable = result.next();
+            lockIsAcquired = result.getBoolean(1);
+
+            SoftAssertions.assertSoftly(softly -> {
+                softly.assertThat(resultIsAvailable)
+                    .as("When another transaction checks the calendar number lock, then a result is available")
+                    .isTrue();
+                softly.assertThat(lockIsAcquired)
+                    .as("When this transaction holds the calendar number lock, then another transaction cannot acquire it")
+                    .isFalse();
+            });
         }
     }
 
     @Test
     @DisplayName("When creating a game after an activity, then the game receives the next calendar number")
-    void testSave_ActivityThenGame() throws SQLException {
+    void testFindNextNumber_ActivityThenGame() throws SQLException {
         final Activity      activity;
         final ScheduledGame game;
 
@@ -63,17 +73,22 @@ class ITCalendarNumberGeneration {
         game = scheduledGameRepository.save(ScheduledGames.draft());
 
         // THEN
-        Assertions.assertThat(game.number())
-            .isEqualTo(activity.number() + 1);
-        Assertions.assertThat(activityRepository.exists(activity.number()))
-            .isTrue();
-        Assertions.assertThat(scheduledGameRepository.exists(game.number()))
-            .isTrue();
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(game.number())
+                .as("When creating a game after an activity, then the game receives the next calendar number")
+                .isEqualTo(activity.number() + 1);
+            softly.assertThat(activityRepository.exists(activity.number()))
+                .as("When creating a game after an activity, then the activity remains persisted")
+                .isTrue();
+            softly.assertThat(scheduledGameRepository.exists(game.number()))
+                .as("When creating a game after an activity, then the game is persisted")
+                .isTrue();
+        });
     }
 
     @Test
     @DisplayName("When creating an activity after a game, then the activity receives the next calendar number")
-    void testSave_GameThenActivity() throws SQLException {
+    void testFindNextNumber_GameThenActivity() throws SQLException {
         final Activity      activity;
         final ScheduledGame game;
 
@@ -83,12 +98,17 @@ class ITCalendarNumberGeneration {
         activity = activityRepository.save(Activities.singleDay());
 
         // THEN
-        Assertions.assertThat(activity.number())
-            .isEqualTo(game.number() + 1);
-        Assertions.assertThat(activityRepository.exists(activity.number()))
-            .isTrue();
-        Assertions.assertThat(scheduledGameRepository.exists(game.number()))
-            .isTrue();
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(activity.number())
+                .as("When creating an activity after a game, then the activity receives the next calendar number")
+                .isEqualTo(game.number() + 1);
+            softly.assertThat(activityRepository.exists(activity.number()))
+                .as("When creating an activity after a game, then the activity is persisted")
+                .isTrue();
+            softly.assertThat(scheduledGameRepository.exists(game.number()))
+                .as("When creating an activity after a game, then the game remains persisted")
+                .isTrue();
+        });
     }
 
 }

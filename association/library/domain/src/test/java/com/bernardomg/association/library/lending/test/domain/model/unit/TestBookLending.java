@@ -26,7 +26,7 @@ class TestBookLending {
 
     @Test
     @DisplayName("When there is no return date, then the days are calculated")
-    void testDays_NoReturnDate() {
+    void testGetDays_NoReturnDate() {
         final long        days;
         final BookLending lending;
         final LentBook    book;
@@ -49,7 +49,7 @@ class TestBookLending {
 
     @Test
     @DisplayName("When there is no return date and was lent today, then the days are calculated")
-    void testDays_NoReturnDate_SameDay() {
+    void testGetDays_NoReturnDate_SameDay() {
         final long        days;
         final BookLending lending;
         final LentBook    book;
@@ -71,7 +71,7 @@ class TestBookLending {
 
     @Test
     @DisplayName("When the return date is the lending date, then the days are calculated")
-    void testDays_ReturnedSameDay() {
+    void testGetDays_ReturnedSameDay() {
         final long        days;
         final BookLending lending;
         final LentBook    book;
@@ -93,7 +93,7 @@ class TestBookLending {
 
     @Test
     @DisplayName("When there is a return date, then the days are calculated")
-    void testDays_WithReturn() {
+    void testGetDays_WithReturn() {
         final long        days;
         final BookLending lending;
         final LentBook    book;

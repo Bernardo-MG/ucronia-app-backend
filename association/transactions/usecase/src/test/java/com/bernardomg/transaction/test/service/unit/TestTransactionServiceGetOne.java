@@ -33,7 +33,7 @@ class TestTransactionServiceGetOne {
 
     @Test
     @DisplayName("When there is data, then it is returned")
-    void testFindOne() {
+    void testGetOne() {
         final Optional<Transaction> read;
         final Transaction           transaction;
 
@@ -52,7 +52,7 @@ class TestTransactionServiceGetOne {
 
     @Test
     @DisplayName("When there is no data, then an exception is thrown")
-    void testFindOne_NoData() {
+    void testGetOne_NoData() {
         final ThrowingCallable action;
 
         // GIVEN

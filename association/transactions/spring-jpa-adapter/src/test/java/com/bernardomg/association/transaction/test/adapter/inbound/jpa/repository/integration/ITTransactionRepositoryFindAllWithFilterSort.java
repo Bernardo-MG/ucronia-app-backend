@@ -148,7 +148,7 @@ class ITTransactionRepositoryFindAllWithFilterSort {
 
     @Test
     @DisplayName("When ordering by a nonexistent field, then an error is generated")
-    void testGetAll_NotExisting() {
+    void testFindAll_InvalidSortField() {
         final TransactionFilter transactionFilter;
         final Pagination        pagination;
         final Sorting           sorting;

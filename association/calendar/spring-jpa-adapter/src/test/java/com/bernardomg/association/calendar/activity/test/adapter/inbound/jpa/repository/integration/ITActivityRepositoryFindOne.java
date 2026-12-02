@@ -5,7 +5,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -80,18 +79,18 @@ class ITActivityRepositoryFindOne {
 
         // THEN
         SoftAssertions.assertSoftly(softly -> {
-            Assertions.assertThat(activity)
+            softly.assertThat(activity)
                 .as("When there is an existing activity having multiple days, then it is returned")
-                .hasValueSatisfying(actual -> Assertions.assertThat(actual)
-                    .as("When there is an existing activity having multiple days, then it is returned")
-                    .usingRecursiveComparison()
-                    .ignoringFields("audit")
-                    .isEqualTo(Activities.multipleDay()));
-            Assertions.assertThat(activity.get())
-                .as("When there is an existing activity having multiple days, then it is returned")
-                .extracting(Activity::dates)
-                .asInstanceOf(InstanceOfAssertFactories.SET)
-                .containsExactly(date1, date2, date3, date4, date5);
+                .hasValueSatisfying(actual -> {
+                    softly.assertThat(actual)
+                        .as("When there is an existing activity having multiple days, then it is returned")
+                        .usingRecursiveComparison()
+                        .ignoringFields("audit")
+                        .isEqualTo(Activities.multipleDay());
+                    softly.assertThat(actual.dates())
+                        .as("When there is an existing activity having multiple days, then all dates are returned")
+                        .containsExactly(date1, date2, date3, date4, date5);
+                });
         });
     }
 
@@ -122,18 +121,18 @@ class ITActivityRepositoryFindOne {
 
         // THEN
         SoftAssertions.assertSoftly(softly -> {
-            Assertions.assertThat(activity)
+            softly.assertThat(activity)
                 .as("When there is an existing activity having multiple days out of order, then it is returned in order")
-                .hasValueSatisfying(actual -> Assertions.assertThat(actual)
-                    .as("When there is an existing activity having multiple days out of order, then it is returned in order")
-                    .usingRecursiveComparison()
-                    .ignoringFields("audit")
-                    .isEqualTo(Activities.multipleDay()));
-            Assertions.assertThat(activity.get())
-                .as("When there is an existing activity having multiple days out of order, then it is returned in order")
-                .extracting(Activity::dates)
-                .asInstanceOf(InstanceOfAssertFactories.SET)
-                .containsExactly(date1, date2, date3, date4, date5);
+                .hasValueSatisfying(actual -> {
+                    softly.assertThat(actual)
+                        .as("When there is an existing activity having multiple days out of order, then it is returned in order")
+                        .usingRecursiveComparison()
+                        .ignoringFields("audit")
+                        .isEqualTo(Activities.multipleDay());
+                    softly.assertThat(actual.dates())
+                        .as("When there is an existing activity having multiple days out of order, then all dates are returned in order")
+                        .containsExactly(date1, date2, date3, date4, date5);
+                });
         });
     }
 
@@ -160,8 +159,9 @@ class ITActivityRepositoryFindOne {
         // WHEN
         activity = repository.findOne(ScheduledGameConstants.NUMBER);
 
-        // WHEN / THEN
+        // THEN
         Assertions.assertThat(activity)
+            .as("When reading a scheduled game as an activity, then nothing is returned")
             .isEmpty();
     }
 
