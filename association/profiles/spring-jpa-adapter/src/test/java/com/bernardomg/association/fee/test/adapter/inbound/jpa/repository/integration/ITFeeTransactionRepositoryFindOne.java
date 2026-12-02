@@ -97,7 +97,7 @@ class ITFeeTransactionRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(transactionOptional)
-            .as("Returns the correct data when reading a negative value")
+            .as("When a negative value is read, then the correct data is returned")
             .contains(Transactions.forAmount(-1F));
     }
 

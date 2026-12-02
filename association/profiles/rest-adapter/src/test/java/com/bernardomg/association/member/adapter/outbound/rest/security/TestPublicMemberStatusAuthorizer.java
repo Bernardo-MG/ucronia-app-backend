@@ -82,7 +82,7 @@ class TestPublicMemberStatusAuthorizer {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("Rejects inactive member status access when permission is denied")
+            .as("When inactive member read permission is denied, then access is rejected")
             .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
         verify(permissionEvaluator).isAuthorized(authentication, "INACTIVE_MEMBER", Actions.READ);
     }

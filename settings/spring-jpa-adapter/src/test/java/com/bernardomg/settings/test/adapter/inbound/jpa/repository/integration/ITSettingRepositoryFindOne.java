@@ -38,7 +38,7 @@ class ITSettingRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(setting)
-            .as("settings")
+            .as("When reading a float setting, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When reading a float setting, then it is returned")
                 .usingRecursiveComparison()
@@ -57,7 +57,7 @@ class ITSettingRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(setting)
-            .as("settings")
+            .as("When reading a integer setting, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When reading a integer setting, then it is returned")
                 .usingRecursiveComparison()
@@ -75,7 +75,7 @@ class ITSettingRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(setting)
-            .as("settings")
+            .as("When reading with no data, then nothing is returned")
             .isEmpty();
     }
 
@@ -90,7 +90,7 @@ class ITSettingRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(setting)
-            .as("settings")
+            .as("When reading a string setting, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When reading a string setting, then it is returned")
                 .usingRecursiveComparison()

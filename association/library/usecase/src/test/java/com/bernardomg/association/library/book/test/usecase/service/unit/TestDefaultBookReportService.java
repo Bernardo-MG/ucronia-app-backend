@@ -61,7 +61,7 @@ class TestDefaultBookReportService {
         result = service.getReport();
 
         // THEN
-        assertThat(result).as("The report is generated from the sorted game and fiction books")
+        assertThat(result).as("When the report is requested, then it is generated from the sorted game and fiction books")
             .isSameAs(expected);
     }
 

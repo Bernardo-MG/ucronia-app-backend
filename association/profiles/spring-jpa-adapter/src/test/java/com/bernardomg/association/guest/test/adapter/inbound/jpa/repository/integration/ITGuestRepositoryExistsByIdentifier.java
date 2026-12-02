@@ -32,7 +32,7 @@ class ITGuestRepositoryExistsByIdentifier {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing identifier, then it exists")
             .isTrue();
     }
 
@@ -46,12 +46,12 @@ class ITGuestRepositoryExistsByIdentifier {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no guest, then nothing exists")
             .isFalse();
     }
 
     @Test
-    @DisplayName("When there is a not existing identifier, then it doesn't exist")
+    @DisplayName("When there is a nonexistent identifier, then it doesn't exist")
     @ValidGuest
     void testExists_NotExisting() {
         final boolean exists;
@@ -61,7 +61,7 @@ class ITGuestRepositoryExistsByIdentifier {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a nonexistent identifier, then it doesn't exist")
             .isFalse();
     }
 

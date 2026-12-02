@@ -51,7 +51,7 @@ class ITMemberRepositorySaveAll {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When no data is received, then nothing is saved")
             .isEmpty();
     }
 
@@ -73,7 +73,7 @@ class ITMemberRepositorySaveAll {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When changing the member name, then the member is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile")
             .containsExactly(ReadMemberEntities.firstNameChange());
@@ -96,7 +96,7 @@ class ITMemberRepositorySaveAll {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a valid member, then the member is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
                 "profile.number", "profile.contactChannels.id", "profile.contactChannels.profileId",
                 "profile.contactChannels.profile")
@@ -121,7 +121,7 @@ class ITMemberRepositorySaveAll {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When the type is removed, then the member is not changed")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile")
             .containsExactly(ReadMemberEntities.active());
@@ -142,7 +142,7 @@ class ITMemberRepositorySaveAll {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("member")
+            .as("When there is a valid member, then the created member is returned")
             .containsExactly(Members.created());
     }
 
@@ -164,7 +164,7 @@ class ITMemberRepositorySaveAll {
             .get();
 
         Assertions.assertThat(profile)
-            .as("profile")
+            .as("When the member is persisted, then the profile types includes the member type")
             .extracting(ProfileEntity::getTypes)
             .asInstanceOf(InstanceOfAssertFactories.SET)
             .containsExactly(MemberEntityConstants.PROFILE_TYPE);

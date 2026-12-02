@@ -165,7 +165,7 @@ class ITTransactionRepositoryFindAllWithFilterSort {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("Ordering by a not existing field generates an error")
+            .as("When ordering by a nonexistent field, then an error is generated")
             .isInstanceOf(PropertyReferenceException.class);
     }
 

@@ -61,7 +61,7 @@ class TestTransactionServiceGetAll {
         Assertions.assertThat(transactions)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("transactions")
+            .as("When there is data, then it is returned")
             .containsExactly(transaction);
     }
 
@@ -90,7 +90,7 @@ class TestTransactionServiceGetAll {
         Assertions.assertThat(transactions)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("transactions")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

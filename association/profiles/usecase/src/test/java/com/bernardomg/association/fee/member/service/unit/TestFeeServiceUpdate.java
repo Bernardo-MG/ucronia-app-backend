@@ -133,7 +133,7 @@ class TestFeeServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing fee, then an exception is thrown")
+    @DisplayName("When there is a nonexistent fee, then an exception is thrown")
     void testUpdate_NotExistingFee() {
         final ThrowingCallable action;
 
@@ -145,12 +145,12 @@ class TestFeeServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing fee, then an exception is thrown")
+            .as("When there is a nonexistent fee, then an exception is thrown")
             .isInstanceOf(MissingFeeException.class);
     }
 
     @Test
-    @DisplayName("When there is a not existing member, then an exception is thrown")
+    @DisplayName("When there is a nonexistent member, then an exception is thrown")
     void testUpdate_NotExistingMember() {
         final ThrowingCallable action;
 
@@ -163,7 +163,7 @@ class TestFeeServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing member, then an exception is thrown")
+            .as("When there is a nonexistent member, then an exception is thrown")
             .isInstanceOf(MissingMemberException.class);
     }
 
@@ -240,7 +240,7 @@ class TestFeeServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("fee")
+            .as("When the payment date is changed, then the change is returned")
             .isEqualTo(toUpdate);
     }
 
@@ -370,7 +370,7 @@ class TestFeeServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("fee")
+            .as("When updating a fee, then the change is returned")
             .isEqualTo(Fees.updatePaid());
     }
 

@@ -45,7 +45,7 @@ class ITBookTypeRepositoryFindAll {
         Assertions.assertThat(bookTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("book types")
+            .as("When there are book types, then they are returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(BookTypes.valid());
     }
@@ -68,7 +68,7 @@ class ITBookTypeRepositoryFindAll {
         Assertions.assertThat(bookTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("book types")
+            .as("When there are no book types, then nothing is returned")
             .isEmpty();
     }
 

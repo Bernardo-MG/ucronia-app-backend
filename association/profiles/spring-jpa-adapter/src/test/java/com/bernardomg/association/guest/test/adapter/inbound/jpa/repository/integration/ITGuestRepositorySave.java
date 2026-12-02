@@ -55,7 +55,7 @@ class ITGuestRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a guest exists and a contact method is added, then the guest is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
                 "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
             .containsExactly(GuestEntities.createdWithEmail());
@@ -78,7 +78,7 @@ class ITGuestRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a guest exists, then the guest is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
                 "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
             .containsExactly(GuestEntities.firstNameChange());
@@ -99,7 +99,7 @@ class ITGuestRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("guest")
+            .as("When a guest exists, then the created guest is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Guests.firstNameChange());
@@ -122,7 +122,7 @@ class ITGuestRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When the guest doesn't exist but the profile exists, then the guest is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
                 "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
             .containsExactly(GuestEntities.noGames());
@@ -144,7 +144,7 @@ class ITGuestRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a guest, then the guest is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
                 "profile.audit")
@@ -167,7 +167,7 @@ class ITGuestRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When the type is removed, then the guest is not changed")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
                 "profile.audit")
@@ -188,7 +188,7 @@ class ITGuestRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("guest")
+            .as("When there is a guest, then the created guest is returned")
             .isEqualTo(Guests.created());
     }
 
@@ -209,7 +209,7 @@ class ITGuestRepositorySave {
             .get();
 
         Assertions.assertThat(profile)
-            .as("profile")
+            .as("When the guest is persisted, then the profile types includes the guest type")
             .extracting(ProfileEntity::getTypes)
             .asInstanceOf(InstanceOfAssertFactories.SET)
             .containsExactly(GuestEntityConstants.PROFILE_TYPE);
@@ -232,7 +232,7 @@ class ITGuestRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a guest with a contact method, then the guest is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
                 "profile.audit")

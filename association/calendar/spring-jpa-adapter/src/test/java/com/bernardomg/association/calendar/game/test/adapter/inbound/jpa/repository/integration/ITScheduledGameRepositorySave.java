@@ -47,7 +47,7 @@ class ITScheduledGameRepositorySave {
         scheduledGames = springRepository.findAll();
 
         Assertions.assertThat(scheduledGames)
-            .as("scheduled games")
+            .as("When a campaign is saved, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
             .containsExactly(ScheduledGameEntities.weeklyCampaign());
     }
@@ -67,7 +67,7 @@ class ITScheduledGameRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When creating a campaign, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(ScheduledGames.weeklyOneshot());
@@ -90,7 +90,7 @@ class ITScheduledGameRepositorySave {
         scheduledGames = springRepository.findAll();
 
         Assertions.assertThat(scheduledGames)
-            .as("scheduled games")
+            .as("When a draft scheduled game is saved, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
             .containsExactly(ScheduledGameEntities.draft());
     }
@@ -110,7 +110,7 @@ class ITScheduledGameRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When creating a draft scheduled game, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(ScheduledGames.draft());
@@ -133,7 +133,7 @@ class ITScheduledGameRepositorySave {
         scheduledGames = springRepository.findAll();
 
         Assertions.assertThat(scheduledGames)
-            .as("scheduled games")
+            .as("When a oneshot is saved, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
             .containsExactly(ScheduledGameEntities.weeklyOneshot());
     }
@@ -153,7 +153,7 @@ class ITScheduledGameRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When creating a oneshot, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(ScheduledGames.weeklyOneshot());
@@ -176,7 +176,7 @@ class ITScheduledGameRepositorySave {
         scheduledGames = springRepository.findAll();
 
         Assertions.assertThat(scheduledGames)
-            .as("scheduled games")
+            .as("When a published scheduled game is saved, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
             .containsExactly(ScheduledGameEntities.published());
     }
@@ -196,7 +196,7 @@ class ITScheduledGameRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When creating a published scheduled game, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(ScheduledGames.published());
@@ -219,7 +219,7 @@ class ITScheduledGameRepositorySave {
         scheduledGames = springRepository.findAll();
 
         Assertions.assertThat(scheduledGames)
-            .as("scheduled games")
+            .as("When changing the title, then the data is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
             .containsExactly(ScheduledGameEntities.titleChange());
     }
@@ -239,7 +239,7 @@ class ITScheduledGameRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When changing the title, then the data is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(ScheduledGames.titleChange());
@@ -263,7 +263,7 @@ class ITScheduledGameRepositorySave {
         scheduledGames = springRepository.findAll();
 
         Assertions.assertThat(scheduledGames)
-            .as("scheduled games")
+            .as("When a scheduled game with a table is saved, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
                 "table.id")
             .containsExactly(ScheduledGameEntities.withTable());
@@ -285,7 +285,7 @@ class ITScheduledGameRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When creating a scheduled game with a table, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(ScheduledGames.withTable());

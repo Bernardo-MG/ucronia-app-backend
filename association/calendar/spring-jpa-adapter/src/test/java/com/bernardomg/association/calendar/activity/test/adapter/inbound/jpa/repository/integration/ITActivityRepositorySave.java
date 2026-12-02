@@ -44,7 +44,7 @@ class ITActivityRepositorySave {
         activities = springRepository.findAll();
 
         Assertions.assertThat(activities)
-            .as("activities")
+            .as("When there is an activity with multiple days, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
             .containsExactly(CalendarInfoEntities.publishedWithMultipleDays());
     }
@@ -63,7 +63,7 @@ class ITActivityRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When there is an activity with multiple days, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(activity);
@@ -85,7 +85,7 @@ class ITActivityRepositorySave {
         activities = springRepository.findAll();
 
         Assertions.assertThat(activities)
-            .as("activities")
+            .as("When there is a valid activity, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
             .containsExactly(CalendarInfoEntities.published());
     }
@@ -104,7 +104,7 @@ class ITActivityRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When there is a valid activity, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(Activities.singleDay());
@@ -127,7 +127,7 @@ class ITActivityRepositorySave {
         activities = springRepository.findAll();
 
         Assertions.assertThat(activities)
-            .as("activities")
+            .as("When changing the title, then the data is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
             .containsExactly(CalendarInfoEntities.titleChangePublished());
     }
@@ -147,7 +147,7 @@ class ITActivityRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When changing the title, then the data is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(Activities.titleChange());

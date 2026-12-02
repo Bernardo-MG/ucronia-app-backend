@@ -45,7 +45,7 @@ class ITPublisherRepositoryFindAll {
         Assertions.assertThat(publishers)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("publishers")
+            .as("When there are publishers, then they are returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Publishers.valid());
     }
@@ -68,7 +68,7 @@ class ITPublisherRepositoryFindAll {
         Assertions.assertThat(publishers)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("publishers")
+            .as("When there are no publishers, then nothing is returned")
             .isEmpty();
     }
 

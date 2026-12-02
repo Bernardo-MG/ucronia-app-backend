@@ -54,7 +54,7 @@ class TestCalendarTypeServiceGetAll {
         Assertions.assertThat(calendarTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("calendar types")
+            .as("When there is data, then it is returned")
             .containsExactly(CalendarTypes.activity());
     }
 
@@ -80,7 +80,7 @@ class TestCalendarTypeServiceGetAll {
         Assertions.assertThat(calendarTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("calendar types")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

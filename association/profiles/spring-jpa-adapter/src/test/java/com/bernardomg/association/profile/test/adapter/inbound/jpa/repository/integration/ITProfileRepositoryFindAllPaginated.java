@@ -48,7 +48,7 @@ class ITProfileRepositoryFindAllPaginated {
         Assertions.assertThat(profiles)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("profiles")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 
@@ -73,7 +73,7 @@ class ITProfileRepositoryFindAllPaginated {
         Assertions.assertThat(profiles)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("profiles")
+            .as("When there is a profile, then it is returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Profiles.valid());
     }

@@ -53,7 +53,7 @@ class ITGameBookRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("books")
+            .as("When the game book exists, then it is deleted")
             .isZero();
     }
 
@@ -65,7 +65,7 @@ class ITGameBookRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("books")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 
@@ -80,16 +80,16 @@ class ITGameBookRepositoryDelete {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(authorSpringRepository.count())
-                .as("authors")
+                .as("When the game book is deleted, then the related entities are kept")
                 .isNotZero();
             softly.assertThat(bookTypeSpringRepository.count())
-                .as("book types")
+                .as("When the game book is deleted, then the related entities are kept")
                 .isNotZero();
             softly.assertThat(gameSystemSpringRepository.count())
-                .as("game systems")
+                .as("When the game book is deleted, then the related entities are kept")
                 .isNotZero();
             softly.assertThat(publisherSpringRepository.count())
-                .as("publishers")
+                .as("When the game book is deleted, then the related entities are kept")
                 .isNotZero();
         });
     }

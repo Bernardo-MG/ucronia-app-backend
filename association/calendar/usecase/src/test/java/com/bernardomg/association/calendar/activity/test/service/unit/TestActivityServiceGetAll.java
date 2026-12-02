@@ -26,8 +26,8 @@ import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("DefaultScheduledGameService - getAll")
-class TestScheduledGameServiceGetAll {
+@DisplayName("DefaultActivityService - getAll")
+class TestActivityServiceGetAll {
 
     @Mock
     private ActivityRepository     activityRepository;
@@ -63,7 +63,7 @@ class TestScheduledGameServiceGetAll {
         Assertions.assertThat(activities)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("Activities")
+            .as("When there is data, then it is returned")
             .containsExactly(Activities.singleDay());
     }
 
@@ -92,7 +92,7 @@ class TestScheduledGameServiceGetAll {
         Assertions.assertThat(activities)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("Activities")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

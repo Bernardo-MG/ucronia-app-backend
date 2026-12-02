@@ -235,7 +235,7 @@ class TestGameBookServiceCreate {
     }
 
     @Test
-    @DisplayName("When persisting a book for a not existing author, then an exception is thrown")
+    @DisplayName("When persisting a book for a nonexistent author, then an exception is thrown")
     void testCreate_NoAuthor() {
         final GameBook         book;
         final ThrowingCallable action;
@@ -250,12 +250,12 @@ class TestGameBookServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When persisting a book for a not existing author, then an exception is thrown")
+            .as("When persisting a book for a nonexistent author, then an exception is thrown")
             .isInstanceOf(MissingAuthorException.class);
     }
 
     @Test
-    @DisplayName("When persisting a book for a not existing book type, then an exception is thrown")
+    @DisplayName("When persisting a book for a nonexistent book type, then an exception is thrown")
     void testCreate_NoBookType() {
         final GameBook         book;
         final ThrowingCallable action;
@@ -273,12 +273,12 @@ class TestGameBookServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When persisting a book for a not existing book type, then an exception is thrown")
+            .as("When persisting a book for a nonexistent book type, then an exception is thrown")
             .isInstanceOf(MissingBookTypeException.class);
     }
 
     @Test
-    @DisplayName("When persisting a book for a not existing donor, then an exception is thrown")
+    @DisplayName("When persisting a book for a nonexistent donor, then an exception is thrown")
     void testCreate_NoDonor() {
         final GameBook         book;
         final ThrowingCallable action;
@@ -297,12 +297,12 @@ class TestGameBookServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When persisting a book for a not existing donor, then an exception is thrown")
+            .as("When persisting a book for a nonexistent donor, then an exception is thrown")
             .isInstanceOf(MissingDonorException.class);
     }
 
     @Test
-    @DisplayName("When persisting a book for a not existing game system, then an exception is thrown")
+    @DisplayName("When persisting a book for a nonexistent game system, then an exception is thrown")
     void testCreate_NoGameSystem() {
         final GameBook         book;
         final ThrowingCallable action;
@@ -319,12 +319,12 @@ class TestGameBookServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When persisting a book for a not existing game system, then an exception is thrown")
+            .as("When persisting a book for a nonexistent game system, then an exception is thrown")
             .isInstanceOf(MissingGameSystemException.class);
     }
 
     @Test
-    @DisplayName("When persisting a book for a not existing publisher, then an exception is thrown")
+    @DisplayName("When persisting a book for a nonexistent publisher, then an exception is thrown")
     void testCreate_NoPublisher() {
         final GameBook         book;
         final ThrowingCallable action;
@@ -340,7 +340,7 @@ class TestGameBookServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When persisting a book for a not existing publisher, then an exception is thrown")
+            .as("When persisting a book for a nonexistent publisher, then an exception is thrown")
             .isInstanceOf(MissingPublisherException.class);
     }
 

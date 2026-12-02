@@ -58,7 +58,7 @@ class TestBookLendingServiceGetAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there are lent books, then they are returned")
             .containsExactly(BookLendings.lent());
     }
 
@@ -84,7 +84,7 @@ class TestBookLendingServiceGetAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

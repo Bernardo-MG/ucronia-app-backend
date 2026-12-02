@@ -30,12 +30,12 @@ class ITCalendarTypeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing calendar type, then it exists")
             .isTrue();
     }
 
     @Test
-    @DisplayName("When there is a not existing calendar type, then nothing exists")
+    @DisplayName("When there is a nonexistent calendar type, then nothing exists")
     void testExists_NoData() {
         final boolean exists;
 
@@ -44,7 +44,7 @@ class ITCalendarTypeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a nonexistent calendar type, then nothing exists")
             .isFalse();
     }
 

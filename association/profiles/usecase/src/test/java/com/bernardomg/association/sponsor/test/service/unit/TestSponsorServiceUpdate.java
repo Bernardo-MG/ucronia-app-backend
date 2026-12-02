@@ -59,7 +59,7 @@ class TestSponsorServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing sponsor, then an exception is thrown")
+    @DisplayName("When there is a nonexistent sponsor, then an exception is thrown")
     void testUpdate_NotExisting_Exception() {
         final Sponsor          sponsor;
         final ThrowingCallable action;
@@ -74,7 +74,7 @@ class TestSponsorServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing sponsor, then an exception is thrown")
+            .as("When there is a nonexistent sponsor, then an exception is thrown")
             .isInstanceOf(MissingSponsorException.class);
     }
 
@@ -130,7 +130,7 @@ class TestSponsorServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("sponsor")
+            .as("When updating a sponsor, then the change is returned")
             .isEqualTo(Sponsors.nameChange());
     }
 

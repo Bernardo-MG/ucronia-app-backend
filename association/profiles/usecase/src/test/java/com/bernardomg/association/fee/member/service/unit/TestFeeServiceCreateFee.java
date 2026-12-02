@@ -69,7 +69,7 @@ class TestFeeServiceCreateFee {
 
         // THEN
         Assertions.assertThat(fee)
-            .as("fee")
+            .as("When fee is submitted, then it can be created")
             .isEqualTo(Fees.notPaid());
     }
 
@@ -109,7 +109,7 @@ class TestFeeServiceCreateFee {
 
         // THEN
         Assertions.assertThat(fee)
-            .as("fee")
+            .as("When the fee has an empty amount, then it is paid automatically")
             .isEqualTo(Fees.paidNoTransactionNoAmount());
     }
 

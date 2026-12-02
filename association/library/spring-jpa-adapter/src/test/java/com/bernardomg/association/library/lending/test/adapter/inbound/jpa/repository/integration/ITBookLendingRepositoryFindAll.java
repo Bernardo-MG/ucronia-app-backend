@@ -56,7 +56,7 @@ class ITBookLendingRepositoryFindAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there is a lent fiction book, then it is returned")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("audit")
                 .build())
@@ -81,7 +81,7 @@ class ITBookLendingRepositoryFindAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there is a fiction book and it is not lent, then nothing is returned")
             .isEmpty();
     }
 
@@ -105,7 +105,7 @@ class ITBookLendingRepositoryFindAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there is a returned fiction book, then nothing is returned")
             .isEmpty();
     }
 
@@ -129,7 +129,7 @@ class ITBookLendingRepositoryFindAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there is a lent game book, then it is returned")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("audit")
                 .build())
@@ -154,7 +154,7 @@ class ITBookLendingRepositoryFindAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there is a game book and it is not lent, then nothing is returned")
             .isEmpty();
     }
 
@@ -178,7 +178,7 @@ class ITBookLendingRepositoryFindAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there is a returned game book, then nothing is returned")
             .isEmpty();
     }
 
@@ -199,7 +199,7 @@ class ITBookLendingRepositoryFindAll {
         Assertions.assertThat(lendings)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("lendings")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

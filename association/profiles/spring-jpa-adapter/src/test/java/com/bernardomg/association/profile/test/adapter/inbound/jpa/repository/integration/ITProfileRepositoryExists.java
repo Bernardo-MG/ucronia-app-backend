@@ -32,7 +32,7 @@ class ITProfileRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing profile, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITProfileRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no profile, then nothing exists")
             .isFalse();
     }
 

@@ -37,7 +37,7 @@ class ITScheduledGameRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(scheduledGame)
-            .as("scheduled game")
+            .as("When there is an existing scheduled game, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is an existing scheduled game, then it is returned")
                 .usingRecursiveComparison()
@@ -70,7 +70,7 @@ class ITScheduledGameRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(scheduledGame)
-            .as("scheduled game")
+            .as("When there is an existing scheduled game with a table, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is an existing scheduled game with a table, then it is returned")
                 .usingRecursiveComparison()

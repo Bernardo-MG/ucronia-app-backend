@@ -49,7 +49,7 @@ class TestAssetContentService {
 
         // THEN
         Assertions.assertThat(actual)
-            .as("asset content")
+            .as("When the component is queried, then asset content is returned")
             .isEqualTo(content);
     }
 

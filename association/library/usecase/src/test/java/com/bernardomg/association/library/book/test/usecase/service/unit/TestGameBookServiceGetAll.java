@@ -78,7 +78,7 @@ class TestGameBookServiceGetAll {
         Assertions.assertThat(books)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("books")
+            .as("When there are books, then they are returned")
             .containsExactly(GameBooks.full());
     }
 
@@ -106,7 +106,7 @@ class TestGameBookServiceGetAll {
         Assertions.assertThat(books)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("books")
+            .as("When there are no books, then nothing is returned")
             .isEmpty();
     }
 

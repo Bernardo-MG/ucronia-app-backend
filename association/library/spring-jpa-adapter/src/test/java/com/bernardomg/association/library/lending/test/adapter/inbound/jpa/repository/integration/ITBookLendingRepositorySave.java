@@ -34,7 +34,7 @@ class ITBookLendingRepositorySave {
     private BookLendingSpringRepository springRepository;
 
     @Test
-    @DisplayName("When saving a lending for a fiction book and the profile doesnt exist, then nothing is persisted")
+    @DisplayName("When saving a lending for a fiction book and the profile doesn't exist, then nothing is persisted")
     @MinimalFictionBook
     void testSave_FictionBook_NoMember() {
         final BookLending lending;
@@ -47,7 +47,7 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("lendings")
+            .as("When saving a lending for a fiction book and the profile doesn't exist, then nothing is persisted")
             .isZero();
     }
 
@@ -66,7 +66,7 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("lendings")
+            .as("When saving a lending for a fiction book, then a lending is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("borrower", "audit")
                 .build())
@@ -89,7 +89,7 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("lendings")
+            .as("When changing a fiction bool from lent to returned, then it is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("borrower", "audit")
                 .build())
@@ -112,14 +112,14 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("lending")
+            .as("When saving a lending for a fiction book, then the persisted lending is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(BookLendings.lent());
     }
 
     @Test
-    @DisplayName("When saving a lending for a game book and the profile doesnt exist, then nothing is persisted")
+    @DisplayName("When saving a lending for a game book and the profile doesn't exist, then nothing is persisted")
     @MinimalGameBook
     void testSave_GameBook_NoMember() {
         final BookLending lending;
@@ -132,7 +132,7 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("lendings")
+            .as("When saving a lending for a game book and the profile doesn't exist, then nothing is persisted")
             .isZero();
     }
 
@@ -151,7 +151,7 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("lendings")
+            .as("When saving a lending for a game book, then a lending is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("borrower", "audit")
                 .build())
@@ -174,7 +174,7 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("lendings")
+            .as("When changing a fiction bool from lent to returned, then it is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("borrower", "audit")
                 .build())
@@ -197,7 +197,7 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("lending")
+            .as("When saving a lending for a game book, then the persisted lending is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(BookLendings.lent());
@@ -217,7 +217,7 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("lendings")
+            .as("When saving a lending for a book which doesn't exist, then nothing is persisted")
             .isZero();
     }
 

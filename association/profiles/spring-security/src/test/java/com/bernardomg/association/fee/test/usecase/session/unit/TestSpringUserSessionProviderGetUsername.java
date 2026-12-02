@@ -23,8 +23,8 @@ import com.bernardomg.association.fee.test.configuration.factory.UserConstants;
 import com.bernardomg.association.fee.usecase.session.SpringUserSessionProvider;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("SpringUserSessionProvider - get username")
-class TestSpringSecurityMyFeesServiceGetAllForUserInSession {
+@DisplayName("SpringUserSessionProvider - getUsername")
+class TestSpringUserSessionProviderGetUsername {
 
     @Mock
     private Authentication            authentication;

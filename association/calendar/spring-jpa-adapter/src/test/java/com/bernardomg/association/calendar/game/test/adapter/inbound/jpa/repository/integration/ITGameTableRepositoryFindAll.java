@@ -45,7 +45,7 @@ class ITGameTableRepositoryFindAll {
         Assertions.assertThat(gameTables)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("game tables")
+            .as("When there are tables, then they are returned")
             .contains(GameTables.valid());
     }
 

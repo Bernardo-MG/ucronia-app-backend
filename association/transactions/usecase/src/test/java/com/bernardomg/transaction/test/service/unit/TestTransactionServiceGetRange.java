@@ -39,7 +39,7 @@ class TestTransactionServiceGetRange {
 
         // THEN
         Assertions.assertThat(range)
-            .as("range")
+            .as("When there is data, then it is returned")
             .isEqualTo(TransactionCalendarMonthsRanges.fullYear());
     }
 
@@ -56,7 +56,7 @@ class TestTransactionServiceGetRange {
 
         // THEN
         Assertions.assertThat(range)
-            .as("range")
+            .as("When there is no data, then nothing is returned")
             .isEqualTo(TransactionCalendarMonthsRanges.empty());
     }
 

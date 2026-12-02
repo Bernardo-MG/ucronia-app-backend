@@ -45,12 +45,12 @@ class TestGameTableServiceUpdate {
 
         // THEN
         Assertions.assertThat(gameTable)
-            .as("game table")
+            .as("When updating an existing game table, then the updated data is returned")
             .isEqualTo(GameTables.nameChange());
     }
 
     @Test
-    @DisplayName("When updating a not existing game table, then an exception is thrown")
+    @DisplayName("When updating a nonexistent game table, then an exception is thrown")
     void testUpdate_NotExisting() {
         final ThrowingCallable action;
 
@@ -62,7 +62,7 @@ class TestGameTableServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When updating a not existing game table, then an exception is thrown")
+            .as("When updating a nonexistent game table, then an exception is thrown")
             .isInstanceOf(MissingGameTableException.class);
     }
 

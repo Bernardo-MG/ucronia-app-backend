@@ -36,7 +36,7 @@ class ITPublisherRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(publisher)
-            .as("publisher")
+            .as("When there is an publisher, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is an publisher, then it is returned")
                 .usingRecursiveComparison()
@@ -54,7 +54,7 @@ class ITPublisherRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(publisher)
-            .as("publisher")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

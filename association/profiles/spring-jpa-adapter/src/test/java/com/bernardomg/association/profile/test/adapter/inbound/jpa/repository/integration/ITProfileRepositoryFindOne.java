@@ -39,7 +39,7 @@ class ITProfileRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(profile)
-            .as("profile")
+            .as("When there is a profile, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a profile, then it is returned")
                 .usingRecursiveComparison()
@@ -73,7 +73,7 @@ class ITProfileRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(profile)
-            .as("profile")
+            .as("When there is a profile having a contact channel, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a profile having a contact channel, then it is returned")
                 .usingRecursiveComparison()
@@ -92,7 +92,7 @@ class ITProfileRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(profile)
-            .as("profile")
+            .as("When there is a profile with type, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a profile with type, then it is returned")
                 .usingRecursiveComparison()

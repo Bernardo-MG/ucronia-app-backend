@@ -58,7 +58,7 @@ class TestTransactionTypeServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("transaction")
+            .as("When there is a valid transaction, then it is returned")
             .isEqualTo(transactionType);
     }
 

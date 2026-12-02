@@ -70,7 +70,7 @@ class TestMemberServiceGetAll {
         Assertions.assertThat(members)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("members")
+            .as("When there is no data, then it returns nothing")
             .isEmpty();
     }
 
@@ -98,7 +98,7 @@ class TestMemberServiceGetAll {
         Assertions.assertThat(members)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("members")
+            .as("When there is data, then it returns all the members")
             .containsExactly(Members.active());
     }
 

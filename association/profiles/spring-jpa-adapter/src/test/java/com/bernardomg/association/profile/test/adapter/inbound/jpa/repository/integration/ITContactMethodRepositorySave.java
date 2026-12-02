@@ -45,7 +45,7 @@ class ITContactMethodRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When changing a contact method, then the contact method is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
             .containsExactly(ContactMethodEntities.phoneChange());
     }
@@ -66,7 +66,7 @@ class ITContactMethodRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a valid contact method, then the contact method is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
             .containsExactly(ContactMethodEntities.email());
     }
@@ -85,7 +85,7 @@ class ITContactMethodRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("contact method")
+            .as("When there is a valid contact method, then the created contact method is returned")
             .usingRecursiveComparison()
             .ignoringFields("number")
             .isEqualTo(ContactMethods.email());

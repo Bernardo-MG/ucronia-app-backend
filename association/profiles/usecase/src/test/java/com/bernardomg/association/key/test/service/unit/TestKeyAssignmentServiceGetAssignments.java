@@ -71,7 +71,7 @@ class TestKeyAssignmentServiceGetAssignments {
         Assertions.assertThat(assignments)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("key assignments")
+            .as("When there is data, then assigned and unassigned keys are returned")
             .containsExactly(assigned, unassigned);
     }
 

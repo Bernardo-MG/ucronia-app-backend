@@ -47,6 +47,7 @@ class TestS3ContentRepositoryGetOne {
     @DisplayName("When getting image content, then data and media type are returned")
     void testGetOne() throws IOException {
         final Content                                content;
+        final byte[]                                 data;
         final GetObjectRequest                       request;
         final GetObjectResponse                      response;
         final ResponseInputStream<GetObjectResponse> responseStream;
@@ -68,15 +69,11 @@ class TestS3ContentRepositoryGetOne {
         content = repository.getOne(ContentConstants.KEY);
 
         // THEN
+        data = content.data().readAllBytes();
         SoftAssertions.assertSoftly(soft -> {
-            try {
-                soft.assertThat(content.data()
-                    .readAllBytes())
-                    .as("When getting image content, then data and media type are returned")
-                    .containsExactly(ContentConstants.DATA);
-            } catch (final IOException e) {
-                soft.fail();
-            }
+            soft.assertThat(data)
+                .as("When getting image content, then data and media type are returned")
+                .containsExactly(ContentConstants.DATA);
             soft.assertThat(content.size())
                 .as("When getting image content, then data and media type are returned")
                 .isEqualTo(ContentConstants.DATA.length);
@@ -113,6 +110,7 @@ class TestS3ContentRepositoryGetOne {
     @DisplayName("When getting image content without a media type, then the default media type is returned")
     void testGetOne_WithoutMediaType() throws IOException {
         final Content                                content;
+        final byte[]                                 data;
         final GetObjectRequest                       request;
         final GetObjectResponse                      response;
         final ResponseInputStream<GetObjectResponse> responseStream;
@@ -133,15 +131,11 @@ class TestS3ContentRepositoryGetOne {
         content = repository.getOne(ContentConstants.KEY);
 
         // THEN
+        data = content.data().readAllBytes();
         SoftAssertions.assertSoftly(soft -> {
-            try {
-                soft.assertThat(content.data()
-                    .readAllBytes())
-                    .as("When getting image content without a media type, then the default media type is returned")
-                    .containsExactly(ContentConstants.DATA);
-            } catch (final IOException e) {
-                soft.fail();
-            }
+            soft.assertThat(data)
+                .as("When getting image content without a media type, then the default media type is returned")
+                .containsExactly(ContentConstants.DATA);
             soft.assertThat(content.mediaType())
                 .as("When getting image content without a media type, then the default media type is returned")
                 .isEqualTo(MediaType.APPLICATION_OCTET_STREAM_VALUE);

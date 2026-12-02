@@ -100,7 +100,7 @@ class TestGuestServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("profile")
+            .as("When there is a valid guest, then the created profile is returned")
             .isEqualTo(Guests.noGames());
     }
 

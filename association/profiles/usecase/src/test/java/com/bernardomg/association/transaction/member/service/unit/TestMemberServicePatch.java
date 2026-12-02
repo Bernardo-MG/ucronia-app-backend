@@ -75,7 +75,7 @@ class TestMemberServicePatch {
     }
 
     @Test
-    @DisplayName("When there is a not existing feeType, then an exception is thrown")
+    @DisplayName("When there is a nonexistent feeType, then an exception is thrown")
     void testPatch_FeeTypeMissing() {
         final Member           member;
         final ThrowingCallable action;
@@ -91,7 +91,7 @@ class TestMemberServicePatch {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing feeType, then an exception is thrown")
+            .as("When there is a nonexistent feeType, then an exception is thrown")
             .isInstanceOf(MissingFeeTypeException.class);
     }
 
@@ -118,7 +118,7 @@ class TestMemberServicePatch {
     }
 
     @Test
-    @DisplayName("When there is a not existing member, then an exception is thrown")
+    @DisplayName("When there is a nonexistent member, then an exception is thrown")
     void testPatch_NotExisting_Exception() {
         final Member           member;
         final ThrowingCallable action;
@@ -133,7 +133,7 @@ class TestMemberServicePatch {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing member, then an exception is thrown")
+            .as("When there is a nonexistent member, then an exception is thrown")
             .isInstanceOf(MissingMemberException.class);
     }
 
@@ -209,7 +209,7 @@ class TestMemberServicePatch {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("member")
+            .as("When updating a member, then the change is returned")
             .isEqualTo(Members.nameChange());
     }
 

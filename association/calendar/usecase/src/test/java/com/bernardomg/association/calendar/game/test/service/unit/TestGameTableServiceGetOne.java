@@ -44,7 +44,7 @@ class TestGameTableServiceGetOne {
 
         // THEN
         Assertions.assertThat(gameTable)
-            .as("game table")
+            .as("When there is data, then it is returned")
             .contains(GameTables.valid());
     }
 

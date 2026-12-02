@@ -81,7 +81,7 @@ class TestContactMethodServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("contact method")
+            .as("When there is a valid contact method, then the created contact method is returned")
             .isEqualTo(ContactMethods.email());
     }
 

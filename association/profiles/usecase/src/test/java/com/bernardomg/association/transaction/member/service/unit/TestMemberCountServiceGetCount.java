@@ -41,7 +41,7 @@ class TestMemberCountServiceGetCount {
 
         // THEN
         Assertions.assertThat(count)
-            .as("It returns the count")
+            .as("When the component is queried, then the count is returned")
             .isEqualTo(existing);
     }
 

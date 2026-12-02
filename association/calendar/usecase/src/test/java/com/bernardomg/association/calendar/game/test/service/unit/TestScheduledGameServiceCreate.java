@@ -116,7 +116,7 @@ class TestScheduledGameServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("activity")
+            .as("When there is a valid scheduled game, then it is returned")
             .isEqualTo(scheduledGame);
     }
 

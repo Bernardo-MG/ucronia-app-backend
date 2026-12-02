@@ -33,7 +33,7 @@ class ITAssetFolderRepositoryHasChildren {
 
         // THEN
         Assertions.assertThat(hasChildren)
-            .as("has children")
+            .as("When child folders is provided, then it has children")
             .isTrue();
     }
 
@@ -48,7 +48,7 @@ class ITAssetFolderRepositoryHasChildren {
 
         // THEN
         Assertions.assertThat(hasChildren)
-            .as("has children")
+            .as("When a folder has no child folders, then it is reported as having no children")
             .isFalse();
     }
 

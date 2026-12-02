@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -136,15 +137,17 @@ class TestKeyAssignmentServiceCreate {
         result = service.create(other.number(), ProfileConstants.NUMBER);
 
         // THEN
-        Assertions.assertThat(first)
-            .as("A profile holding another key can receive an assignment")
-            .isEqualTo(KeyAssignments.assigned());
-        Assertions.assertThat(result)
-            .as("A profile holding another key can receive an assignment")
-            .isEqualTo(other);
-        Assertions.assertThat(result.profile())
-            .as("A profile holding another key can receive an assignment")
-            .isEqualTo(first.profile());
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(first)
+                .as("When a profile already holding a key receives an assignment, then the assignment is accepted")
+                .isEqualTo(KeyAssignments.assigned());
+            softly.assertThat(result)
+                .as("When a profile already holding a key receives an assignment, then the assignment is accepted")
+                .isEqualTo(other);
+            softly.assertThat(result.profile())
+                .as("When a profile already holding a key receives an assignment, then the assignment is accepted")
+                .isEqualTo(first.profile());
+        });
         verify(repository).save(KeyConstants.NUMBER, ProfileConstants.NUMBER);
         verify(repository).save(other.number(), ProfileConstants.NUMBER);
         verify(repository, never()).delete(anyLong());

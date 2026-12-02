@@ -36,7 +36,7 @@ class ITGameSystemRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(gameSystem)
-            .as("game system")
+            .as("When there is a game system, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a game system, then it is returned")
                 .usingRecursiveComparison()
@@ -54,7 +54,7 @@ class ITGameSystemRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(gameSystem)
-            .as("game system")
+            .as("When there is no game system, then nothing is returned")
             .isEmpty();
     }
 

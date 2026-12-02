@@ -32,7 +32,7 @@ class ITSettingRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("existing")
+            .as("When the setting exists, then it is indicated as so")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITSettingRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("existing")
+            .as("When the setting doesn't exist, then it is indicated as so")
             .isFalse();
     }
 

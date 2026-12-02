@@ -36,7 +36,7 @@ class ITGameTableRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(gameTable)
-            .as("game table")
+            .as("When there is an existing game table, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is an existing game table, then it is returned")
                 .usingRecursiveComparison()
@@ -45,7 +45,7 @@ class ITGameTableRepositoryFindOne {
     }
 
     @Test
-    @DisplayName("When there is a not existing game table number, then nothing is returned")
+    @DisplayName("When there is a nonexistent game table number, then nothing is returned")
     void testFindOne_NoData() {
         final Optional<GameTable> gameTable;
 
@@ -54,7 +54,7 @@ class ITGameTableRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(gameTable)
-            .as("game table")
+            .as("When there is a nonexistent game table number, then nothing is returned")
             .isEmpty();
     }
 

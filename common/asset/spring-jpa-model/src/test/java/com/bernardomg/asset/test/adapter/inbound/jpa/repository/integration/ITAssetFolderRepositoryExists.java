@@ -32,7 +32,7 @@ class ITAssetFolderRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an file folder, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITAssetFolderRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then it doesn't exist")
             .isFalse();
     }
 

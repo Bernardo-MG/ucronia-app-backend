@@ -64,7 +64,7 @@ class ITKeyAssignmentRepositoryDelete {
         member = memberRepository.findOne(MemberConstants.NUMBER)
             .orElseThrow();
         Assertions.assertThat(member)
-            .as("Removing an assignment keeps the member")
+            .as("When an assignment is removed, then the member is retained")
             .isEqualTo(Members.active());
     }
 
@@ -91,7 +91,7 @@ class ITKeyAssignmentRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("Removing one assignment keeps the profile's other assignment")
+            .as("When one assignment is removed, then the profile's other assignment is retained")
             .contains(KeyAssignmentEntities.assignedAlternative());
     }
 

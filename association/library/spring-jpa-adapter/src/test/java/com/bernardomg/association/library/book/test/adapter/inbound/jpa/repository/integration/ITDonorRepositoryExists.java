@@ -32,7 +32,7 @@ class ITDonorRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When the donor exists, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITDonorRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 

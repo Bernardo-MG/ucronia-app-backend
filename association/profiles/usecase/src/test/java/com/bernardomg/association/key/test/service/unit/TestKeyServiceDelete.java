@@ -50,7 +50,7 @@ class TestKeyServiceDelete {
     }
 
     @Test
-    @DisplayName("When there is a not existing key, then an exception is thrown")
+    @DisplayName("When there is a nonexistent key, then an exception is thrown")
     void testDelete_NotExisting() {
         final ThrowingCallable action;
 
@@ -62,7 +62,7 @@ class TestKeyServiceDelete {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing key, then an exception is thrown")
+            .as("When there is a nonexistent key, then an exception is thrown")
             .isInstanceOf(MissingKeyException.class);
         verify(repository, never()).delete(KeyConstants.NUMBER);
     }

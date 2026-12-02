@@ -62,7 +62,7 @@ class TestSponsorServiceGetAll {
         Assertions.assertThat(sponsors)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("sponsors")
+            .as("When there is no data, then it returns nothing")
             .isEmpty();
     }
 
@@ -90,7 +90,7 @@ class TestSponsorServiceGetAll {
         Assertions.assertThat(sponsors)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("sponsors")
+            .as("When there is data, then it returns all the sponsors")
             .containsExactly(Sponsors.valid());
     }
 

@@ -41,7 +41,7 @@ class TestCalendarTypeServiceCreate {
 
         // THEN
         Assertions.assertThat(calendarType)
-            .as("calendar type")
+            .as("When creating a calendar type, then the persisted data is returned")
             .isEqualTo(CalendarTypes.activity());
     }
 

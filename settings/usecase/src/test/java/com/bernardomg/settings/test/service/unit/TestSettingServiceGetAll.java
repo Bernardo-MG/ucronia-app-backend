@@ -42,7 +42,7 @@ class TestSettingServiceGetAll {
 
         // THEN
         Assertions.assertThat(settings)
-            .as("settings")
+            .as("When the setting exists, then it is returned")
             .containsExactly(Settings.stringValue());
     }
 
@@ -59,7 +59,7 @@ class TestSettingServiceGetAll {
 
         // THEN
         Assertions.assertThat(settings)
-            .as("settings")
+            .as("When no setting exists, then nothing is returned")
             .isEmpty();
     }
 

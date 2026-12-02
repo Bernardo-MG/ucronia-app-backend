@@ -32,7 +32,7 @@ class ITActivityRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing activity, then it exists")
             .isTrue();
     }
 
@@ -46,7 +46,7 @@ class ITActivityRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no activity, then nothing exists")
             .isFalse();
     }
 

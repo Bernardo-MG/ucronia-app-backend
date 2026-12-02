@@ -118,7 +118,7 @@ class TestMemberServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing member, then an exception is thrown")
+    @DisplayName("When there is a nonexistent member, then an exception is thrown")
     void testUpdate_NotExisting_Exception() {
         final Member           member;
         final ThrowingCallable action;
@@ -133,7 +133,7 @@ class TestMemberServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing member, then an exception is thrown")
+            .as("When there is a nonexistent member, then an exception is thrown")
             .isInstanceOf(MissingMemberException.class);
     }
 
@@ -191,7 +191,7 @@ class TestMemberServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("member")
+            .as("When updating a member, then the change is returned")
             .isEqualTo(Members.nameChange());
     }
 

@@ -33,7 +33,7 @@ class ITTransactionRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("transactions")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 
@@ -46,7 +46,7 @@ class ITTransactionRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("transactions")
+            .as("When the transaction exists, then it is removed")
             .isZero();
     }
 

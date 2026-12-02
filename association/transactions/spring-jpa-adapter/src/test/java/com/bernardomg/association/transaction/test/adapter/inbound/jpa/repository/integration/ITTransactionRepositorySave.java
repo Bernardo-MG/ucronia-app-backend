@@ -50,13 +50,13 @@ class ITTransactionRepositorySave {
         transactions = springRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("transactions")
+            .as("When saving a transaction with type, then the type is persisted")
             .hasSize(1)
             .first()
             .extracting(TransactionEntity::getTransactionType)
-            .as("persisted transaction type")
+            .as("When saving a transaction with type, then the type is persisted")
             .extracting(TransactionTypeEntity::getNumber)
-            .as("persisted transaction type number")
+            .as("When saving a transaction with type, then the type is persisted")
             .isEqualTo(TransactionTypeConstants.NUMBER);
     }
 
@@ -75,7 +75,7 @@ class ITTransactionRepositorySave {
 
         // THEN
         Assertions.assertThat(created.transactionType())
-            .as("returned transaction type")
+            .as("When saving a transaction with type, then the type is returned")
             .contains(TransactionTypeConstants.NUMBER);
     }
 
@@ -98,7 +98,7 @@ class ITTransactionRepositorySave {
             .next();
 
         Assertions.assertThat(entity.getAmount())
-            .as("amount")
+            .as("When saving a transaction with a decimal value, then it is persisted")
             .isEqualTo(amount);
     }
 
@@ -117,7 +117,7 @@ class ITTransactionRepositorySave {
 
         // THEN
         Assertions.assertThat(transaction.amount())
-            .as("amount")
+            .as("When a transaction with a decimal value is saved, then it is returned")
             .isEqualTo(amount);
     }
 
@@ -138,7 +138,7 @@ class ITTransactionRepositorySave {
         transactions = springRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("transactions")
+            .as("When the transaction value is changed, then it is updated")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(TransactionEntities.decimal());
     }
@@ -158,7 +158,7 @@ class ITTransactionRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When the transaction value is changed, then it is returned")
             .isEqualTo(Transactions.positive());
     }
 
@@ -176,11 +176,11 @@ class ITTransactionRepositorySave {
         transactions = springRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("transactions")
+            .as("When saving a transaction removing the type, then it is removed")
             .hasSize(1)
             .first()
             .extracting(TransactionEntity::getTransactionType)
-            .as("persisted transaction type")
+            .as("When saving a transaction removing the type, then it is removed")
             .isNull();
     }
 
@@ -200,7 +200,7 @@ class ITTransactionRepositorySave {
         transactions = springRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("transactions")
+            .as("When valid data is saved, then the data is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "index", "audit")
             .containsExactly(TransactionEntities.valid());
     }
@@ -219,7 +219,7 @@ class ITTransactionRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("created")
+            .as("When the component is queried, then the created data is returned")
             .usingRecursiveComparison()
             .ignoringFields("index")
             .isEqualTo(Transactions.positive());

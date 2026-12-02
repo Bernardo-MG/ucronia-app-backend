@@ -45,7 +45,7 @@ class ITFeeTypeRepositoryFindAll {
         Assertions.assertThat(feeTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("feeTypes")
+            .as("When there is an existing fee type, then it is returned")
             .containsExactly(FeeTypes.positive());
     }
 
@@ -67,7 +67,7 @@ class ITFeeTypeRepositoryFindAll {
         Assertions.assertThat(feeTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("feeTypes")
+            .as("When there is no data, then it returns nothing")
             .isEmpty();
     }
 

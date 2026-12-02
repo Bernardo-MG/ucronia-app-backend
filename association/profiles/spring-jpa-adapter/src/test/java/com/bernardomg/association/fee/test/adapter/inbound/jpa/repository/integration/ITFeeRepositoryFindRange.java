@@ -47,7 +47,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is a full year, then the year range is returned")
             .containsOnly(MemberCalendarConstants.YEAR);
     }
 
@@ -66,7 +66,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is a full year and two members, then the year range is returned")
             .containsOnly(MemberCalendarConstants.YEAR);
     }
 
@@ -85,7 +85,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is a not paid fee for the next year, then nothing is returned")
             .containsOnly(FeeConstants.NEXT_YEAR);
     }
 
@@ -104,7 +104,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is a paid fee for the next year, then nothing is returned")
             .containsOnly(FeeConstants.NEXT_YEAR);
     }
 
@@ -118,7 +118,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is no data, then the range is empty")
             .isEmpty();
     }
 
@@ -134,7 +134,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is no fee, then it returns nothing")
             .isEmpty();
     }
 
@@ -150,7 +150,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is no fees, then the range is empty")
             .isEmpty();
     }
 
@@ -169,7 +169,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is a not paid fee, then the year range is returned")
             .containsOnly(FeeConstants.CURRENT_YEAR);
     }
 
@@ -188,7 +188,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is a paid fee, then the year range is returned")
             .containsOnly(FeeConstants.CURRENT_YEAR);
     }
 
@@ -207,7 +207,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is a not paid fee, then the year range is returned")
             .containsOnly(FeeConstants.PREVIOUS_YEAR);
     }
 
@@ -226,7 +226,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is a paid fee, then the year range is returned")
             .containsOnly(FeeConstants.PREVIOUS_YEAR);
     }
 
@@ -246,7 +246,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is two years connected, then the year range is returned")
             .containsExactly(FeeConstants.PREVIOUS_YEAR, FeeConstants.CURRENT_YEAR);
     }
 
@@ -266,7 +266,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is two years connected and not in order, then the year range is returned")
             .containsExactly(FeeConstants.PREVIOUS_YEAR, FeeConstants.CURRENT_YEAR);
     }
 
@@ -286,7 +286,7 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("year range")
+            .as("When there is two years with a gap, then the year range is returned")
             .containsExactly(Year.of(FeeConstants.TWO_YEARS_BACK.atZone(ZoneOffset.UTC)
                 .getYear()), FeeConstants.CURRENT_YEAR);
     }

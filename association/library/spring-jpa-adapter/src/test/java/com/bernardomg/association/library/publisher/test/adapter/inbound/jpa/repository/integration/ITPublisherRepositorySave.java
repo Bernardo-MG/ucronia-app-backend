@@ -47,27 +47,27 @@ class ITPublisherRepositorySave {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(created.audit()
                 .createdAt())
-                .as("creation timestamp is set")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isNotNull();
             softly.assertThat(created.audit()
                 .updatedAt())
-                .as("update timestamp is set")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isNotNull();
             softly.assertThat(updated.audit()
                 .createdAt())
-                .as("creation timestamp is preserved")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isEqualTo(created.audit()
                     .createdAt());
             softly.assertThat(updated.audit()
                 .updatedAt())
-                .as("update timestamp advances")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isAfterOrEqualTo(created.audit()
                     .updatedAt());
             softly.assertThat(repository.findOne(created.number())
                 .orElseThrow()
                 .audit()
                 .createdAt())
-                .as("persisted creation timestamp is preserved")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isEqualTo(created.audit()
                     .createdAt());
         });
@@ -87,7 +87,7 @@ class ITPublisherRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("publishers")
+            .as("When the publisher name is changed, then it is updated")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("id", "audit")
                 .build())
@@ -109,7 +109,7 @@ class ITPublisherRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("publisher")
+            .as("When the publisher name is changed, then it is updated")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Publishers.nameChange());
@@ -128,7 +128,7 @@ class ITPublisherRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("publishers")
+            .as("When saving, then an publisher is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("id", "audit")
                 .build())
@@ -149,7 +149,7 @@ class ITPublisherRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("publisher")
+            .as("When saving, then the persisted publisher is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Publishers.valid());

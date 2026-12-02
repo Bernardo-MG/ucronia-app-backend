@@ -45,7 +45,7 @@ class TestCalendarTypeServiceGetOne {
 
         // THEN
         Assertions.assertThat(calendarType)
-            .as("calendar type")
+            .as("When there is data, then it is returned")
             .contains(CalendarTypes.activity());
     }
 

@@ -41,7 +41,7 @@ class TestGameTableServiceCreate {
 
         // THEN
         Assertions.assertThat(gameTable)
-            .as("game table")
+            .as("When creating a game table, then the persisted data is returned")
             .isEqualTo(GameTables.valid());
     }
 

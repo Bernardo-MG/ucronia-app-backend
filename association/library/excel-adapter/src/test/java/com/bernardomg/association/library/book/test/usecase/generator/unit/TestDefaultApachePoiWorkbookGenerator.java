@@ -55,19 +55,19 @@ class TestDefaultApachePoiWorkbookGenerator {
 
         assertSoftly(softly -> {
             softly.assertThat(title.getStringCellValue())
-                .as("DefaultApachePoiWorkbookGenerator")
+                .as("Workbook title")
                 .isEqualTo("Biblioteca de A.R. Ucronía");
             softly.assertThat(sheet.getNumMergedRegions())
-                .as("DefaultApachePoiWorkbookGenerator")
+                .as("Merged region count")
                 .isEqualTo(1);
             softly.assertThat(sheet.isDisplayGridlines())
-                .as("DefaultApachePoiWorkbookGenerator")
+                .as("Gridline visibility")
                 .isFalse();
             softly.assertThat(sheet.isDisplayRowColHeadings())
-                .as("DefaultApachePoiWorkbookGenerator")
+                .as("Row and column heading visibility")
                 .isFalse();
             softly.assertThat(toHex(((XSSFSheet) sheet).getTabColor()))
-                .as("DefaultApachePoiWorkbookGenerator")
+                .as("Sheet tab color")
                 .isEqualTo(expectedTabColor);
         });
     }
@@ -79,14 +79,14 @@ class TestDefaultApachePoiWorkbookGenerator {
 
         sheet = workbook.getSheet(sheetName);
         header = sheet.getRow(headerRow);
-        assertThat(header.getPhysicalNumberOfCells()).as("DefaultApachePoiWorkbookGenerator")
+        assertThat(header.getPhysicalNumberOfCells()).as("Header cell count")
             .isEqualTo(expectedHeaders.size());
 
         for (int index = 0; index < expectedHeaders.size(); index++) {
             final int  column = index + firstColumn;
             final Cell cell   = header.getCell(column);
 
-            assertThat(cell.getStringCellValue()).as("DefaultApachePoiWorkbookGenerator")
+            assertThat(cell.getStringCellValue()).as("Header value")
                 .isEqualTo(expectedHeaders.get(column - firstColumn));
         }
     }
@@ -165,19 +165,19 @@ class TestDefaultApachePoiWorkbookGenerator {
         // THEN
         assertSoftly(softly -> {
             softly.assertThat(workbook.getNumberOfSheets())
-                .as("The workbook contains the games, fiction and lending sheets")
+                .as("When the workbook is generated, then it contains the games, fiction and lending sheets")
                 .isEqualTo(4);
             softly.assertThat(workbook.getSheetName(0))
-                .as("The workbook contains the games, fiction and lending sheets")
+                .as("When the workbook is generated, then it contains the games, fiction and lending sheets")
                 .isEqualTo("Juegos");
             softly.assertThat(workbook.getSheetName(1))
-                .as("The workbook contains the games, fiction and lending sheets")
+                .as("When the workbook is generated, then it contains the games, fiction and lending sheets")
                 .isEqualTo("Ficción");
             softly.assertThat(workbook.getSheetName(2))
-                .as("The workbook contains the games, fiction and lending sheets")
+                .as("When the workbook is generated, then it contains the games, fiction and lending sheets")
                 .isEqualTo("Préstamos");
             softly.assertThat(workbook.getSheetName(3))
-                .as("The workbook contains the games, fiction and lending sheets")
+                .as("When the workbook is generated, then it contains the games, fiction and lending sheets")
                 .isEqualTo("Historial de préstamos");
         });
     }

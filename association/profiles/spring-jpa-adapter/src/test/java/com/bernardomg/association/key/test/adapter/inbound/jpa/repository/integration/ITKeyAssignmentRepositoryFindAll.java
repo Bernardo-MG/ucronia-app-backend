@@ -60,7 +60,7 @@ class ITKeyAssignmentRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(assignments.content())
-            .as("Assigned and unassigned keys are listed together")
+            .as("When keys are listed, then assigned and unassigned keys are both included")
             .containsExactlyInAnyOrder(KeyAssignments.unassignedAlternative(), KeyAssignments.assigned());
     }
 
@@ -93,7 +93,7 @@ class ITKeyAssignmentRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(assignments.content())
-            .as("Assignments to profiles without membership are included")
+            .as("When assignments are listed, then profiles without membership are included")
             .containsExactly(KeyAssignments.assigned());
     }
 
