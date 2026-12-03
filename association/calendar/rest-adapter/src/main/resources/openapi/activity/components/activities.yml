@@ -28,6 +28,8 @@ components:
       type: object
       required: [title, dates, image]
       properties:
+        visibility:
+          $ref: '#/components/schemas/CalendarVisibility'
         title:
           type: string
           maxLength: 100
@@ -49,8 +51,10 @@ components:
 
     ActivityUpdate:
       type: object
-      required: [title, dates, image]
+      required: [title, dates, image, visibility]
       properties:
+        visibility:
+          $ref: '#/components/schemas/CalendarVisibility'
         title:
           type: string
           maxLength: 100
@@ -73,6 +77,8 @@ components:
     Activity:
       type: object
       properties:
+        visibility:
+          $ref: '#/components/schemas/CalendarVisibility'
         number:
           $ref: '../common/ids.yml#/components/schemas/Id'
         title:
@@ -95,6 +101,10 @@ components:
             $ref: '#/components/schemas/ActivityDate'
         audit:
           $ref: 'audit.yml#/components/schemas/AuditDetails'
+
+    CalendarVisibility:
+      type: string
+      enum: [public, members]
 
     ActivityPageResponse:
       allOf:

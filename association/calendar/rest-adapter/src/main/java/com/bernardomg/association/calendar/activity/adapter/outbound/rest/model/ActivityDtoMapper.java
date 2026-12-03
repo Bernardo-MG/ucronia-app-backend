@@ -35,11 +35,13 @@ import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.Ac
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.ActivityUpdateDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.AuditDetailsDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.AuditUserDto;
+import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.CalendarVisibilityDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.PropertyDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.PropertyDto.DirectionEnum;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.SortingDto;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.model.Activity.ActivityDate;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Sorting.Direction;
 import com.bernardomg.pagination.domain.Sorting.Property;
@@ -56,7 +58,10 @@ public final class ActivityDtoMapper {
             .map(ActivityDtoMapper::toDomain)
             .toList();
         return new Activity(-1, creation.getTitle(), getNullable(creation.getDescription()),
-            getNullable(creation.getLocation()), getNullable(creation.getImage()), dates);
+            getNullable(creation.getLocation()), getNullable(creation.getImage()), dates,
+            creation.getVisibility() == null ? CalendarVisibility.PUBLIC
+                    : CalendarVisibility.valueOf(creation.getVisibility()
+                        .name()));
     }
 
     public static final Activity toDomain(final Long number, final ActivityUpdateDto change) {
@@ -67,7 +72,9 @@ public final class ActivityDtoMapper {
             .map(ActivityDtoMapper::toDomain)
             .toList();
         return new Activity(number, change.getTitle(), getNullable(change.getDescription()),
-            getNullable(change.getLocation()), getNullable(change.getImage()), dates);
+            getNullable(change.getLocation()), getNullable(change.getImage()), dates,
+            CalendarVisibility.valueOf(change.getVisibility()
+                .name()));
     }
 
     public static final ActivityResponseDto toResponseDto(final Activity activity) {
@@ -129,6 +136,8 @@ public final class ActivityDtoMapper {
             .description(activity.description())
             .image(activity.image())
             .dates(dates)
+            .visibility(CalendarVisibilityDto.valueOf(activity.visibility()
+                .name()))
             .audit(toDto(activity.audit()));
     }
 

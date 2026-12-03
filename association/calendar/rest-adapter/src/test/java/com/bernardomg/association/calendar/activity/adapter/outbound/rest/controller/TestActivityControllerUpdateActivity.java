@@ -50,6 +50,7 @@ class TestActivityControllerUpdateActivity {
         requestBody = """
                 {
                     "title": "Activity Updated",
+                    "visibility": "public",
                     "image": "http://somewhere.com/image.jpg",
                     "dates": [
                         {

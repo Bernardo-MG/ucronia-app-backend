@@ -34,6 +34,7 @@ import com.bernardomg.association.calendar.activity.domain.repository.ActivityRe
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarVisibilitySpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.GameTableSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.JpaCalendarTypeRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.RecurrenceStatusSpringRepository;
@@ -55,9 +56,10 @@ public class TestConfiguration {
     @Bean("activityRepository")
     public ActivityRepository getActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepository,
             final CalendarTypeSpringRepository calendarTypeSpringRepository,
-            final CalendarStatusSpringRepository calendarStatusSpringRepository) {
+            final CalendarStatusSpringRepository calendarStatusSpringRepository,
+            final CalendarVisibilitySpringRepository calendarVisibilitySpringRepository) {
         return new JpaActivityRepository(calendarInfoSpringRepository, calendarTypeSpringRepository,
-            calendarStatusSpringRepository);
+            calendarStatusSpringRepository, calendarVisibilitySpringRepository);
     }
 
     @Bean("calendarTypeRepository")
@@ -79,10 +81,11 @@ public class TestConfiguration {
             final CalendarStatusSpringRepository calendarStatusSpringRepository,
             final RecurrenceStatusSpringRepository recurrenceStatusSpringRepository,
             final GameTableSpringRepository gameTableSpringRepository,
-            final CalendarInfoSpringRepository calendarInfoSpringRepository) {
+            final CalendarInfoSpringRepository calendarInfoSpringRepository,
+            final CalendarVisibilitySpringRepository calendarVisibilitySpringRepository) {
         return new JpaScheduledGameRepository(scheduledGameSpringRepository, scheduledGameProfileSpringRepository,
             calendarTypeSpringRepository, calendarStatusSpringRepository, recurrenceStatusSpringRepository,
-            gameTableSpringRepository, calendarInfoSpringRepository);
+            gameTableSpringRepository, calendarInfoSpringRepository, calendarVisibilitySpringRepository);
     }
 
 }

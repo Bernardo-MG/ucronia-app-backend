@@ -28,33 +28,48 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationTrustResolver;
 
 import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.repository.JpaActivityRepository;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
+import com.bernardomg.association.calendar.activity.usecase.service.ActivityReadAccessProvider;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarVisibilitySpringRepository;
+import com.bernardomg.association.member.domain.repository.MemberRepository;
+import com.bernardomg.association.security.account.usecase.AccountProfileService;
 import com.bernardomg.event.emitter.EventEmitter;
+import com.bernardomg.security.springframework.access.interceptor.ResourcePermissionEvaluator;
 import com.bernardomg.security.springframework.web.whitelist.WhitelistRoute;
 
 @AutoConfiguration
 @ComponentScan({ "com.bernardomg.association.calendar.activity.adapter.outbound.rest.controller" })
 public class AssociationActivityAutoConfiguration {
 
+    @Bean("activityReadAccessProvider")
+    public ActivityReadAccessProvider getActivityReadAccessProvider(final AccountProfileService accountProfileService,
+            final MemberRepository memberRepository, final ResourcePermissionEvaluator permissionEvaluator,
+            final AuthenticationTrustResolver trustResolver) {
+        return new SpringActivityReadAccessProvider(accountProfileService, memberRepository, permissionEvaluator,
+            trustResolver);
+    }
+
     @Bean("activityRepository")
     public ActivityRepository getActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepository,
             final CalendarTypeSpringRepository calendarTypeSpringRepository,
-            final CalendarStatusSpringRepository calendarStatusSpringRepository) {
+            final CalendarStatusSpringRepository calendarStatusSpringRepository,
+            final CalendarVisibilitySpringRepository calendarVisibilitySpringRepository) {
         return new JpaActivityRepository(calendarInfoSpringRepository, calendarTypeSpringRepository,
-            calendarStatusSpringRepository);
+            calendarStatusSpringRepository, calendarVisibilitySpringRepository);
     }
 
     @Bean("activityService")
     public ActivityService getActivityService(final ActivityRepository activityRepository,
-            final EventEmitter eventEmitter) {
-        return new DefaultActivityService(activityRepository, eventEmitter);
+            final EventEmitter eventEmitter, final ActivityReadAccessProvider activityReadAccessProvider) {
+        return new DefaultActivityService(activityRepository, eventEmitter, activityReadAccessProvider);
     }
 
     @Bean("activityWhitelist")

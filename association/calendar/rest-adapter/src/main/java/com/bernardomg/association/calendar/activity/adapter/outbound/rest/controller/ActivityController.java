@@ -99,7 +99,7 @@ public class ActivityController implements ActivityApi {
 
         pagination = new Pagination(page, size);
         sorting = WebSorting.toSorting(sort);
-        filter = new ActivityFilter(Optional.ofNullable(from), Optional.ofNullable(to));
+        filter = new ActivityFilter(Optional.ofNullable(from), Optional.ofNullable(to), Optional.empty());
         activities = service.getAll(filter, pagination, sorting);
 
         return ActivityDtoMapper.toResponseDto(activities);

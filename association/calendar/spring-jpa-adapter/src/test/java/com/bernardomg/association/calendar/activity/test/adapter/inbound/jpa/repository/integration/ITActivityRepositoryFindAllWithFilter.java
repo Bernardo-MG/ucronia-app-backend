@@ -3,7 +3,6 @@ package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.re
 
 import java.time.Month;
 import java.time.temporal.ChronoUnit;
-import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -24,6 +23,7 @@ import com.bernardomg.association.calendar.activity.test.configuration.data.anno
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.MultipleDayOutOfOrderActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.SingleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
+import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityFilters;
 import com.bernardomg.association.calendar.test.configuration.factory.CalendarDateConstants;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
@@ -51,7 +51,7 @@ class ITActivityRepositoryFindAllWithFilter {
         pagination = new Pagination(1, 20);
         sorting = Sorting.unsorted();
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);
@@ -78,7 +78,7 @@ class ITActivityRepositoryFindAllWithFilter {
         pagination = new Pagination(1, 20);
         sorting = Sorting.unsorted();
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);
@@ -107,7 +107,7 @@ class ITActivityRepositoryFindAllWithFilter {
         pagination = new Pagination(1, 20);
         sorting = Sorting.unsorted();
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);
@@ -141,7 +141,7 @@ class ITActivityRepositoryFindAllWithFilter {
         pagination = new Pagination(1, 20);
         sorting = Sorting.unsorted();
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         date1 = new ActivityDate(CalendarDateConstants.START, CalendarDateConstants.END);
         date2 = new ActivityDate(CalendarDateConstants.START.plus(1L, ChronoUnit.DAYS),
@@ -191,7 +191,7 @@ class ITActivityRepositoryFindAllWithFilter {
         pagination = new Pagination(1, 20);
         sorting = Sorting.unsorted();
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         date1 = new ActivityDate(CalendarDateConstants.START, CalendarDateConstants.END);
         date2 = new ActivityDate(CalendarDateConstants.START.plus(1L, ChronoUnit.DAYS),
@@ -235,7 +235,7 @@ class ITActivityRepositoryFindAllWithFilter {
         pagination = new Pagination(1, 20);
         sorting = Sorting.unsorted();
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);

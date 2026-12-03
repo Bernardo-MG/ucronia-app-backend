@@ -18,6 +18,7 @@ public final class CalendarInfoEntities {
         entity = new CalendarInfoEntity();
         entity.setNumber(ActivityConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.draft());
+        entity.setVisibility(CalendarVisibilityEntities.publicVisibility());
         entity.setTitle(ActivityConstants.TITLE);
         entity.setDescription(ActivityConstants.DESCRIPTION);
         entity.setLocation(ActivityConstants.LOCATION);
@@ -34,6 +35,7 @@ public final class CalendarInfoEntities {
         entity = new CalendarInfoEntity();
         entity.setNumber(ActivityConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.published());
+        entity.setVisibility(CalendarVisibilityEntities.publicVisibility());
         entity.setTitle(ActivityConstants.TITLE);
         entity.setDescription(ActivityConstants.DESCRIPTION);
         entity.setLocation(ActivityConstants.LOCATION);
@@ -65,6 +67,7 @@ public final class CalendarInfoEntities {
         entity = new CalendarInfoEntity();
         entity.setNumber(ActivityConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.published());
+        entity.setVisibility(CalendarVisibilityEntities.publicVisibility());
         entity.setTitle(ActivityConstants.TITLE);
         entity.setDescription(ActivityConstants.DESCRIPTION);
         entity.setLocation(ActivityConstants.LOCATION);
@@ -81,6 +84,7 @@ public final class CalendarInfoEntities {
         entity = new CalendarInfoEntity();
         entity.setNumber(ActivityConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.published());
+        entity.setVisibility(CalendarVisibilityEntities.publicVisibility());
         entity.setTitle(ActivityConstants.ALTERNATIVE_TITLE);
         entity.setDescription(ActivityConstants.DESCRIPTION);
         entity.setLocation(ActivityConstants.LOCATION);

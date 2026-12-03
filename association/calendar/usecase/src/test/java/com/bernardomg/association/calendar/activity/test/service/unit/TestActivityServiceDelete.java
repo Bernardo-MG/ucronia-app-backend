@@ -19,6 +19,7 @@ import com.bernardomg.association.calendar.activity.domain.exception.MissingActi
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityConstants;
+import com.bernardomg.association.calendar.activity.usecase.service.ActivityReadAccessProvider;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
 import com.bernardomg.event.emitter.EventEmitter;
 
@@ -27,13 +28,16 @@ import com.bernardomg.event.emitter.EventEmitter;
 class TestActivityServiceDelete {
 
     @Mock
-    private ActivityRepository     activityRepository;
+    private ActivityReadAccessProvider activityReadAccessProvider;
 
     @Mock
-    private EventEmitter           eventEmitter;
+    private ActivityRepository         activityRepository;
+
+    @Mock
+    private EventEmitter               eventEmitter;
 
     @InjectMocks
-    private DefaultActivityService service;
+    private DefaultActivityService     service;
 
     @Test
     @DisplayName("When the activity doesn't exist, then an exception is thrown")

@@ -31,17 +31,18 @@ import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 
 import com.bernardomg.association.calendar.domain.model.CalendarStatus;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.association.calendar.domain.model.Recurrence;
 import com.bernardomg.security.domain.audit.model.AuditDetails;
 
 public record ScheduledGame(long number, String title, String description, String location, Optional<Long> table,
         Long master, int maxPlayers, String image, Instant start, Optional<Recurrence> recurrence,
-        CalendarStatus status, GameSessionType gameSessionType, AuditDetails audit) {
+        CalendarStatus status, GameSessionType gameSessionType, CalendarVisibility visibility, AuditDetails audit) {
 
     public ScheduledGame(final long number, final String title, final String description, final String location,
             final Optional<Long> table, final Long master, final int maxPlayers, final String image,
             final Instant start, final Optional<Recurrence> recurrence, final CalendarStatus status,
-            final GameSessionType gameSessionType, final AuditDetails audit) {
+            final GameSessionType gameSessionType, final CalendarVisibility visibility, final AuditDetails audit) {
         Objects.requireNonNull(number, "Number can't be null");
         Objects.requireNonNull(title, "Title can't be null");
         Objects.requireNonNull(description, "Description can't be null");
@@ -68,6 +69,7 @@ public record ScheduledGame(long number, String title, String description, Strin
         this.recurrence = recurrence;
         this.status = status;
         this.gameSessionType = gameSessionType;
+        this.visibility = Objects.requireNonNull(visibility);
         this.audit = audit;
     }
 
@@ -76,17 +78,25 @@ public record ScheduledGame(long number, String title, String description, Strin
             final Instant start, final Optional<Recurrence> recurrence, final CalendarStatus status,
             final GameSessionType gameSessionType) {
         this(number, title, description, location, table, master, maxPlayers, image, start, recurrence, status,
-            gameSessionType, new AuditDetails());
+            gameSessionType, CalendarVisibility.MEMBERS, new AuditDetails());
+    }
+
+    public ScheduledGame(final long number, final String title, final String description, final String location,
+            final Optional<Long> table, final Long master, final int maxPlayers, final String image,
+            final Instant start, final Optional<Recurrence> recurrence, final CalendarStatus status,
+            final GameSessionType gameSessionType, final CalendarVisibility visibility) {
+        this(number, title, description, location, table, master, maxPlayers, image, start, recurrence, status,
+            gameSessionType, visibility, new AuditDetails());
     }
 
     public ScheduledGame publish() {
         return new ScheduledGame(number, title, description, location, table, master, maxPlayers, image, start,
-            recurrence, CalendarStatus.PUBLISHED, gameSessionType, new AuditDetails());
+            recurrence, CalendarStatus.PUBLISHED, gameSessionType, visibility, new AuditDetails());
     }
 
     public ScheduledGame draft() {
         return new ScheduledGame(number, title, description, location, table, master, maxPlayers, image, start,
-            recurrence, CalendarStatus.DRAFT, gameSessionType, new AuditDetails());
+            recurrence, CalendarStatus.DRAFT, gameSessionType, visibility, new AuditDetails());
     }
 
 }

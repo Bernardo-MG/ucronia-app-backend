@@ -2,7 +2,6 @@
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Month;
-import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -17,6 +16,7 @@ import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.MultipleActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
+import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityFilters;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -40,7 +40,7 @@ class ITActivityRepositoryFindAllWithFilterPagination extends AbstractPagination
     protected final Page<Activity> read(final Pagination pagination, final Sorting sorting) {
         final ActivityFilter filter;
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         return repository.findAll(filter, pagination, sorting);
     }
@@ -57,7 +57,7 @@ class ITActivityRepositoryFindAllWithFilterPagination extends AbstractPagination
         pagination = new Pagination(1, 1);
         sorting = Sorting.unsorted();
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);
@@ -83,7 +83,7 @@ class ITActivityRepositoryFindAllWithFilterPagination extends AbstractPagination
         pagination = new Pagination(2, 1);
         sorting = Sorting.unsorted();
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);

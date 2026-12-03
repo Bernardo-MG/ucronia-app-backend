@@ -13,6 +13,7 @@ import com.bernardomg.association.calendar.game.adapter.inbound.jpa.model.Schedu
 import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGameConstants;
 import com.bernardomg.association.calendar.test.factory.CalendarStatusEntities;
 import com.bernardomg.association.calendar.test.factory.CalendarTypeEntities;
+import com.bernardomg.association.calendar.test.factory.CalendarVisibilityEntities;
 
 public final class ScheduledGameEntities {
 
@@ -23,6 +24,7 @@ public final class ScheduledGameEntities {
         entity = new ScheduledGameEntity();
         entity.setNumber(ScheduledGameConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.draft());
+        entity.setVisibility(CalendarVisibilityEntities.members());
         entity.setTitle(ScheduledGameConstants.TITLE);
         entity.setDescription(ScheduledGameConstants.DESCRIPTION);
         entity.setLocation(ScheduledGameConstants.LOCATION);
@@ -45,6 +47,7 @@ public final class ScheduledGameEntities {
         entity = new ScheduledGameEntity();
         entity.setNumber(ScheduledGameConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.published());
+        entity.setVisibility(CalendarVisibilityEntities.members());
         entity.setTitle(ScheduledGameConstants.TITLE);
         entity.setDescription(ScheduledGameConstants.DESCRIPTION);
         entity.setLocation(ScheduledGameConstants.LOCATION);
@@ -66,6 +69,7 @@ public final class ScheduledGameEntities {
         entity = new ScheduledGameEntity();
         entity.setNumber(ScheduledGameConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.published());
+        entity.setVisibility(CalendarVisibilityEntities.members());
         entity.setTitle(ScheduledGameConstants.ALTERNATIVE_TITLE);
         entity.setDescription(ScheduledGameConstants.DESCRIPTION);
         entity.setLocation(ScheduledGameConstants.LOCATION);
@@ -91,6 +95,7 @@ public final class ScheduledGameEntities {
         entity = new ScheduledGameEntity();
         entity.setNumber(ScheduledGameConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.draft());
+        entity.setVisibility(CalendarVisibilityEntities.members());
         entity.setTitle(ScheduledGameConstants.TITLE);
         entity.setDescription(ScheduledGameConstants.DESCRIPTION);
         entity.setLocation(ScheduledGameConstants.LOCATION);
@@ -126,6 +131,7 @@ public final class ScheduledGameEntities {
         entity = new ScheduledGameEntity();
         entity.setNumber(ScheduledGameConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.draft());
+        entity.setVisibility(CalendarVisibilityEntities.members());
         entity.setTitle(ScheduledGameConstants.TITLE);
         entity.setDescription(ScheduledGameConstants.DESCRIPTION);
         entity.setLocation(ScheduledGameConstants.LOCATION);
@@ -161,6 +167,7 @@ public final class ScheduledGameEntities {
         entity = new ScheduledGameEntity();
         entity.setNumber(ScheduledGameConstants.NUMBER);
         entity.setStatus(CalendarStatusEntities.draft());
+        entity.setVisibility(CalendarVisibilityEntities.members());
         entity.setTitle(ScheduledGameConstants.TITLE);
         entity.setDescription(ScheduledGameConstants.DESCRIPTION);
         entity.setLocation(ScheduledGameConstants.LOCATION);

@@ -241,7 +241,7 @@ class ITActivityRepositorySave {
     @WeeklyScheduledGame
     void testSave_ScheduledGame() {
         final ThrowingCallable action;
-        final Activity activity;
+        final Activity         activity;
 
         // GIVEN
         activity = Activities.forNumberAndMonth(ScheduledGameConstants.NUMBER, Month.JANUARY);
@@ -278,9 +278,11 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When changing the title, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
-                "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "audit")
-            .containsExactly(CalendarInfoEntities.titleChangePublished());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "calendarDates.calendarInfo", "calendarDates.audit",
+                "types.id", "audit")
+            .isEqualTo(CalendarInfoEntities.titleChangePublished());
     }
 
     @Test

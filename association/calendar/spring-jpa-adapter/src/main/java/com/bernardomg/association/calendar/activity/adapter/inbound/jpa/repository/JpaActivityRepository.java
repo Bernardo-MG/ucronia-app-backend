@@ -46,9 +46,11 @@ import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarTyp
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarVisibilitySpringRepository;
 import com.bernardomg.association.calendar.domain.exception.MissingCalendarStatusException;
 import com.bernardomg.association.calendar.domain.exception.MissingCalendarTypeException;
 import com.bernardomg.association.calendar.domain.model.CalendarStatus;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -62,22 +64,26 @@ public final class JpaActivityRepository implements ActivityRepository {
     /**
      * Logger for the class.
      */
-    private static final Logger                  log = LoggerFactory.getLogger(JpaActivityRepository.class);
+    private static final Logger                      log = LoggerFactory.getLogger(JpaActivityRepository.class);
 
-    private final CalendarInfoSpringRepository   calendarInfoSpringRepository;
+    private final CalendarInfoSpringRepository       calendarInfoSpringRepository;
 
-    private final CalendarStatusSpringRepository calendarStatusSpringRepository;
+    private final CalendarStatusSpringRepository     calendarStatusSpringRepository;
 
-    private final CalendarTypeSpringRepository   calendarTypeSpringRepository;
+    private final CalendarTypeSpringRepository       calendarTypeSpringRepository;
+
+    private final CalendarVisibilitySpringRepository calendarVisibilitySpringRepository;
 
     public JpaActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepo,
             final CalendarTypeSpringRepository calendarTypeSpringRepo,
-            final CalendarStatusSpringRepository calendarStatusSpringRepo) {
+            final CalendarStatusSpringRepository calendarStatusSpringRepo,
+            final CalendarVisibilitySpringRepository calendarVisibilitySpringRepo) {
         super();
 
         calendarInfoSpringRepository = Objects.requireNonNull(calendarInfoSpringRepo);
         calendarTypeSpringRepository = Objects.requireNonNull(calendarTypeSpringRepo);
         calendarStatusSpringRepository = Objects.requireNonNull(calendarStatusSpringRepo);
+        calendarVisibilitySpringRepository = Objects.requireNonNull(calendarVisibilitySpringRepo);
     }
 
     @Override
@@ -156,6 +162,23 @@ public final class JpaActivityRepository implements ActivityRepository {
     }
 
     @Override
+    public final Optional<Activity> findOne(final Long number, final Optional<CalendarVisibility> visibility) {
+        final Optional<Activity>                activity;
+        final Specification<CalendarInfoEntity> spec;
+
+        log.debug("Finding activity with number {} and visibility {}", number, visibility);
+
+        spec = ActivitySpecifications.number(number)
+            .and(ActivitySpecifications.access(visibility));
+        activity = calendarInfoSpringRepository.findOne(spec)
+            .map(ActivityEntityMapper::toDomain);
+
+        log.debug("Found activity with number {} and visibility {}: {}", number, visibility, activity);
+
+        return activity;
+    }
+
+    @Override
     public final Activity save(final Activity activity) {
         final Optional<CalendarInfoEntity>      existing;
         final CalendarInfoEntity                entity;
@@ -188,6 +211,9 @@ public final class JpaActivityRepository implements ActivityRepository {
 
         setType(entity);
         setStatus(entity, CalendarStatus.PUBLISHED);
+        entity.setVisibility(calendarVisibilitySpringRepository.findByName(activity.visibility()
+            .name())
+            .orElseThrow(() -> new IllegalStateException("Missing calendar visibility " + activity.visibility())));
 
         created = calendarInfoSpringRepository.save(entity);
         saved = ActivityEntityMapper.toDomain(created);

@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -41,6 +42,8 @@ public interface ActivityRepository {
     public Page<Activity> findAll(final ActivityFilter filter, final Pagination pagination, final Sorting sorting);
 
     public Optional<Activity> findOne(final Long number);
+
+    public Optional<Activity> findOne(final Long number, final Optional<CalendarVisibility> access);
 
     public Activity save(final Activity activity);
 

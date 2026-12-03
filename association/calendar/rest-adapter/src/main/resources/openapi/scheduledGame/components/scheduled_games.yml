@@ -19,6 +19,8 @@ components:
       type: object
       required: [title, master, maxPlayers, start, gameType]
       properties:
+        visibility:
+          $ref: '#/components/schemas/CalendarVisibility'
         title:
           type: string
           maxLength: 100
@@ -49,8 +51,10 @@ components:
 
     ScheduledGameUpdate:
       type: object
-      required: [title, master, maxPlayers, start, gameType]
+      required: [title, master, maxPlayers, start, gameType, visibility]
       properties:
+        visibility:
+          $ref: '#/components/schemas/CalendarVisibility'
         title:
           type: string
           maxLength: 100
@@ -83,6 +87,10 @@ components:
       type: string
       enum: [oneshot, campaign]
 
+    CalendarVisibility:
+      type: string
+      enum: [public, members]
+
     CalendarStatus:
       type: string
       enum: [draft, pendring_review, published, rejected, cancelled]
@@ -111,8 +119,10 @@ components:
 
     ScheduledGame:
       type: object
-      required: [number, title, master, start, published, gameType]
+      required: [number, title, master, start, published, gameType, visibility]
       properties:
+        visibility:
+          $ref: '#/components/schemas/CalendarVisibility'
         number:
           $ref: '../common/ids.yml#/components/schemas/Id'
         title:

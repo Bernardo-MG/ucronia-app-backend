@@ -3,7 +3,6 @@ package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.re
 
 import java.time.Month;
 import java.util.List;
-import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -20,8 +19,8 @@ import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.MultipleActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
+import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityFilters;
 import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
-import com.bernardomg.association.calendar.test.configuration.factory.CalendarDateConstants;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -48,7 +47,7 @@ class ITActivityRepositoryFindAllWithFilterSort {
         pagination = new Pagination(1, 10);
         sorting = new Sorting(List.of(new Sorting.Property("description", Sorting.Direction.ASC)));
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);
@@ -76,7 +75,7 @@ class ITActivityRepositoryFindAllWithFilterSort {
         pagination = new Pagination(1, 10);
         sorting = new Sorting(List.of(new Sorting.Property("description", Sorting.Direction.DESC)));
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);
@@ -93,6 +92,29 @@ class ITActivityRepositoryFindAllWithFilterSort {
     }
 
     @Test
+    @DisplayName("When ordering by a nonexistent field, then an error is generated")
+    void testFindAll_InvalidSortField() {
+        final Pagination       pagination;
+        final Sorting          sorting;
+        final ThrowingCallable action;
+        final ActivityFilter   filter;
+
+        // GIVEN
+        pagination = new Pagination(1, 10);
+        sorting = new Sorting(List.of(new Sorting.Property("abc", Sorting.Direction.ASC)));
+
+        filter = ActivityFilters.empty();
+
+        // WHEN
+        action = () -> repository.findAll(filter, pagination, sorting);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("When ordering by a nonexistent field, then an error is generated")
+            .isInstanceOf(PropertyReferenceException.class);
+    }
+
+    @Test
     @DisplayName("When filtering and sorting activities, then scheduled games are excluded")
     @WeeklyScheduledGame
     void testFindAll_ScheduledGame() {
@@ -103,7 +125,7 @@ class ITActivityRepositoryFindAllWithFilterSort {
 
         // GIVEN
         activity = repository.save(Activities.forNumberAndMonth(11L, Month.JANUARY));
-        filter = new ActivityFilter(Optional.empty(), Optional.of(CalendarDateConstants.END));
+        filter = ActivityFilters.to();
         sorting = new Sorting(List.of(new Sorting.Property("number", Sorting.Direction.ASC)));
 
         // WHEN
@@ -128,7 +150,7 @@ class ITActivityRepositoryFindAllWithFilterSort {
         pagination = new Pagination(1, 10);
         sorting = new Sorting(List.of(new Sorting.Property("title", Sorting.Direction.ASC)));
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);
@@ -156,7 +178,7 @@ class ITActivityRepositoryFindAllWithFilterSort {
         pagination = new Pagination(1, 10);
         sorting = new Sorting(List.of(new Sorting.Property("title", Sorting.Direction.DESC)));
 
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, pagination, sorting);
@@ -170,29 +192,6 @@ class ITActivityRepositoryFindAllWithFilterSort {
             .containsExactly(Activities.forNumberAndMonth(14, Month.JANUARY),
                 Activities.forNumberAndMonth(13, Month.JANUARY), Activities.forNumberAndMonth(12, Month.JANUARY),
                 Activities.forNumberAndMonth(11, Month.JANUARY), Activities.forNumberAndMonth(10, Month.JANUARY));
-    }
-
-    @Test
-    @DisplayName("When ordering by a nonexistent field, then an error is generated")
-    void testFindAll_InvalidSortField() {
-        final Pagination       pagination;
-        final Sorting          sorting;
-        final ThrowingCallable action;
-        final ActivityFilter   filter;
-
-        // GIVEN
-        pagination = new Pagination(1, 10);
-        sorting = new Sorting(List.of(new Sorting.Property("abc", Sorting.Direction.ASC)));
-
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
-
-        // WHEN
-        action = () -> repository.findAll(filter, pagination, sorting);
-
-        // THEN
-        Assertions.assertThatThrownBy(action)
-            .as("When ordering by a nonexistent field, then an error is generated")
-            .isInstanceOf(PropertyReferenceException.class);
     }
 
 }

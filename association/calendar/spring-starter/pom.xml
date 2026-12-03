@@ -49,6 +49,15 @@
          <artifactId>association-calendar-rest-adapter</artifactId>
       </dependency>
       <dependency>
+         <groupId>com.bernardomg.association.profile</groupId>
+         <artifactId>association-profile-domain</artifactId>
+      </dependency>
+      <dependency>
+         <groupId>com.bernardomg.association.security</groupId>
+         <artifactId>association-security-usecase</artifactId>
+         <version>${project.version}</version>
+      </dependency>
+      <dependency>
 			<!-- Spring WS Security Starter -->
          <groupId>com.bernardomg.framework.spring</groupId>
          <artifactId>spring-ws-security-starter</artifactId>

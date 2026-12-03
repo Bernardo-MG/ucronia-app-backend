@@ -27,12 +27,14 @@ package com.bernardomg.association.calendar.game.adapter.outbound.rest.model;
 import java.util.Optional;
 
 import com.bernardomg.association.calendar.domain.model.CalendarStatus;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.association.calendar.domain.model.Recurrence;
 import com.bernardomg.association.calendar.domain.model.Recurrence.RecurrenceStatus;
 import com.bernardomg.association.calendar.domain.model.Recurrence.RecurrenceUnit;
 import com.bernardomg.association.calendar.game.adapter.outbound.rest.dto.AuditDetailsDto;
 import com.bernardomg.association.calendar.game.adapter.outbound.rest.dto.AuditUserDto;
 import com.bernardomg.association.calendar.game.adapter.outbound.rest.dto.CalendarStatusDto;
+import com.bernardomg.association.calendar.game.adapter.outbound.rest.dto.CalendarVisibilityDto;
 import com.bernardomg.association.calendar.game.adapter.outbound.rest.dto.GameSessionTypeDto;
 import com.bernardomg.association.calendar.game.adapter.outbound.rest.dto.PropertyDto;
 import com.bernardomg.association.calendar.game.adapter.outbound.rest.dto.PropertyDto.DirectionEnum;
@@ -83,7 +85,9 @@ public final class ScheduledGameDtoMapper {
         }
         return new ScheduledGame(number, change.getTitle(), getNullable(change.getDescription()),
             getNullable(change.getLocation()), table, change.getMaster(), change.getMaxPlayers(),
-            getNullable(change.getImage()), change.getStart(), recurrence, CalendarStatus.DRAFT, gameSessionType);
+            getNullable(change.getImage()), change.getStart(), recurrence, CalendarStatus.DRAFT, gameSessionType,
+            CalendarVisibility.valueOf(change.getVisibility()
+                .name()));
     }
 
     public static final ScheduledGame toDomain(final ScheduledGameCreationDto creation) {
@@ -114,7 +118,10 @@ public final class ScheduledGameDtoMapper {
         }
         return new ScheduledGame(-1, creation.getTitle(), getNullable(creation.getDescription()),
             getNullable(creation.getLocation()), table, creation.getMaster(), creation.getMaxPlayers(),
-            getNullable(creation.getImage()), creation.getStart(), recurrence, CalendarStatus.DRAFT, gameSessionType);
+            getNullable(creation.getImage()), creation.getStart(), recurrence, CalendarStatus.DRAFT, gameSessionType,
+            creation.getVisibility() == null ? CalendarVisibility.MEMBERS
+                    : CalendarVisibility.valueOf(creation.getVisibility()
+                        .name()));
     }
 
     public static final ScheduledGameResponseDto toResponseDto(final Optional<ScheduledGame> scheduledGame) {
@@ -238,6 +245,8 @@ public final class ScheduledGameDtoMapper {
             .recurrence(recurrence)
             .status(status)
             .gameType(gameTypeDto)
+            .visibility(CalendarVisibilityDto.valueOf(scheduledGame.visibility()
+                .name()))
             .audit(toDto(scheduledGame.audit()));
     }
 

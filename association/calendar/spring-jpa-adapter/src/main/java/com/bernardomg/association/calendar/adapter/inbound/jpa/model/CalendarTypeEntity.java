@@ -12,6 +12,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
+/**
+ * TODO: Is it missing audit info?
+ */
 @Entity(name = "CalendarType")
 @Table(schema = "calendar", name = "calendar_type")
 public class CalendarTypeEntity implements Serializable {

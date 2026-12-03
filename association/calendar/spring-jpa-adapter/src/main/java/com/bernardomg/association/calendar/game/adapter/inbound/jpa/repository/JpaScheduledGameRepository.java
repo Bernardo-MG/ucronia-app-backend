@@ -37,10 +37,12 @@ import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInf
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoRecurrence;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarStatusEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarTypeEntity;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarVisibilityEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.RecurrenceStatusEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarVisibilitySpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.GameTableSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.RecurrenceStatusSpringRepository;
 import com.bernardomg.association.calendar.domain.exception.MissingCalendarRecurrenceStatusException;
@@ -79,6 +81,8 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
 
     private final CalendarTypeSpringRepository         calendarTypeSpringRepository;
 
+    private final CalendarVisibilitySpringRepository   calendarVisibilitySpringRepository;
+
     private final GameTableSpringRepository            gameTableSpringRepository;
 
     private final RecurrenceStatusSpringRepository     recurrenceStatusSpringRepository;
@@ -93,7 +97,8 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
             final CalendarStatusSpringRepository calendarStatusSpringRepo,
             final RecurrenceStatusSpringRepository recurrenceStatusSpringRepo,
             final GameTableSpringRepository gameTableSpringRepo,
-            final CalendarInfoSpringRepository calendarInfoSpringRepo) {
+            final CalendarInfoSpringRepository calendarInfoSpringRepo,
+            final CalendarVisibilitySpringRepository calendarVisibilitySpringRepo) {
         super();
 
         scheduledGameSpringRepository = Objects.requireNonNull(scheduledGameSpringRepo);
@@ -101,6 +106,7 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
         calendarTypeSpringRepository = Objects.requireNonNull(calendarTypeSpringRepo);
         calendarStatusSpringRepository = Objects.requireNonNull(calendarStatusSpringRepo);
         calendarInfoSpringRepository = Objects.requireNonNull(calendarInfoSpringRepo);
+        calendarVisibilitySpringRepository = Objects.requireNonNull(calendarVisibilitySpringRepo);
         recurrenceStatusSpringRepository = Objects.requireNonNull(recurrenceStatusSpringRepo);
         gameTableSpringRepository = Objects.requireNonNull(gameTableSpringRepo);
     }
@@ -179,6 +185,7 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
         final ScheduledGame                        saved;
         final Long                                 number;
         final Optional<ScheduledGameProfileEntity> profile;
+        final CalendarVisibilityEntity             visibility;
 
         log.debug("Saving scheduled game {}", scheduledGame);
 
@@ -203,6 +210,11 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
 
         setType(entity, scheduledGame.gameSessionType());
         setStatus(entity, scheduledGame.status());
+
+        visibility = calendarVisibilitySpringRepository.findByName(scheduledGame.visibility()
+            .name())
+            .orElseThrow(() -> new IllegalStateException("Missing calendar visibility " + scheduledGame.visibility()));
+        entity.setVisibility(visibility);
         if (scheduledGame.table()
             .isPresent()) {
             setTable(entity, scheduledGame.table()

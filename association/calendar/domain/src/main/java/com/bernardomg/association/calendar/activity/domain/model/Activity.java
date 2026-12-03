@@ -32,13 +32,15 @@ import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.security.domain.audit.model.AuditDetails;
 
 public record Activity(long number, String title, String description, String location, String image,
-        Collection<ActivityDate> dates, AuditDetails audit) {
+        Collection<ActivityDate> dates, CalendarVisibility visibility, AuditDetails audit) {
 
     public Activity(final long number, final String title, final String description, final String location,
-            final String image, final Collection<ActivityDate> dates, final AuditDetails audit) {
+            final String image, final Collection<ActivityDate> dates, final CalendarVisibility visibility,
+            final AuditDetails audit) {
         Objects.requireNonNull(number, "Number can't be null");
         Objects.requireNonNull(title, "Title can't be null");
         Objects.requireNonNull(description, "Description can't be null");
@@ -52,12 +54,18 @@ public record Activity(long number, String title, String description, String loc
         this.location = StringUtils.trim(location);
         this.image = StringUtils.trim(image);
         this.dates = Collections.unmodifiableSet(new LinkedHashSet<>(dates));
+        this.visibility = Objects.requireNonNull(visibility);
         this.audit = audit;
     }
 
     public Activity(final long number, final String title, final String description, final String location,
             final String image, final Collection<ActivityDate> dates) {
-        this(number, title, description, location, image, dates, new AuditDetails());
+        this(number, title, description, location, image, dates, CalendarVisibility.PUBLIC, new AuditDetails());
+    }
+
+    public Activity(final long number, final String title, final String description, final String location,
+            final String image, final Collection<ActivityDate> dates, final CalendarVisibility visibility) {
+        this(number, title, description, location, image, dates, visibility, new AuditDetails());
     }
 
     public record ActivityDate(Instant start, Instant end) {

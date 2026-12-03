@@ -2,7 +2,6 @@
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Month;
-import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -17,8 +16,8 @@ import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.MultipleActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
+import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityFilters;
 import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
-import com.bernardomg.association.calendar.test.configuration.factory.CalendarDateConstants;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -40,7 +39,7 @@ class ITActivityRepositoryFindAllFiltered {
         final Page<Activity> activities;
 
         // GIVEN
-        filter = new ActivityFilter(Optional.of(CalendarDateConstants.FROM), Optional.empty());
+        filter = ActivityFilters.from();
 
         // WHEN
         activities = repository.findAll(filter, new Pagination(1, 20), Sorting.unsorted());
@@ -62,7 +61,7 @@ class ITActivityRepositoryFindAllFiltered {
         final Page<Activity> activities;
 
         // GIVEN
-        filter = new ActivityFilter(Optional.of(CalendarDateConstants.FROM), Optional.of(CalendarDateConstants.TO));
+        filter = ActivityFilters.range();
 
         // WHEN
         activities = repository.findAll(filter, new Pagination(1, 20), Sorting.unsorted());
@@ -84,7 +83,7 @@ class ITActivityRepositoryFindAllFiltered {
         final Page<Activity> activities;
 
         // GIVEN
-        filter = new ActivityFilter(Optional.empty(), Optional.empty());
+        filter = ActivityFilters.empty();
 
         // WHEN
         activities = repository.findAll(filter, new Pagination(1, 20), Sorting.unsorted());
@@ -110,7 +109,7 @@ class ITActivityRepositoryFindAllFiltered {
 
         // GIVEN
         activity = repository.save(Activities.forNumberAndMonth(11L, Month.JANUARY));
-        filter = new ActivityFilter(Optional.empty(), Optional.of(CalendarDateConstants.END));
+        filter = ActivityFilters.to();
 
         // WHEN
         activities = repository.findAll(filter, new Pagination(1, 10), Sorting.unsorted());
@@ -129,7 +128,7 @@ class ITActivityRepositoryFindAllFiltered {
         final Page<Activity> activities;
 
         // GIVEN
-        filter = new ActivityFilter(Optional.empty(), Optional.of(CalendarDateConstants.FROM));
+        filter = ActivityFilters.toFrom();
 
         // WHEN
         activities = repository.findAll(filter, new Pagination(1, 20), Sorting.unsorted());

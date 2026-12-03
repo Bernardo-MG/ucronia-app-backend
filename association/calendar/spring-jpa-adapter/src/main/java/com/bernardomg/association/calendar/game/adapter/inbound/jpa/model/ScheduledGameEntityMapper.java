@@ -76,7 +76,9 @@ public final class ScheduledGameEntityMapper {
                 .getNumber(),
             entity.getMaxPlayers(), entity.getImage(), entity.getStart(), recurrence, entity.getStatus()
                 .getName(),
-            gameSessionType, audit);
+            gameSessionType, entity.getVisibility()
+                .getName(),
+            audit);
     }
 
     public static final ScheduledGameEntity toEntity(final ScheduledGame scheduledGame) {

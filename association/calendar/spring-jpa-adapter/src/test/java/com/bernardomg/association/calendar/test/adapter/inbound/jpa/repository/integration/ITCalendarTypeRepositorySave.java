@@ -1,7 +1,6 @@
 
 package com.bernardomg.association.calendar.test.adapter.inbound.jpa.repository.integration;
 
-import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

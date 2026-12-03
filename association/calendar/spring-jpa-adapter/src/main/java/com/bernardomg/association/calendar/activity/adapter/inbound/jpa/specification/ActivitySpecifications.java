@@ -33,6 +33,8 @@ import org.springframework.data.jpa.domain.Specification;
 import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarDateEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoEntity;
+import com.bernardomg.association.calendar.domain.model.CalendarStatus;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -40,6 +42,23 @@ import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 
 public final class ActivitySpecifications {
+
+    public static final Specification<CalendarInfoEntity> access(final Optional<CalendarVisibility> access) {
+        return (root, query, cb) -> {
+            if (access.isEmpty()) {
+                return cb.conjunction();
+            }
+            return switch (access.orElseThrow()) {
+                case MEMBERS -> cb.equal(root.get("status")
+                    .get("name"), CalendarStatus.PUBLISHED);
+                case PUBLIC -> cb.and(cb.equal(root.get("status")
+                    .get("name"), CalendarStatus.PUBLISHED), cb.equal(
+                        root.get("visibility")
+                            .get("name"),
+                        CalendarVisibility.PUBLIC));
+            };
+        };
+    }
 
     public static final Specification<CalendarInfoEntity> filter(final ActivityFilter filter) {
         final Optional<Specification<CalendarInfoEntity>> fromSpec;
@@ -54,7 +73,7 @@ public final class ActivitySpecifications {
             .stream()
             .filter(Optional::isPresent)
             .map(Optional::get)
-            .reduce(activity(), Specification::and);
+            .reduce(activity().and(access(filter.access())), Specification::and);
     }
 
     public static final Specification<CalendarInfoEntity> number(final long number) {

@@ -56,7 +56,9 @@ public final class ActivityEntityMapper {
         audit = toDomain(entity.getAudit());
 
         return new Activity(entity.getNumber(), entity.getTitle(), entity.getDescription(), entity.getLocation(),
-            entity.getImage(), dates, audit);
+            entity.getImage(), dates, entity.getVisibility()
+                .getName(),
+            audit);
     }
 
     public static final CalendarInfoEntity toEntity(final Activity activity) {

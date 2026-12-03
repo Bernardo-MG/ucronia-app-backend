@@ -60,6 +60,7 @@ class TestScheduledGameControllerUpdateScheduledGame {
         requestBody = """
                 {
                     "title": "Game Updated",
+                    "visibility": "members",
                     "master": 10,
                     "maxPlayers": 5,
                     "start": "2025-08-01T00:00:00Z",

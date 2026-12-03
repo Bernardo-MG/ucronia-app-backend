@@ -113,6 +113,11 @@ public class CalendarInfoEntity implements Serializable {
             inverseJoinColumns = @JoinColumn(name = "calendar_type_id", nullable = false))
     private Set<CalendarTypeEntity>              types;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "calendar_visibility_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_calendar_info_calendar_visibility"))
+    private CalendarVisibilityEntity             visibility;
+
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {
@@ -170,6 +175,10 @@ public class CalendarInfoEntity implements Serializable {
 
     public Set<CalendarTypeEntity> getTypes() {
         return types;
+    }
+
+    public CalendarVisibilityEntity getVisibility() {
+        return visibility;
     }
 
     @Override
@@ -241,11 +250,16 @@ public class CalendarInfoEntity implements Serializable {
         this.types = types;
     }
 
+    public void setVisibility(final CalendarVisibilityEntity visibility) {
+        this.visibility = visibility;
+    }
+
     @Override
     public String toString() {
-        return "ActivityEntity [id=" + id + ", number=" + number + ", status=" + status + ", calendarDates="
-                + calendarDates + ", description=" + description + ", location=" + location + ", title=" + title
-                + ", image=" + image + ", recurrence=" + recurrence + ", types=" + types + ", start=" + start + "]";
+        return "CalendarInfoEntity [id=" + id + ", number=" + number + ", title=" + title + ", start=" + start
+                + ", recurrence=" + recurrence + ", calendarDates=" + calendarDates + ", description=" + description
+                + ", image=" + image + ", location=" + location + ", status=" + status + ", types=" + types
+                + ", visibility=" + visibility + ", audit=" + audit + "]";
     }
 
 }

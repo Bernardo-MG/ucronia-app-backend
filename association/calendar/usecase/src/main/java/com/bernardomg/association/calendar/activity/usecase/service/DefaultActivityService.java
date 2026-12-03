@@ -36,6 +36,7 @@ import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.usecase.validation.ActivityEndAfterDateRule;
 import com.bernardomg.association.calendar.domain.event.CalendarEventFactory;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.event.emitter.EventEmitter;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
@@ -57,19 +58,23 @@ public final class DefaultActivityService implements ActivityService {
     /**
      * Logger for the class.
      */
-    private static final Logger       log = LoggerFactory.getLogger(DefaultActivityService.class);
+    private static final Logger              log = LoggerFactory.getLogger(DefaultActivityService.class);
 
-    private final ActivityRepository  activityRepository;
+    private final ActivityReadAccessProvider activityReadAccessProvider;
 
-    private final EventEmitter        eventEmitter;
+    private final ActivityRepository         activityRepository;
 
-    private final Validator<Activity> validatorCreate;
+    private final EventEmitter               eventEmitter;
 
-    private final Validator<Activity> validatorUpdate;
+    private final Validator<Activity>        validatorCreate;
 
-    public DefaultActivityService(final ActivityRepository activityRepo, final EventEmitter evntEmitter) {
+    private final Validator<Activity>        validatorUpdate;
+
+    public DefaultActivityService(final ActivityRepository activityRepo, final EventEmitter evntEmitter,
+            final ActivityReadAccessProvider readAccessProvider) {
         super();
 
+        activityReadAccessProvider = Objects.requireNonNull(readAccessProvider);
         activityRepository = Objects.requireNonNull(activityRepo);
         eventEmitter = Objects.requireNonNull(evntEmitter);
 
@@ -119,11 +124,14 @@ public final class DefaultActivityService implements ActivityService {
     @Override
     public final Page<Activity> getAll(final ActivityFilter filter, final Pagination pagination,
             final Sorting sorting) {
-        final Page<Activity> activities;
+        final Page<Activity>               activities;
+        final Optional<CalendarVisibility> visibility;
 
         log.info("Getting activities with filter {}, pagination {} and sorting {}", filter, pagination, sorting);
 
-        activities = activityRepository.findAll(filter, pagination, sorting);
+        visibility = activityReadAccessProvider.getReadAccess();
+        activities = activityRepository.findAll(new ActivityFilter(filter.from(), filter.to(), visibility), pagination,
+            sorting);
 
         log.debug("Got activities with filter {}, pagination {} and sorting {}: {}", filter, pagination, sorting,
             activities);
@@ -133,11 +141,13 @@ public final class DefaultActivityService implements ActivityService {
 
     @Override
     public final Optional<Activity> getOne(final long number) {
-        final Optional<Activity> activity;
+        final Optional<Activity>           activity;
+        final Optional<CalendarVisibility> visibility;
 
         log.debug("Reading activity with number {}", number);
 
-        activity = activityRepository.findOne(number);
+        visibility = activityReadAccessProvider.getReadAccess();
+        activity = activityRepository.findOne(number, visibility);
         if (activity.isEmpty()) {
             log.error("Missing activity {}", number);
             throw new MissingActivityException(number);
