@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
@@ -24,9 +25,12 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import com.bernardomg.association.transaction.adapter.outbound.rest.controller.TransactionTypeController;
+import com.bernardomg.association.transaction.domain.model.TransactionType;
 import com.bernardomg.association.transaction.test.configuration.factory.TransactionTypeConstants;
 import com.bernardomg.association.transaction.test.configuration.factory.TransactionTypes;
 import com.bernardomg.association.transaction.usecase.service.TransactionTypeService;
+import com.bernardomg.security.domain.audit.model.AuditDetails;
+import com.bernardomg.security.domain.audit.model.AuditDetails.AuditUser;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransactionTypeController - getOneTransactionType")
@@ -50,6 +54,29 @@ class TestTransactionTypeControllerGetOneTransactionType {
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
             .setValidator(validator)
             .build();
+    }
+
+    @Test
+    @DisplayName("When the type has audit data, then it is returned")
+    void testGetOne_Audit() throws Exception {
+        final AuditDetails    audit;
+        final TransactionType type;
+
+        // GIVEN
+        audit = new AuditDetails(Instant.parse("2025-01-01T10:00:00Z"),
+            new AuditUser("creator@example.com", "creator", "Creator"), Instant.parse("2025-01-02T10:00:00Z"),
+            new AuditUser("editor@example.com", "editor", "Editor"));
+        type = new TransactionType(1L, "Type", "#123456", audit);
+        given(service.getOne(1L)).willReturn(Optional.of(type));
+
+        // WHEN
+        mockMvc.perform(get("/transaction/type/{number}", 1L).contentType(MediaType.APPLICATION_JSON))
+            // THEN
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content.audit.createdAt").exists())
+            .andExpect(jsonPath("$.content.audit.createdBy.username").value("creator"))
+            .andExpect(jsonPath("$.content.audit.updatedAt").exists())
+            .andExpect(jsonPath("$.content.audit.updatedBy.username").value("editor"));
     }
 
     @Test

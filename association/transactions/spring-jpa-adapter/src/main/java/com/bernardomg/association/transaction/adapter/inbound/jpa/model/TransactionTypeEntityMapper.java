@@ -25,6 +25,10 @@
 package com.bernardomg.association.transaction.adapter.inbound.jpa.model;
 
 import com.bernardomg.association.transaction.domain.model.TransactionType;
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditUserEntity;
+import com.bernardomg.security.domain.audit.model.AuditDetails;
+import com.bernardomg.security.domain.audit.model.AuditDetails.AuditUser;
 
 /**
  * Author repository mapper.
@@ -33,7 +37,7 @@ public final class TransactionTypeEntityMapper {
 
     public static final TransactionType toDomain(final TransactionTypeEntity transactionType) {
         return new TransactionType(transactionType.getNumber(), transactionType.getDescription(),
-            transactionType.getColor());
+            transactionType.getColor(), toDomain(transactionType.getAudit()));
     }
 
     public static final TransactionTypeEntity toEntity(final TransactionType transactionType) {
@@ -45,6 +49,31 @@ public final class TransactionTypeEntityMapper {
         entity.setColor(transactionType.color());
 
         return entity;
+    }
+
+    private static final AuditUser toAuditDomain(final AuditUserEntity user) {
+        final AuditUser auditUser;
+
+        if (user == null) {
+            auditUser = null;
+        } else {
+            auditUser = new AuditUser(user.getEmail(), user.getUsername(), user.getName());
+        }
+
+        return auditUser;
+    }
+
+    private static final AuditDetails toDomain(final AuditMetadata audit) {
+        final AuditDetails auditDetails;
+
+        if (audit == null) {
+            auditDetails = new AuditDetails();
+        } else {
+            auditDetails = new AuditDetails(audit.getCreatedAt(), toAuditDomain(audit.getCreatedBy()),
+                audit.getUpdatedAt(), toAuditDomain(audit.getUpdatedBy()));
+        }
+
+        return auditDetails;
     }
 
     private TransactionTypeEntityMapper() {

@@ -28,16 +28,24 @@ import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 
-public record TransactionType(long number, String description, String color) {
+import com.bernardomg.security.domain.audit.model.AuditDetails;
+
+public record TransactionType(long number, String description, String color, AuditDetails audit) {
 
     public TransactionType(final long number, final String description, final String color) {
+        this(number, description, color, new AuditDetails());
+    }
+
+    public TransactionType(final long number, final String description, final String color, final AuditDetails audit) {
         Objects.requireNonNull(number, "Number can't be null");
         Objects.requireNonNull(description, "Description can't be null");
         Objects.requireNonNull(color, "Color can't be null");
+        Objects.requireNonNull(audit, "Audit can't be null");
 
         this.number = number;
         this.description = StringUtils.trim(description);
         this.color = StringUtils.trim(color);
+        this.audit = audit;
     }
 
 }

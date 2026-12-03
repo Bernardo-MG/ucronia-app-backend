@@ -35,7 +35,10 @@ class ITCalendarTypeRepositoryFindOne {
         // THEN
         Assertions.assertThat(calendarType)
             .as("When there is an existing calendar type, then it is returned")
-            .contains(CalendarTypes.activity());
+            .hasValueSatisfying(actual -> Assertions.assertThat(actual)
+                .usingRecursiveComparison()
+                .ignoringFields("audit")
+                .isEqualTo(CalendarTypes.activity()));
     }
 
     @Test

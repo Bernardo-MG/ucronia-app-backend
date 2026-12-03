@@ -29,6 +29,61 @@ class ITTransactionTypeRepositorySave {
     private TransactionTypeSpringRepository springRepository;
 
     @Test
+    @DisplayName("When a type is created and updated, then audit timestamps are recorded and creation metadata is retained")
+    void testSave_Audit() {
+        final TransactionType created;
+        final TransactionType updated;
+        final TransactionType read;
+
+        // GIVEN
+        created = repository.findOne(repository.save(new TransactionType(-1, "Audit original", "#123456"))
+            .number())
+            .orElseThrow();
+
+        // WHEN
+        updated = repository.save(new TransactionType(created.number(), "Audit changed", "#654321"));
+        read = repository.findOne(created.number())
+            .orElseThrow();
+
+        // THEN
+        Assertions.assertThat(created.audit()
+            .createdAt())
+            .isNotNull();
+        Assertions.assertThat(updated.audit()
+            .createdAt())
+            .isEqualTo(created.audit()
+                .createdAt());
+        Assertions.assertThat(updated.audit()
+            .createdBy())
+            .isEqualTo(created.audit()
+                .createdBy());
+        Assertions.assertThat(updated.audit()
+            .updatedAt())
+            .isNotNull();
+        Assertions.assertThat(updated.audit()
+            .updatedAt())
+            .isAfterOrEqualTo(created.audit()
+                .createdAt());
+        Assertions.assertThat(read.audit()
+            .createdAt())
+            .isEqualTo(created.audit()
+                .createdAt());
+        Assertions.assertThat(read.audit()
+            .createdBy())
+            .isEqualTo(created.audit()
+                .createdBy());
+        Assertions.assertThat(read.audit()
+            .updatedAt())
+            .isNotNull();
+        Assertions.assertThat(read.audit()
+            .updatedAt())
+            .isAfterOrEqualTo(created.audit()
+                .createdAt());
+        Assertions.assertThat(read.description())
+            .isEqualTo("Audit changed");
+    }
+
+    @Test
     @DisplayName("When the transaction value is changed, then it is updated")
     @ValidTransactionType
     void testSave_Existing_ChangeValue_PersistedData() {
@@ -66,6 +121,8 @@ class ITTransactionTypeRepositorySave {
         // THEN
         Assertions.assertThat(created)
             .as("When the transaction value is changed, then it is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(TransactionTypes.valid());
     }
 
@@ -86,7 +143,7 @@ class ITTransactionTypeRepositorySave {
 
         Assertions.assertThat(transactionTypes)
             .as("When valid data is saved, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
             .containsExactly(TransactionTypeEntities.valid());
     }
 
@@ -106,7 +163,7 @@ class ITTransactionTypeRepositorySave {
         Assertions.assertThat(created)
             .as("When the component is queried, then the created data is returned")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(TransactionTypes.valid());
     }
 

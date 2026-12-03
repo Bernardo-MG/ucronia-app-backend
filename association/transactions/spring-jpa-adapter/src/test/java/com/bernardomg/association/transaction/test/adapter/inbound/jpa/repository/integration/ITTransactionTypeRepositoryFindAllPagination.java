@@ -58,6 +58,7 @@ class ITTransactionTypeRepositoryFindAllPagination extends AbstractPaginationIT<
             .as("When requesting pagination for the first page, then it returns the first page")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(TransactionTypes.forNumber(1));
     }
 
@@ -80,6 +81,7 @@ class ITTransactionTypeRepositoryFindAllPagination extends AbstractPaginationIT<
             .as("When requesting pagination for the second page, then it returns the second page")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(TransactionTypes.forNumber(2));
     }
 

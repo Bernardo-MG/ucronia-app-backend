@@ -44,6 +44,7 @@ class ITCalendarTypeRepositoryFindAll {
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .as("When the default calendar types is provided, then all are returned")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .contains(CalendarTypes.activity());
     }
 

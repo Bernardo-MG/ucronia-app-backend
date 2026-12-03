@@ -37,7 +37,10 @@ class ITTransactionTypeRepositoryFindOne {
         // THEN
         Assertions.assertThat(read)
             .as("When there is an existing transaction, then it is returned")
-            .contains(TransactionTypes.valid());
+            .hasValueSatisfying(actual -> Assertions.assertThat(actual)
+                .usingRecursiveComparison()
+                .ignoringFields("audit")
+                .isEqualTo(TransactionTypes.valid()));
     }
 
     @Test

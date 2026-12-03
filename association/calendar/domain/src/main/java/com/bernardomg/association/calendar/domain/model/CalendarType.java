@@ -28,16 +28,24 @@ import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 
-public record CalendarType(long number, String name, String color) {
+import com.bernardomg.security.domain.audit.model.AuditDetails;
+
+public record CalendarType(long number, String name, String color, AuditDetails audit) {
 
     public CalendarType(final long number, final String name, final String color) {
+        this(number, name, color, new AuditDetails());
+    }
+
+    public CalendarType(final long number, final String name, final String color, final AuditDetails audit) {
         Objects.requireNonNull(number, "Number can't be null");
         Objects.requireNonNull(name, "Name can't be null");
         Objects.requireNonNull(color, "Color can't be null");
+        Objects.requireNonNull(audit, "Audit can't be null");
 
         this.number = number;
         this.name = StringUtils.trim(name);
         this.color = StringUtils.trim(color);
+        this.audit = audit;
     }
 
 }

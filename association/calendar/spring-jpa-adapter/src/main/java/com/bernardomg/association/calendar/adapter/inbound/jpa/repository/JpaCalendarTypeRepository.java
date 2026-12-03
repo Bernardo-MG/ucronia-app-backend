@@ -104,18 +104,18 @@ public final class JpaCalendarTypeRepository implements CalendarTypeRepository {
 
         log.debug("Saving calendar type {}", calendarType);
 
-        entity = CalendarTypeEntityMapper.toEntity(calendarType);
-
         existing = calendarTypeSpringRepository.findByNumber(calendarType.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
+            entity = existing.get();
+            entity.setName(calendarType.name());
+            entity.setColor(calendarType.color());
         } else {
+            entity = CalendarTypeEntityMapper.toEntity(calendarType);
             number = calendarTypeSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
 
-        created = calendarTypeSpringRepository.save(entity);
+        created = calendarTypeSpringRepository.saveAndFlush(entity);
         saved = CalendarTypeEntityMapper.toDomain(created);
 
         log.debug("Saved calendar type {}", saved);

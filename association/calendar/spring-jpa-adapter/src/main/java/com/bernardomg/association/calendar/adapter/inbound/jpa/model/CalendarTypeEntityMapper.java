@@ -25,6 +25,10 @@
 package com.bernardomg.association.calendar.adapter.inbound.jpa.model;
 
 import com.bernardomg.association.calendar.domain.model.CalendarType;
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditUserEntity;
+import com.bernardomg.security.domain.audit.model.AuditDetails;
+import com.bernardomg.security.domain.audit.model.AuditDetails.AuditUser;
 
 /**
  * Calendar type repository mapper.
@@ -32,7 +36,7 @@ import com.bernardomg.association.calendar.domain.model.CalendarType;
 public final class CalendarTypeEntityMapper {
 
     public static final CalendarType toDomain(final CalendarTypeEntity entity) {
-        return new CalendarType(entity.getNumber(), entity.getName(), entity.getColor());
+        return new CalendarType(entity.getNumber(), entity.getName(), entity.getColor(), toDomain(entity.getAudit()));
     }
 
     public static final CalendarTypeEntity toEntity(final CalendarType calendarType) {
@@ -44,6 +48,31 @@ public final class CalendarTypeEntityMapper {
         entity.setColor(calendarType.color());
 
         return entity;
+    }
+
+    private static final AuditUser toAuditDomain(final AuditUserEntity user) {
+        final AuditUser auditUser;
+
+        if (user == null) {
+            auditUser = null;
+        } else {
+            auditUser = new AuditUser(user.getEmail(), user.getUsername(), user.getName());
+        }
+
+        return auditUser;
+    }
+
+    private static final AuditDetails toDomain(final AuditMetadata audit) {
+        final AuditDetails auditDetails;
+
+        if (audit == null) {
+            auditDetails = new AuditDetails();
+        } else {
+            auditDetails = new AuditDetails(audit.getCreatedAt(), toAuditDomain(audit.getCreatedBy()),
+                audit.getUpdatedAt(), toAuditDomain(audit.getUpdatedBy()));
+        }
+
+        return auditDetails;
     }
 
     private CalendarTypeEntityMapper() {

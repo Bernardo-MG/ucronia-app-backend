@@ -49,6 +49,8 @@ components:
         color:
           type: string
           maxLength: 20
+        audit:
+          $ref: '../../activity/components/audit.yml#/components/schemas/AuditDetails'
 
     CalendarTypePageResponse:
       allOf:

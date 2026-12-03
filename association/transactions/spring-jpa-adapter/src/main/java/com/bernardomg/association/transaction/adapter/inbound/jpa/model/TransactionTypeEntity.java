@@ -26,8 +26,14 @@ package com.bernardomg.association.transaction.adapter.inbound.jpa.model;
 
 import java.io.Serializable;
 
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -38,10 +44,14 @@ import jakarta.persistence.Transient;
 @Entity(name = "TransactionType")
 @Table(schema = "funds", name = "transaction_types",
         indexes = { @Index(name = "idx_transaction_types_number", columnList = "number", unique = true) })
+@EntityListeners(AuditingEntityListener.class)
 public class TransactionTypeEntity implements Serializable {
 
     @Transient
     private static final long serialVersionUID = 4603617058960663867L;
+
+    @Embedded
+    private AuditMetadata     audit            = new AuditMetadata();
 
     @Column(name = "color", nullable = false, length = 7)
     private String            color            = "#000000";
@@ -57,6 +67,10 @@ public class TransactionTypeEntity implements Serializable {
     @Column(name = "number", nullable = false, unique = true)
     private Long              number;
 
+    public AuditMetadata getAudit() {
+        return audit;
+    }
+
     public String getColor() {
         return color;
     }
@@ -71,6 +85,10 @@ public class TransactionTypeEntity implements Serializable {
 
     public Long getNumber() {
         return number;
+    }
+
+    public void setAudit(final AuditMetadata audit) {
+        this.audit = audit;
     }
 
     public void setColor(final String color) {

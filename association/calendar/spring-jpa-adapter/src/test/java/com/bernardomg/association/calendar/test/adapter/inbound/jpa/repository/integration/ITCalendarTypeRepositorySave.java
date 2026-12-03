@@ -1,6 +1,7 @@
 
 package com.bernardomg.association.calendar.test.adapter.inbound.jpa.repository.integration;
 
+import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,61 @@ class ITCalendarTypeRepositorySave {
 
     @Autowired
     private CalendarTypeSpringRepository springRepository;
+
+    @Test
+    @DisplayName("When a type is created and updated, then audit timestamps are recorded and creation metadata is retained")
+    void testSave_Audit() {
+        final CalendarType created;
+        final CalendarType updated;
+        final CalendarType read;
+
+        // GIVEN
+        created = repository.findOne(repository.save(new CalendarType(0, "Audit original", "#123456"))
+            .number())
+            .orElseThrow();
+
+        // WHEN
+        updated = repository.save(new CalendarType(created.number(), "Audit changed", "#654321"));
+        read = repository.findOne(created.number())
+            .orElseThrow();
+
+        // THEN
+        Assertions.assertThat(created.audit()
+            .createdAt())
+            .isNotNull();
+        Assertions.assertThat(updated.audit()
+            .createdAt())
+            .isEqualTo(created.audit()
+                .createdAt());
+        Assertions.assertThat(updated.audit()
+            .createdBy())
+            .isEqualTo(created.audit()
+                .createdBy());
+        Assertions.assertThat(updated.audit()
+            .updatedAt())
+            .isNotNull();
+        Assertions.assertThat(updated.audit()
+            .updatedAt())
+            .isAfterOrEqualTo(created.audit()
+                .createdAt());
+        Assertions.assertThat(read.audit()
+            .createdAt())
+            .isEqualTo(created.audit()
+                .createdAt());
+        Assertions.assertThat(read.audit()
+            .createdBy())
+            .isEqualTo(created.audit()
+                .createdBy());
+        Assertions.assertThat(read.audit()
+            .updatedAt())
+            .isNotNull();
+        Assertions.assertThat(read.audit()
+            .updatedAt())
+            .isAfterOrEqualTo(created.audit()
+                .createdAt());
+        Assertions.assertThat(read.name())
+            .isEqualTo("Audit changed");
+    }
 
     @Test
     @DisplayName("When an existing calendar type is saved, then it is updated")

@@ -48,7 +48,8 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a campaign is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
+                "types.audit")
             .containsExactly(ScheduledGameEntities.weeklyCampaign());
     }
 
@@ -91,7 +92,8 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a draft scheduled game is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
+                "types.audit")
             .containsExactly(ScheduledGameEntities.draft());
     }
 
@@ -134,7 +136,8 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a oneshot is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
+                "types.audit")
             .containsExactly(ScheduledGameEntities.weeklyOneshot());
     }
 
@@ -177,7 +180,8 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a published scheduled game is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
+                "types.audit")
             .containsExactly(ScheduledGameEntities.published());
     }
 
@@ -220,7 +224,8 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When changing the title, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
+                "types.audit")
             .containsExactly(ScheduledGameEntities.titleChange());
     }
 
@@ -265,7 +270,7 @@ class ITScheduledGameRepositorySave {
         Assertions.assertThat(scheduledGames)
             .as("When a scheduled game with a table is saved, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
-                "table.id")
+                "table.id", "types.audit")
             .containsExactly(ScheduledGameEntities.withTable());
     }
 

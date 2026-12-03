@@ -50,6 +50,7 @@ class ITTransactionTypeRepositoryFindAllSort {
             .as("When sorting in ascending order by description, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(TransactionTypes.forNumber(1), TransactionTypes.forNumber(2),
                 TransactionTypes.forNumber(3), TransactionTypes.forNumber(4), TransactionTypes.forNumber(5));
     }
@@ -73,6 +74,7 @@ class ITTransactionTypeRepositoryFindAllSort {
             .as("When sorting in descending order by description, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(TransactionTypes.forNumber(5), TransactionTypes.forNumber(4),
                 TransactionTypes.forNumber(3), TransactionTypes.forNumber(2), TransactionTypes.forNumber(1));
     }

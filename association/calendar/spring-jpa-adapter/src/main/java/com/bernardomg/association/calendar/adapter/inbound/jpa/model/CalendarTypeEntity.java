@@ -4,23 +4,30 @@ package com.bernardomg.association.calendar.adapter.inbound.jpa.model;
 import java.io.Serializable;
 import java.util.Objects;
 
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
-/**
- * TODO: Is it missing audit info?
- */
 @Entity(name = "CalendarType")
 @Table(schema = "calendar", name = "calendar_type")
+@EntityListeners(AuditingEntityListener.class)
 public class CalendarTypeEntity implements Serializable {
 
     @Transient
     private static final long serialVersionUID = -1678780311056221469L;
+
+    @Embedded
+    private AuditMetadata     audit            = new AuditMetadata();
 
     @Column(name = "color", nullable = false, length = 20)
     private String            color;
@@ -47,6 +54,10 @@ public class CalendarTypeEntity implements Serializable {
         return Objects.equals(id, other.id);
     }
 
+    public AuditMetadata getAudit() {
+        return audit;
+    }
+
     public String getColor() {
         return color;
     }
@@ -66,6 +77,10 @@ public class CalendarTypeEntity implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hash(id);
+    }
+
+    public void setAudit(final AuditMetadata audit) {
+        this.audit = audit;
     }
 
     public void setColor(final String color) {
