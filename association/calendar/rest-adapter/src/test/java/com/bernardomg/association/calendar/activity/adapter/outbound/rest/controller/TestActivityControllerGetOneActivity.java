@@ -20,20 +20,25 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ActivityController - getOneActivity")
 class TestActivityControllerGetOneActivity {
 
     @InjectMocks
-    private ActivityController controller;
+    private ActivityController           controller;
 
-    private MockMvc            mockMvc;
+    private MockMvc                      mockMvc;
 
     @Mock
-    private ActivityService    service;
+    private ActivityService              service;
+
+    @Mock
+    private ActivityVisibilityAuthorizer visibilityAuthorizer;
 
     @BeforeEach
     void setUp() {
@@ -44,7 +49,9 @@ class TestActivityControllerGetOneActivity {
     @DisplayName("When the activity exists, then it is returned")
     void testGetOneActivity() throws Exception {
         // GIVEN
-        given(service.getOne(1L)).willReturn(Optional.of(Activities.singleDay()));
+        given(visibilityAuthorizer.getReadAccess()).willReturn(Optional.of(CalendarVisibility.PUBLIC));
+        given(service.getOne(1L, Optional.of(CalendarVisibility.PUBLIC)))
+            .willReturn(Optional.of(Activities.singleDay()));
 
         // WHEN
         mockMvc.perform(get("/activity/1").contentType(MediaType.APPLICATION_JSON))

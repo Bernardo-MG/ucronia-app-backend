@@ -31,8 +31,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationTrustResolver;
 
 import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.repository.JpaActivityRepository;
+import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
-import com.bernardomg.association.calendar.activity.usecase.service.ActivityReadAccessProvider;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
@@ -49,14 +49,6 @@ import com.bernardomg.security.springframework.web.whitelist.WhitelistRoute;
 @ComponentScan({ "com.bernardomg.association.calendar.activity.adapter.outbound.rest.controller" })
 public class AssociationActivityAutoConfiguration {
 
-    @Bean("activityReadAccessProvider")
-    public ActivityReadAccessProvider getActivityReadAccessProvider(final AccountProfileService accountProfileService,
-            final MemberRepository memberRepository, final ResourcePermissionEvaluator permissionEvaluator,
-            final AuthenticationTrustResolver trustResolver) {
-        return new SpringActivityReadAccessProvider(accountProfileService, memberRepository, permissionEvaluator,
-            trustResolver);
-    }
-
     @Bean("activityRepository")
     public ActivityRepository getActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepository,
             final CalendarTypeSpringRepository calendarTypeSpringRepository,
@@ -68,8 +60,16 @@ public class AssociationActivityAutoConfiguration {
 
     @Bean("activityService")
     public ActivityService getActivityService(final ActivityRepository activityRepository,
-            final EventEmitter eventEmitter, final ActivityReadAccessProvider activityReadAccessProvider) {
-        return new DefaultActivityService(activityRepository, eventEmitter, activityReadAccessProvider);
+            final EventEmitter eventEmitter) {
+        return new DefaultActivityService(activityRepository, eventEmitter);
+    }
+
+    @Bean("activityVisibilityAuthorizer")
+    public ActivityVisibilityAuthorizer getActivityVisibilityAuthorizer(
+            final AccountProfileService accountProfileService, final MemberRepository memberRepository,
+            final ResourcePermissionEvaluator permissionEvaluator, final AuthenticationTrustResolver trustResolver) {
+        return new ActivityVisibilityAuthorizer(accountProfileService, memberRepository, permissionEvaluator,
+            trustResolver);
     }
 
     @Bean("activityWhitelist")

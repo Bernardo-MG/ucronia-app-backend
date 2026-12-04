@@ -58,23 +58,19 @@ public final class DefaultActivityService implements ActivityService {
     /**
      * Logger for the class.
      */
-    private static final Logger              log = LoggerFactory.getLogger(DefaultActivityService.class);
+    private static final Logger       log = LoggerFactory.getLogger(DefaultActivityService.class);
 
-    private final ActivityReadAccessProvider activityReadAccessProvider;
+    private final ActivityRepository  activityRepository;
 
-    private final ActivityRepository         activityRepository;
+    private final EventEmitter        eventEmitter;
 
-    private final EventEmitter               eventEmitter;
+    private final Validator<Activity> validatorCreate;
 
-    private final Validator<Activity>        validatorCreate;
+    private final Validator<Activity> validatorUpdate;
 
-    private final Validator<Activity>        validatorUpdate;
-
-    public DefaultActivityService(final ActivityRepository activityRepo, final EventEmitter evntEmitter,
-            final ActivityReadAccessProvider readAccessProvider) {
+    public DefaultActivityService(final ActivityRepository activityRepo, final EventEmitter evntEmitter) {
         super();
 
-        activityReadAccessProvider = Objects.requireNonNull(readAccessProvider);
         activityRepository = Objects.requireNonNull(activityRepo);
         eventEmitter = Objects.requireNonNull(evntEmitter);
 
@@ -124,14 +120,11 @@ public final class DefaultActivityService implements ActivityService {
     @Override
     public final Page<Activity> getAll(final ActivityFilter filter, final Pagination pagination,
             final Sorting sorting) {
-        final Page<Activity>               activities;
-        final Optional<CalendarVisibility> visibility;
+        final Page<Activity> activities;
 
         log.info("Getting activities with filter {}, pagination {} and sorting {}", filter, pagination, sorting);
 
-        visibility = activityReadAccessProvider.getReadAccess();
-        activities = activityRepository.findAll(new ActivityFilter(filter.from(), filter.to(), visibility), pagination,
-            sorting);
+        activities = activityRepository.findAll(filter, pagination, sorting);
 
         log.debug("Got activities with filter {}, pagination {} and sorting {}: {}", filter, pagination, sorting,
             activities);
@@ -140,13 +133,11 @@ public final class DefaultActivityService implements ActivityService {
     }
 
     @Override
-    public final Optional<Activity> getOne(final long number) {
-        final Optional<Activity>           activity;
-        final Optional<CalendarVisibility> visibility;
+    public final Optional<Activity> getOne(final long number, final Optional<CalendarVisibility> visibility) {
+        final Optional<Activity> activity;
 
         log.debug("Reading activity with number {}", number);
 
-        visibility = activityReadAccessProvider.getReadAccess();
         activity = activityRepository.findOne(number, visibility);
         if (activity.isEmpty()) {
             log.error("Missing activity {}", number);

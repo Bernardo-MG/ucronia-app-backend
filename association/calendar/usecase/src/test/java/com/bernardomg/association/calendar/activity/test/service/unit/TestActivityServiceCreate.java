@@ -16,7 +16,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
-import com.bernardomg.association.calendar.activity.usecase.service.ActivityReadAccessProvider;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
 import com.bernardomg.association.calendar.domain.event.ActivityPublishedEvent;
 import com.bernardomg.association.calendar.domain.event.CalendarEventFactory;
@@ -29,16 +28,13 @@ import com.bernardomg.validation.test.assertion.ValidationAssertions;
 class TestActivityServiceCreate {
 
     @Mock
-    private ActivityReadAccessProvider activityReadAccessProvider;
+    private ActivityRepository     activityRepository;
 
     @Mock
-    private ActivityRepository         activityRepository;
-
-    @Mock
-    private EventEmitter               eventEmitter;
+    private EventEmitter           eventEmitter;
 
     @InjectMocks
-    private DefaultActivityService     service;
+    private DefaultActivityService service;
 
     @Test
     @DisplayName("When there is a valid activity, then an event is emitted")

@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
 
@@ -27,12 +28,15 @@ import com.bernardomg.association.calendar.activity.usecase.service.ActivityServ
 class TestActivityControllerUpdateActivity {
 
     @InjectMocks
-    private ActivityController controller;
+    private ActivityController           controller;
 
-    private MockMvc            mockMvc;
+    private MockMvc                      mockMvc;
 
     @Mock
-    private ActivityService    service;
+    private ActivityService              service;
+
+    @Mock
+    private ActivityVisibilityAuthorizer visibilityAuthorizer;
 
     @BeforeEach
     void setUp() {

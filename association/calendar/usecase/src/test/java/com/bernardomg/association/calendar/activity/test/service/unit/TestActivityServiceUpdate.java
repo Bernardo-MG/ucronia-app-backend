@@ -18,7 +18,6 @@ import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityConstants;
-import com.bernardomg.association.calendar.activity.usecase.service.ActivityReadAccessProvider;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
 import com.bernardomg.event.emitter.EventEmitter;
 import com.bernardomg.validation.domain.model.FieldFailure;
@@ -29,16 +28,13 @@ import com.bernardomg.validation.test.assertion.ValidationAssertions;
 class TestActivityServiceUpdate {
 
     @Mock
-    private ActivityReadAccessProvider activityReadAccessProvider;
+    private ActivityRepository     activityRepository;
 
     @Mock
-    private ActivityRepository         activityRepository;
-
-    @Mock
-    private EventEmitter               eventEmitter;
+    private EventEmitter           eventEmitter;
 
     @InjectMocks
-    private DefaultActivityService     service;
+    private DefaultActivityService service;
 
     @Test
     @DisplayName("When the activity with a future date is provided, then it is persisted")

@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,8 +23,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
+import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
+import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -33,12 +37,15 @@ import com.bernardomg.pagination.domain.Sorting;
 class TestActivityControllerGetAllActivities {
 
     @InjectMocks
-    private ActivityController controller;
+    private ActivityController           controller;
 
-    private MockMvc            mockMvc;
+    private MockMvc                      mockMvc;
 
     @Mock
-    private ActivityService    service;
+    private ActivityService              service;
+
+    @Mock
+    private ActivityVisibilityAuthorizer visibilityAuthorizer;
 
     @BeforeEach
     void setUp() {
@@ -49,8 +56,11 @@ class TestActivityControllerGetAllActivities {
     @DisplayName("When there are activities, then they are returned")
     void testGetAllActivities() throws Exception {
         // GIVEN
-        given(service.getAll(any(), eq(new Pagination(1, 10)), any()))
-            .willReturn(new Page<>(List.of(Activities.singleDay()), 1, 1, 0, 0, 0, false, false, Sorting.unsorted()));
+        given(visibilityAuthorizer.getReadAccess()).willReturn(Optional.of(CalendarVisibility.PUBLIC));
+        given(service.getAll(
+            eq(new ActivityFilter(Optional.empty(), Optional.empty(), Optional.of(CalendarVisibility.PUBLIC))),
+            eq(new Pagination(1, 10)), any())).willReturn(
+                new Page<>(List.of(Activities.singleDay()), 1, 1, 0, 0, 0, false, false, Sorting.unsorted()));
 
         // WHEN
         mockMvc.perform(get("/activity").param("page", "1")

@@ -19,7 +19,6 @@ import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
-import com.bernardomg.association.calendar.activity.usecase.service.ActivityReadAccessProvider;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
 import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.event.emitter.EventEmitter;
@@ -32,16 +31,13 @@ import com.bernardomg.pagination.domain.Sorting;
 class TestActivityServiceGetAll {
 
     @Mock
-    private ActivityReadAccessProvider activityReadAccessProvider;
+    private ActivityRepository     activityRepository;
 
     @Mock
-    private ActivityRepository         activityRepository;
-
-    @Mock
-    private EventEmitter               eventEmitter;
+    private EventEmitter           eventEmitter;
 
     @InjectMocks
-    private DefaultActivityService     service;
+    private DefaultActivityService service;
 
     @Test
     @DisplayName("When there is data, then it is returned")
@@ -57,7 +53,6 @@ class TestActivityServiceGetAll {
         sorting = Sorting.unsorted();
 
         filter = new ActivityFilter(Optional.empty(), Optional.empty(), Optional.of(CalendarVisibility.PUBLIC));
-        given(activityReadAccessProvider.getReadAccess()).willReturn(Optional.of(CalendarVisibility.PUBLIC));
 
         existing = new Page<>(List.of(Activities.singleDay()), 0, 0, 0, 0, 0, false, false, sorting);
         given(activityRepository.findAll(filter, pagination, sorting)).willReturn(existing);
@@ -87,7 +82,6 @@ class TestActivityServiceGetAll {
         sorting = Sorting.unsorted();
 
         filter = new ActivityFilter(Optional.empty(), Optional.empty(), Optional.of(CalendarVisibility.PUBLIC));
-        given(activityReadAccessProvider.getReadAccess()).willReturn(Optional.of(CalendarVisibility.PUBLIC));
 
         existing = new Page<>(List.of(), 0, 0, 0, 0, 0, false, false, sorting);
         given(activityRepository.findAll(filter, pagination, sorting)).willReturn(existing);
