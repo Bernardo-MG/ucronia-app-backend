@@ -36,7 +36,7 @@ class ITBookTypeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("book types")
+            .as("When there is a book type, then it is deleted")
             .isZero();
     }
 
@@ -50,7 +50,7 @@ class ITBookTypeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("book types")
+            .as("When the book type is assigned to a book, then it is deleted")
             .isZero();
     }
 
@@ -62,7 +62,7 @@ class ITBookTypeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("book types")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 

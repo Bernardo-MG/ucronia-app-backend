@@ -73,7 +73,7 @@ class TestFeeTypeServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("feeType")
+            .as("When there is a valid fee type, then it is returned")
             .isEqualTo(FeeTypes.positive());
     }
 

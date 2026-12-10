@@ -36,7 +36,7 @@ class ITAssetRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(file)
-            .as("file")
+            .as("When there is an file, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is an file, then it is returned")
                 .usingRecursiveComparison()
@@ -54,7 +54,7 @@ class ITAssetRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(file)
-            .as("file")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 }

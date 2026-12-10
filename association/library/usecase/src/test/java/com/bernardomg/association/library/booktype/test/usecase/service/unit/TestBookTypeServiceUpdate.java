@@ -71,7 +71,7 @@ class TestBookTypeServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing book type, then an exception is thrown")
+    @DisplayName("When there is a nonexistent book type, then an exception is thrown")
     void testUpdate_NotExisting() {
         final BookType         bookType;
         final ThrowingCallable action;
@@ -86,7 +86,7 @@ class TestBookTypeServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing book type, then an exception is thrown")
+            .as("When there is a nonexistent book type, then an exception is thrown")
             .isInstanceOf(MissingBookTypeException.class);
     }
 

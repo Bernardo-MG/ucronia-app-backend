@@ -50,7 +50,7 @@ class TestScheduledGameServiceGetOne {
 
         // THEN
         Assertions.assertThat(read)
-            .as("scheduled game")
+            .as("When there is data, then it is returned")
             .contains(scheduledGame);
     }
 

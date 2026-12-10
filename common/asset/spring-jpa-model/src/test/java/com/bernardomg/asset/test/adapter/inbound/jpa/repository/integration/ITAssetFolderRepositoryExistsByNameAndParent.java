@@ -33,7 +33,7 @@ class ITAssetFolderRepositoryExistsByNameAndParent {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a child folder with the name and parent, then it exists")
             .isTrue();
     }
 
@@ -49,7 +49,7 @@ class ITAssetFolderRepositoryExistsByNameAndParent {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When the matching folder is excluded, then it doesn't exist")
             .isFalse();
     }
 
@@ -63,7 +63,7 @@ class ITAssetFolderRepositoryExistsByNameAndParent {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no matching folder, then it doesn't exist")
             .isFalse();
     }
 
@@ -78,7 +78,7 @@ class ITAssetFolderRepositoryExistsByNameAndParent {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a root folder with the name, then it exists")
             .isTrue();
     }
 
@@ -93,7 +93,7 @@ class ITAssetFolderRepositoryExistsByNameAndParent {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When the matching root folder is excluded, then it doesn't exist")
             .isFalse();
     }
 

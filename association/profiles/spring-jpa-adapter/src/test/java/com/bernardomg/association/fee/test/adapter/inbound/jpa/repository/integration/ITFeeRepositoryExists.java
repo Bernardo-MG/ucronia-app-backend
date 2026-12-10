@@ -38,7 +38,7 @@ class ITFeeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing not paid fee for an active member, then it exists")
             .isTrue();
     }
 
@@ -55,7 +55,7 @@ class ITFeeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing paid fee for an active member, then it exists")
             .isTrue();
     }
 
@@ -69,7 +69,7 @@ class ITFeeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 
@@ -85,7 +85,7 @@ class ITFeeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no fee, then nothing exists")
             .isFalse();
     }
 
@@ -102,7 +102,7 @@ class ITFeeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing not paid fee for an active member, and checking an invalid date, then nothing exists")
             .isFalse();
     }
 
@@ -119,7 +119,7 @@ class ITFeeRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing not paid fee for an active member, and checking an invalid number, then nothing exists")
             .isFalse();
     }
 

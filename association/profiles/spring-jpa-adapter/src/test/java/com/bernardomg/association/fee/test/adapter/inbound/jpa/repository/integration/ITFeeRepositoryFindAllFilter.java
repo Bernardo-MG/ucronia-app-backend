@@ -31,7 +31,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
 @DisplayName("FeeRepository - findAll")
-class ITFeeRepositoryGetAllFilter {
+class ITFeeRepositoryFindAllFilter {
 
     @Autowired
     private FeeRepository repository;
@@ -60,7 +60,7 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a filter applied to the start date, then the returned data is filtered")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.notPaidForMonth(5, Month.JUNE));
     }
@@ -89,7 +89,7 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a filter applied to the start date which covers no fee, then no data is returned")
             .isEmpty();
     }
 
@@ -117,7 +117,7 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a filter applied to the date, then the returned data is filtered")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.paidForMonth(2, Month.MARCH));
     }
@@ -146,7 +146,7 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a filter applied to the date using the lowest date of the year, then the returned data is filtered")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.paidForMonth(Month.JANUARY.getValue()));
     }
@@ -175,13 +175,13 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a filter applied to the date using the highest date of the year, then the returned data is filtered")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.paidForMonth(Month.DECEMBER.getValue()));
     }
 
     @Test
-    @DisplayName("When there is a filter applied to the date using a not existing date, then no data is returned")
+    @DisplayName("When there is a filter applied to the date using a nonexistent date, then no data is returned")
     @PositiveFeeType
     @MultipleProfiles
     @MultipleFees
@@ -204,7 +204,7 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a filter applied to the date using a nonexistent date, then no data is returned")
             .isEmpty();
     }
 
@@ -232,7 +232,7 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a filter applied to the end date, then the returned data is filtered")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.paidForMonth(1, Month.FEBRUARY), Fees.paidForMonth(2, Month.MARCH),
                 Fees.paidForMonth(3, Month.APRIL), Fees.paidForMonth(4, Month.MAY));
@@ -261,7 +261,7 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is no fee, then it returns nothing")
             .isEmpty();
     }
 
@@ -289,7 +289,7 @@ class ITFeeRepositoryGetAllFilter {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is a filter applied to the end date, then the returned data is filtered")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.paidForMonth(1, Month.FEBRUARY));
     }

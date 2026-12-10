@@ -79,7 +79,7 @@ class TestBookReportController {
         action = () -> mockMvc.perform(get("/library/book"));
 
         // THEN
-        assertThatThrownBy(action).as("Wraps report generation failures in a servlet exception")
+        assertThatThrownBy(action).as("When report generation fails, then a servlet exception is raised")
             .isInstanceOf(ServletException.class);
     }
 

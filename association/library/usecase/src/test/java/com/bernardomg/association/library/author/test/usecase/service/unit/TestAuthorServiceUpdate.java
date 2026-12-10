@@ -70,7 +70,7 @@ class TestAuthorServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing author, then an exception is thrown")
+    @DisplayName("When there is a nonexistent author, then an exception is thrown")
     void testUpdate_NotExisting() {
         final Author           author;
         final ThrowingCallable action;
@@ -85,7 +85,7 @@ class TestAuthorServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing author, then an exception is thrown")
+            .as("When there is a nonexistent author, then an exception is thrown")
             .isInstanceOf(MissingAuthorException.class);
     }
 

@@ -54,7 +54,7 @@ class TestActivityServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing entity, then an exception is thrown")
+    @DisplayName("When there is a nonexistent entity, then an exception is thrown")
     void testUpdate_NotExisting_Exception() {
         final Activity         activity;
         final ThrowingCallable action;
@@ -69,7 +69,7 @@ class TestActivityServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing entity, then an exception is thrown")
+            .as("When there is a nonexistent entity, then an exception is thrown")
             .isInstanceOf(MissingActivityException.class);
     }
 
@@ -124,7 +124,7 @@ class TestActivityServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("activity")
+            .as("When there is a valid activity, then it is returned")
             .isEqualTo(Activities.singleDay());
     }
 

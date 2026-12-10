@@ -59,7 +59,7 @@ class TestFeeSummaryServiceGetFeeSummary {
         read = service.getFeeSummary(from, to);
 
         // THEN
-        assertThat(read).as("summary")
+        assertThat(read).as("When there is data, then it is returned")
             .isEqualTo(summary);
     }
 

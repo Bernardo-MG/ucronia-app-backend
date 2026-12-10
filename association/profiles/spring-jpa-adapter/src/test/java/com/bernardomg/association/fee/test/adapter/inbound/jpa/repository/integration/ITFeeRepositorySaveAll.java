@@ -58,7 +58,7 @@ class ITFeeRepositorySaveAll {
 
         // THEN
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When there is no data, then nothing is saved")
             .isEmpty();
     }
 
@@ -80,7 +80,7 @@ class ITFeeRepositorySaveAll {
         fees = springRepository.findAll();
 
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When a not paid fee, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
                 "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
@@ -103,7 +103,7 @@ class ITFeeRepositorySaveAll {
 
         // THEN
         Assertions.assertThat(created)
-            .as("fees")
+            .as("When a not paid fee, then it is returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.notPaid());
     }
@@ -132,7 +132,7 @@ class ITFeeRepositorySaveAll {
         fees = springRepository.findAll();
 
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When changing a fee date, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
                 "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
@@ -162,7 +162,7 @@ class ITFeeRepositorySaveAll {
         transactions = transactionSpringRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("transactions")
+            .as("When changing a fee date, then it is persisted in the transaction")
             .hasSize(1)
             .first()
             .extracting(FeeTransactionEntity::getDate)
@@ -192,7 +192,7 @@ class ITFeeRepositorySaveAll {
         // THEN
 
         Assertions.assertThat(created)
-            .as("fees")
+            .as("When changing a fee date, then it is returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "memberId", "transaction.id",
                 "audit")
             .containsExactly(Fees.paidAtDate(date));
@@ -217,7 +217,7 @@ class ITFeeRepositorySaveAll {
         fees = springRepository.findAll();
 
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When a paid fee, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
                 "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
@@ -249,7 +249,7 @@ class ITFeeRepositorySaveAll {
             .next();
 
         Assertions.assertThat(feeEntity)
-            .as("fee entity")
+            .as("When a fee with a transaction is saved, then the fee-to-transaction relationship is persisted")
             .extracting(FeeEntity::getTransaction)
             .extracting(FeeTransactionEntity::getId)
             .isEqualTo(transactionEntity.getId());
@@ -274,7 +274,7 @@ class ITFeeRepositorySaveAll {
         transactions = transactionSpringRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("transactions")
+            .as("When a fee is saved, then its transaction is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(FeeTransactionEntities.februaryFee());
     }
@@ -296,7 +296,7 @@ class ITFeeRepositorySaveAll {
 
         // THEN
         Assertions.assertThat(fees)
-            .as("fees")
+            .as("When a paid fee, then it is returned")
             .containsExactly(Fees.paid());
     }
 

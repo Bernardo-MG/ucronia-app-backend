@@ -33,7 +33,7 @@ class ITSponsorRepositoryExistsByIdentifierForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When another sponsor is provided, then it exists")
             .isTrue();
     }
 
@@ -48,7 +48,7 @@ class ITSponsorRepositoryExistsByIdentifierForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing identifier, then it exists")
             .isFalse();
     }
 
@@ -62,12 +62,12 @@ class ITSponsorRepositoryExistsByIdentifierForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no sponsor, then nothing exists")
             .isFalse();
     }
 
     @Test
-    @DisplayName("When there is a not existing identifier, then it doesn't exist")
+    @DisplayName("When there is a nonexistent identifier, then it doesn't exist")
     @SponsorWithEmail
     void testExists_NotExisting() {
         final boolean exists;
@@ -77,7 +77,7 @@ class ITSponsorRepositoryExistsByIdentifierForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a nonexistent identifier, then it doesn't exist")
             .isFalse();
     }
 

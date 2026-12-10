@@ -90,7 +90,7 @@ class ITActivityRepositoryFindAllFiltered {
 
         // THEN
         Assertions.assertThat(activities)
-            .as("Without bounds, it returns all activities")
+            .as("When no bounds are applied, then all activities are returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")

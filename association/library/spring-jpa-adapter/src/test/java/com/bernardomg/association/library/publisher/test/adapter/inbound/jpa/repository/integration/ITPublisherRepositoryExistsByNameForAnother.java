@@ -32,7 +32,7 @@ class ITPublisherRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When another publisher with the same name is provided, then it exists")
             .isTrue();
     }
 
@@ -47,7 +47,7 @@ class ITPublisherRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When only the edited publisher is provided, then nothing exists")
             .isFalse();
     }
 
@@ -61,7 +61,7 @@ class ITPublisherRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 

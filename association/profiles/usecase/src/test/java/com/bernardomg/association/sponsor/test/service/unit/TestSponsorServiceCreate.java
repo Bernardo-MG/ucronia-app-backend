@@ -100,7 +100,7 @@ class TestSponsorServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("profile")
+            .as("When there is a valid sponsor, then the created profile is returned")
             .isEqualTo(Sponsors.valid());
     }
 

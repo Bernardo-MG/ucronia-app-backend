@@ -32,7 +32,7 @@ class ITKeyRepositoryExists {
         exists = repository.exists(KeyConstants.NUMBER);
 
         // THEN
-        assertThat(exists).as("exists")
+        assertThat(exists).as("When there is a key, then it exists")
             .isTrue();
     }
 
@@ -45,7 +45,7 @@ class ITKeyRepositoryExists {
         exists = repository.exists(KeyConstants.NUMBER);
 
         // THEN
-        assertThat(exists).as("exists")
+        assertThat(exists).as("When there is no key, then nothing exists")
             .isFalse();
     }
 

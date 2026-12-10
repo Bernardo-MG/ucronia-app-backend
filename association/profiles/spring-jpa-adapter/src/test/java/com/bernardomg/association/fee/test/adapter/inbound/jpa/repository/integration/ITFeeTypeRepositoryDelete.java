@@ -34,7 +34,7 @@ class ITFeeTypeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(feeTypeSpringRepository.count())
-            .as("feeTypes")
+            .as("When an entity is deleted, then it is removed")
             .isZero();
     }
 
@@ -46,7 +46,7 @@ class ITFeeTypeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(feeTypeSpringRepository.count())
-            .as("feeTypes")
+            .as("When there is no data, then nothing is removed")
             .isZero();
     }
 

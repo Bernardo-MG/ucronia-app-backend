@@ -166,7 +166,7 @@ class TestScheduledGameServicePublish {
 
         // THEN
         Assertions.assertThat(published)
-            .as("activity")
+            .as("When publishing a scheduled game, then it is returned")
             .isEqualTo(ScheduledGames.weeklyOneshotPublished());
     }
 

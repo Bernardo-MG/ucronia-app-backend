@@ -59,7 +59,7 @@ class TestContactMethodServiceGetAll {
         Assertions.assertThat(contactMethods)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("ContactMethods")
+            .as("When there is no data, then it returns nothing")
             .isEmpty();
     }
 
@@ -85,7 +85,7 @@ class TestContactMethodServiceGetAll {
         Assertions.assertThat(contactMethods)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("ContactMethods")
+            .as("When getting all the ContactMethods, then it returns all the ContactMethods")
             .containsExactly(ContactMethods.email());
     }
 
@@ -109,7 +109,7 @@ class TestContactMethodServiceGetAll {
         // THEN
         verify(ContactMethodRepository).findAll(eq(pagination), assertArg(s -> assertThat(s).as(
             "When sorting ascending by first name, and applying pagination, then it is corrected to the valid fields")
-            .as("sort")
+            .as("When sorting ascending by first name, and applying pagination, then it is corrected to the valid fields")
             .extracting(Sorting::properties)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .containsExactly(Property.asc("firstName"))));
@@ -135,7 +135,7 @@ class TestContactMethodServiceGetAll {
         // THEN
         verify(ContactMethodRepository).findAll(eq(pagination), assertArg(s -> assertThat(s).as(
             "When sorting descending by first name, and applying pagination, then it is corrected to the valid fields")
-            .as("sort")
+            .as("When sorting descending by first name, and applying pagination, then it is corrected to the valid fields")
             .extracting(Sorting::properties)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .containsExactly(Property.desc("firstName"))));

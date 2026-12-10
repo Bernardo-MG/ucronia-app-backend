@@ -45,7 +45,7 @@ class ITGameSystemRepositoryFindAll {
         Assertions.assertThat(gameSystems)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("game systems")
+            .as("When there are game systems, then they are returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(GameSystems.valid());
     }
@@ -68,7 +68,7 @@ class ITGameSystemRepositoryFindAll {
         Assertions.assertThat(gameSystems)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("game systems")
+            .as("When there are no game systems, then nothing is returned")
             .isEmpty();
     }
 

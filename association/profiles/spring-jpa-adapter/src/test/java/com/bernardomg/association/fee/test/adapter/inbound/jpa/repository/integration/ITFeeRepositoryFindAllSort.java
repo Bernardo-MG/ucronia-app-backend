@@ -65,7 +65,7 @@ class ITFeeRepositoryFindAllSort {
             .extracting(fee -> fee.member()
                 .name()
                 .fullName())
-            .as("fee full names")
+            .as("When sorting in ascending order by name with accents, then it returns the ordered data")
             .containsExactly("Name á Last name 1", "Name é Last name 2", "Name í Last name 3", "Name ó Last name 4",
                 "Name ú Last name 5");
     }
@@ -95,7 +95,7 @@ class ITFeeRepositoryFindAllSort {
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.list(Fee.class))
             .extracting(Fee::month)
-            .as("fee months")
+            .as("When sorting in ascending order by month, then it returns the ordered data")
             .containsExactly(FeeConstants.FEBRUARY_DATE, FeeConstants.MARCH_DATE, FeeConstants.APRIL_DATE,
                 FeeConstants.MAY_DATE, FeeConstants.JUNE_DATE);
     }
@@ -125,7 +125,7 @@ class ITFeeRepositoryFindAllSort {
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.list(Fee.class))
             .extracting(Fee::month)
-            .as("fee months")
+            .as("When sorting in descending order by month, then it returns the ordered data")
             .containsExactly(FeeConstants.JUNE_DATE, FeeConstants.MAY_DATE, FeeConstants.APRIL_DATE,
                 FeeConstants.MARCH_DATE, FeeConstants.FEBRUARY_DATE);
     }
@@ -157,7 +157,7 @@ class ITFeeRepositoryFindAllSort {
             .extracting(fee -> fee.member()
                 .name()
                 .fullName())
-            .as("fee full names")
+            .as("When sorting in ascending order by name, then it returns the ordered data")
             .containsExactly("Name 1 Last name 1", "Name 2 Last name 2", "Name 3 Last name 3", "Name 4 Last name 4",
                 "Name 5 Last name 5");
     }
@@ -189,7 +189,7 @@ class ITFeeRepositoryFindAllSort {
             .extracting(fee -> fee.member()
                 .name()
                 .fullName())
-            .as("fee full names")
+            .as("When sorting in descending order by name, then it returns the ordered data")
             .containsExactly("Name 5 Last name 5", "Name 4 Last name 4", "Name 3 Last name 3", "Name 2 Last name 2",
                 "Name 1 Last name 1");
     }
@@ -217,7 +217,7 @@ class ITFeeRepositoryFindAllSort {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("With an invalid field ordering throws an exception")
+            .as("When an invalid field ordering is used, then an exception is thrown")
             .isInstanceOf(BadSqlGrammarException.class);
     }
 
@@ -246,7 +246,7 @@ class ITFeeRepositoryFindAllSort {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When sorting in ascending order by paid flag, then it returns the ordered data")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.notPaidForMonth(5, Month.JUNE), Fees.paidForMonth(1, Month.FEBRUARY),
                 Fees.paidForMonth(2, Month.MARCH), Fees.paidForMonth(3, Month.APRIL), Fees.paidForMonth(4, Month.MAY));
@@ -277,7 +277,7 @@ class ITFeeRepositoryFindAllSort {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When sorting in descending order by paid flag, then it returns the ordered data")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.paidForMonth(1, Month.FEBRUARY), Fees.paidForMonth(2, Month.MARCH),
                 Fees.paidForMonth(3, Month.APRIL), Fees.paidForMonth(4, Month.MAY),

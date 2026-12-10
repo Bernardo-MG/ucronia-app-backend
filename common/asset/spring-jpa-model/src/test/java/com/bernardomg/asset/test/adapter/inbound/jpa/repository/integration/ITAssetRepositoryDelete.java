@@ -34,7 +34,7 @@ class ITAssetRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("files")
+            .as("When there is an file, then it is deleted")
             .isZero();
     }
 
@@ -46,7 +46,7 @@ class ITAssetRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("files")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 }

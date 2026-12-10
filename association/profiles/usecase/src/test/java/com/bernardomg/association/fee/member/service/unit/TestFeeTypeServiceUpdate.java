@@ -78,7 +78,7 @@ class TestFeeTypeServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("fee")
+            .as("When updating a fee, then the change is returned")
             .isEqualTo(FeeTypes.positive());
     }
 

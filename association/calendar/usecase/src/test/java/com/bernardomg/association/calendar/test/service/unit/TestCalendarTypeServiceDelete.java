@@ -45,12 +45,12 @@ class TestCalendarTypeServiceDelete {
 
         // THEN
         Assertions.assertThat(calendarType)
-            .as("calendar type")
+            .as("When deleting an existing calendar type, then the deleted data is returned")
             .isEqualTo(CalendarTypes.activity());
     }
 
     @Test
-    @DisplayName("When deleting a not existing calendar type, then an exception is thrown")
+    @DisplayName("When deleting a nonexistent calendar type, then an exception is thrown")
     void testDelete_NotExisting() {
         final ThrowingCallable action;
 
@@ -62,7 +62,7 @@ class TestCalendarTypeServiceDelete {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When deleting a not existing calendar type, then an exception is thrown")
+            .as("When deleting a nonexistent calendar type, then an exception is thrown")
             .isInstanceOf(MissingCalendarTypeException.class);
     }
 

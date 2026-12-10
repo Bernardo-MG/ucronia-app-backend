@@ -54,7 +54,7 @@ class TestAuthorServiceGetAll {
         Assertions.assertThat(authors)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("authors")
+            .as("When there are authors, then they are returned")
             .containsExactly(Authors.valid());
     }
 
@@ -80,7 +80,7 @@ class TestAuthorServiceGetAll {
         Assertions.assertThat(authors)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("authors")
+            .as("When there are no authors, then nothing is returned")
             .isEmpty();
     }
 

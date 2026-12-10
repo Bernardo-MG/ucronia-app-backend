@@ -24,7 +24,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
 @DisplayName("TransactionEvolutionRepository - findEvolution")
-class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
+class ITTransactionEvolutionRepositoryFindEvolution {
 
     @Autowired
     private TransactionEvolutionRepository repository;
@@ -50,7 +50,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When filtering ending before the year, then no month")
             .isEmpty();
     }
 
@@ -75,7 +75,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When filtering ending on December, then all the months")
             .containsExactly(TransactionEvolutionMonths.forAmount(Month.JANUARY, 1, 1),
                 TransactionEvolutionMonths.forAmount(Month.FEBRUARY, 1, 2),
                 TransactionEvolutionMonths.forAmount(Month.MARCH, 1, 3),
@@ -117,7 +117,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When filtering the full year, then all the months")
             .containsExactly(TransactionEvolutionMonths.forAmount(Month.JANUARY, 1, 1),
                 TransactionEvolutionMonths.forAmount(Month.FEBRUARY, 1, 2),
                 TransactionEvolutionMonths.forAmount(Month.MARCH, 1, 3),
@@ -159,7 +159,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When filtering by January, then only that month")
             .containsExactly(TransactionEvolutionMonths.forAmount(Month.JANUARY, 1, 1));
     }
 
@@ -190,7 +190,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When filtering by January and February, then only those months")
             .containsExactly(TransactionEvolutionMonths.forAmount(Month.JANUARY, 1, 1),
                 TransactionEvolutionMonths.forAmount(Month.FEBRUARY, 1, 2));
     }
@@ -222,7 +222,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When filtering with a range where the end is before the start, then nothing")
             .isEmpty();
     }
 
@@ -247,7 +247,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When filtering beginning after the year, then no month")
             .isEmpty();
     }
 
@@ -272,7 +272,7 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolutionFilter {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("evolutions")
+            .as("When filtering beginning on January, then all the months")
             .containsExactly(TransactionEvolutionMonths.forAmount(Month.JANUARY, 1, 1),
                 TransactionEvolutionMonths.forAmount(Month.FEBRUARY, 1, 2),
                 TransactionEvolutionMonths.forAmount(Month.MARCH, 1, 3),

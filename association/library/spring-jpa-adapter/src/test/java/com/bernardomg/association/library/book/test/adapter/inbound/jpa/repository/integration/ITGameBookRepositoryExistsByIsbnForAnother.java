@@ -34,7 +34,7 @@ class ITGameBookRepositoryExistsByIsbnForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When the game book exists and looking for another ISBN, then it exists")
             .isTrue();
     }
 
@@ -48,12 +48,12 @@ class ITGameBookRepositoryExistsByIsbnForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 
     @Test
-    @DisplayName("When the game book exists and looking for the same ISBN, then it doesn't exists")
+    @DisplayName("When the game book exists and looking for the same ISBN, then it doesn't exist")
     @ValidProfile
     @FullGameBook
     void testExistsByIsbnForAnother_SameNumber() {
@@ -64,7 +64,7 @@ class ITGameBookRepositoryExistsByIsbnForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When the game book exists and looking for the same ISBN, then it doesn't exist")
             .isFalse();
     }
 

@@ -32,12 +32,12 @@ class ITContactMethodRepositoryExistsByName {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is an existing contact method name, then it exists")
             .isTrue();
     }
 
     @Test
-    @DisplayName("When there is a not existing contact method name, then it doesn't exists")
+    @DisplayName("When there is a nonexistent contact method name, then it doesn't exist")
     @EmailContactMethod
     void testExists_AnotherName() {
         final boolean exists;
@@ -47,7 +47,7 @@ class ITContactMethodRepositoryExistsByName {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a nonexistent contact method name, then it doesn't exist")
             .isFalse();
     }
 
@@ -61,7 +61,7 @@ class ITContactMethodRepositoryExistsByName {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no contact method, then nothing exists")
             .isFalse();
     }
 

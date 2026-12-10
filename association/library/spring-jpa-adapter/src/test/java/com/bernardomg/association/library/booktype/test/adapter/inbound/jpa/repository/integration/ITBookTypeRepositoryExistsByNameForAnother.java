@@ -32,7 +32,7 @@ class ITBookTypeRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When another book type with the same name is provided, then it exists")
             .isTrue();
     }
 
@@ -47,7 +47,7 @@ class ITBookTypeRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When only the edited book type is provided, then nothing exists")
             .isFalse();
     }
 
@@ -61,7 +61,7 @@ class ITBookTypeRepositoryExistsByNameForAnother {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 

@@ -44,12 +44,12 @@ class TestGameTableServiceDelete {
 
         // THEN
         Assertions.assertThat(gameTable)
-            .as("game table")
+            .as("When deleting an existing game table, then the deleted data is returned")
             .isEqualTo(GameTables.valid());
     }
 
     @Test
-    @DisplayName("When deleting a not existing game table, then an exception is thrown")
+    @DisplayName("When deleting a nonexistent game table, then an exception is thrown")
     void testDelete_NotExisting() {
         final ThrowingCallable action;
 
@@ -61,7 +61,7 @@ class TestGameTableServiceDelete {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When deleting a not existing game table, then an exception is thrown")
+            .as("When deleting a nonexistent game table, then an exception is thrown")
             .isInstanceOf(MissingGameTableException.class);
     }
 

@@ -58,7 +58,7 @@ class TestScheduledGameServiceGetAll {
         Assertions.assertThat(scheduledGames)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("Activities")
+            .as("When there is data, then it is returned")
             .containsExactly(ScheduledGames.weeklyOneshot());
     }
 
@@ -84,7 +84,7 @@ class TestScheduledGameServiceGetAll {
         Assertions.assertThat(scheduledGames)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("scheduled game")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

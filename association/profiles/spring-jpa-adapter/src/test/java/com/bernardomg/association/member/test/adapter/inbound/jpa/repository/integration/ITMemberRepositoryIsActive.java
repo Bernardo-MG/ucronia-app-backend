@@ -36,7 +36,7 @@ class ITMemberRepositoryIsActive {
 
         // THEN
         Assertions.assertThat(active)
-            .as("active")
+            .as("When the member is active, then is is indicated as so")
             .isTrue();
     }
 
@@ -52,7 +52,7 @@ class ITMemberRepositoryIsActive {
 
         // THEN
         Assertions.assertThat(active)
-            .as("active")
+            .as("When the member is inactive, then is is indicated as so")
             .isFalse();
     }
 
@@ -66,7 +66,7 @@ class ITMemberRepositoryIsActive {
 
         // THEN
         Assertions.assertThat(active)
-            .as("active")
+            .as("When the member doesn't exist, then it is indicated as so")
             .isFalse();
     }
 
@@ -81,7 +81,7 @@ class ITMemberRepositoryIsActive {
 
         // THEN
         Assertions.assertThat(active)
-            .as("active")
+            .as("When there is a profile with no member role, then it is indicated as so")
             .isFalse();
     }
 

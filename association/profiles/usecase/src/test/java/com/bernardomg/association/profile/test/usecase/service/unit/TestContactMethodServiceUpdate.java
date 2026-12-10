@@ -55,7 +55,7 @@ class TestContactMethodServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing contact method, then an exception is thrown")
+    @DisplayName("When there is a nonexistent contact method, then an exception is thrown")
     void testUpdate_NotExisting_Exception() {
         final ContactMethod    contactMethod;
         final ThrowingCallable action;
@@ -70,7 +70,7 @@ class TestContactMethodServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing contact method, then an exception is thrown")
+            .as("When there is a nonexistent contact method, then an exception is thrown")
             .isInstanceOf(MissingContactMethodException.class);
     }
 
@@ -108,7 +108,7 @@ class TestContactMethodServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("contact method")
+            .as("When updating an active contact method, then the change is returned")
             .isEqualTo(ContactMethods.email());
     }
 

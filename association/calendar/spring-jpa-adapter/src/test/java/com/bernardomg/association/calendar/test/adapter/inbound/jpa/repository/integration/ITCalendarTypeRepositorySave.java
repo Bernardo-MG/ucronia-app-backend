@@ -2,6 +2,7 @@
 package com.bernardomg.association.calendar.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,18 +42,20 @@ class ITCalendarTypeRepositorySave {
         calendarType = repository.save(toSave);
 
         // THEN
-        Assertions.assertThat(springRepository.count())
-            .as("calendar type count")
-            .isEqualTo(previousCount);
-        Assertions.assertThat(calendarType.number())
-            .as("number")
-            .isEqualTo(CalendarTypeConstants.NUMBER);
-        Assertions.assertThat(calendarType.name())
-            .as("name")
-            .isEqualTo(CalendarTypeConstants.ALTERNATIVE_NAME);
-        Assertions.assertThat(calendarType.color())
-            .as("color")
-            .isEqualTo(CalendarTypeConstants.COLOR);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(springRepository.count())
+                .as("When an existing calendar type is saved, then it is updated")
+                .isEqualTo(previousCount);
+            softly.assertThat(calendarType.number())
+                .as("When an existing calendar type is saved, then it is updated")
+                .isEqualTo(CalendarTypeConstants.NUMBER);
+            softly.assertThat(calendarType.name())
+                .as("When an existing calendar type is saved, then it is updated")
+                .isEqualTo(CalendarTypeConstants.ALTERNATIVE_NAME);
+            softly.assertThat(calendarType.color())
+                .as("When an existing calendar type is saved, then it is updated")
+                .isEqualTo(CalendarTypeConstants.COLOR);
+        });
     }
 
     @Test
@@ -70,15 +73,17 @@ class ITCalendarTypeRepositorySave {
         calendarType = repository.save(toSave);
 
         // THEN
-        Assertions.assertThat(springRepository.count())
-            .as("calendar type count")
-            .isGreaterThan(previousCount);
-        Assertions.assertThat(calendarType.name())
-            .as("name")
-            .isEqualTo(CalendarTypeConstants.ALTERNATIVE_NAME);
-        Assertions.assertThat(calendarType.color())
-            .as("color")
-            .isEqualTo(CalendarTypeConstants.ALTERNATIVE_COLOR);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(springRepository.count())
+                .as("When a new calendar type is saved, then it is persisted")
+                .isGreaterThan(previousCount);
+            softly.assertThat(calendarType.name())
+                .as("When a new calendar type is saved, then it is persisted")
+                .isEqualTo(CalendarTypeConstants.ALTERNATIVE_NAME);
+            softly.assertThat(calendarType.color())
+                .as("When a new calendar type is saved, then it is persisted")
+                .isEqualTo(CalendarTypeConstants.ALTERNATIVE_COLOR);
+        });
     }
 
 }

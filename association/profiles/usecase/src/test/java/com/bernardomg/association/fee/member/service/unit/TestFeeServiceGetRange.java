@@ -55,7 +55,7 @@ class TestFeeServiceGetRange {
 
         // THEN
         Assertions.assertThat(range)
-            .as("year range")
+            .as("When there is data, then it is returned")
             .isEqualTo(YearsRanges.current());
     }
 

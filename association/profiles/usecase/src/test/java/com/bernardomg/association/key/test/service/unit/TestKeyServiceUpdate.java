@@ -33,7 +33,7 @@ class TestKeyServiceUpdate {
     private DefaultKeyService service;
 
     @Test
-    @DisplayName("When updating a not existing key, then an exception is thrown")
+    @DisplayName("When updating a nonexistent key, then an exception is thrown")
     void testUpdate_NotExisting() {
         final ThrowingCallable action;
         final Key              key;
@@ -47,7 +47,7 @@ class TestKeyServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When updating a not existing key, then an exception is thrown")
+            .as("When updating a nonexistent key, then an exception is thrown")
             .isInstanceOf(MissingKeyException.class);
         verify(repository, never()).save(any());
     }

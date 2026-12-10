@@ -2,6 +2,7 @@
 package com.bernardomg.association.member.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,12 +80,14 @@ class ITMemberRepositoryDelete {
         repository.delete(MemberConstants.NUMBER);
 
         // THEN
-        Assertions.assertThat(assignmentSpringRepository.count())
-            .as("Deleting a member removes its assignment and keeps the unassigned key")
-            .isZero();
-        Assertions.assertThat(assignmentRepository.findOne(KeyConstants.NUMBER))
-            .as("Deleting a member removes its assignment and keeps the unassigned key")
-            .contains(KeyAssignments.unassigned());
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(assignmentSpringRepository.count())
+                .as("When a member is deleted, then its assignment is removed and the key remains unassigned")
+                .isZero();
+            softly.assertThat(assignmentRepository.findOne(KeyConstants.NUMBER))
+                .as("When a member is deleted, then its assignment is removed and the key remains unassigned")
+                .contains(KeyAssignments.unassigned());
+        });
     }
 
     @Test

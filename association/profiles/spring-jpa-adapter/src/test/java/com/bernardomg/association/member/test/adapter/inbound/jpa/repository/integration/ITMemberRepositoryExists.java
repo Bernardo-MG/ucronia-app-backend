@@ -35,7 +35,7 @@ class ITMemberRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a member, then it exists")
             .isTrue();
     }
 
@@ -49,7 +49,7 @@ class ITMemberRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no member, then nothing exists")
             .isFalse();
     }
 
@@ -64,7 +64,7 @@ class ITMemberRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is a profile with no member role, then nothing exists")
             .isFalse();
     }
 

@@ -31,7 +31,7 @@ class TestTransactionTypeServiceUpdate {
     private TransactionTypeRepository     transactionTypeRepository;
 
     @Test
-    @DisplayName("When there is a not existing transaction type, then an exception is thrown")
+    @DisplayName("When there is a nonexistent transaction type, then an exception is thrown")
     void testUpdate_NotExisting_Exception() {
         final TransactionType  transactionType;
         final ThrowingCallable action;
@@ -46,7 +46,7 @@ class TestTransactionTypeServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing transaction type, then an exception is thrown")
+            .as("When there is a nonexistent transaction type, then an exception is thrown")
             .isInstanceOf(MissingTransactionException.class);
     }
 
@@ -84,7 +84,7 @@ class TestTransactionTypeServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("transaction")
+            .as("When a valid transaction type is updated, then the updated type is returned")
             .isEqualTo(transactionType);
     }
 

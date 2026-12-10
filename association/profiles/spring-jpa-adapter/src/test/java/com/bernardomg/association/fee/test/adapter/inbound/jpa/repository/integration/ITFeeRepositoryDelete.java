@@ -37,7 +37,7 @@ class ITFeeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(feeSpringRepository.count())
-            .as("fees")
+            .as("When there is no data, then nothing is removed")
             .isZero();
     }
 
@@ -51,7 +51,7 @@ class ITFeeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(feeSpringRepository.count())
-            .as("fees")
+            .as("When there is no fee, then nothing is removed")
             .isZero();
     }
 
@@ -66,7 +66,7 @@ class ITFeeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(feeSpringRepository.count())
-            .as("fees")
+            .as("When a not paid entity is deleted, then it is removed")
             .isZero();
     }
 
@@ -81,7 +81,7 @@ class ITFeeRepositoryDelete {
 
         // THEN
         Assertions.assertThat(feeSpringRepository.count())
-            .as("fees")
+            .as("When a paid entity is deleted, then it is removed")
             .isZero();
     }
 

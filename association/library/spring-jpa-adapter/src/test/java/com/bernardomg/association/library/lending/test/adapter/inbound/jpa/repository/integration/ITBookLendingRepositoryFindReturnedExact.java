@@ -46,7 +46,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a lent fiction book, then nothing is returned")
             .isEmpty();
     }
 
@@ -62,7 +62,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a fiction book and it has no history, then nothing is returned")
             .isEmpty();
     }
 
@@ -77,7 +77,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a fiction book and it is not lent, then nothing is returned")
             .isEmpty();
     }
 
@@ -94,7 +94,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a returned fiction book, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a returned fiction book, then it is returned")
                 .usingRecursiveComparison()
@@ -116,7 +116,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a returned game book and it has history, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a returned game book and it has history, then it is returned")
                 .usingRecursiveComparison()
@@ -137,7 +137,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a lent game book, then nothing is returned")
             .isEmpty();
     }
 
@@ -153,7 +153,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a game book and it has no history, then nothing is returned")
             .isEmpty();
     }
 
@@ -168,7 +168,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a game book and it is not lent, then nothing is returned")
             .isEmpty();
     }
 
@@ -185,7 +185,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a returned game book, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a returned game book, then it is returned")
                 .usingRecursiveComparison()
@@ -207,7 +207,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is a returned game book and it has history, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a returned game book and it has history, then it is returned")
                 .usingRecursiveComparison()
@@ -226,7 +226,7 @@ class ITBookLendingRepositoryFindReturnedExact {
 
         // THEN
         Assertions.assertThat(lending)
-            .as("lending")
+            .as("When there is no book, then nothing is returned")
             .isEmpty();
     }
 

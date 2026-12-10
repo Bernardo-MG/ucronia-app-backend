@@ -56,7 +56,7 @@ class ITSponsorRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a sponsor exists and a contact method is added, then the sponsor is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
                 "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
             .containsExactly(SponsorEntities.withEmail());
@@ -79,7 +79,7 @@ class ITSponsorRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a sponsor name is changed, then the sponsor is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
                 "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
             .containsExactly(SponsorEntities.firstNameChange());
@@ -100,7 +100,7 @@ class ITSponsorRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("sponsor")
+            .as("When a sponsor name is changed, then the created sponsor is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Sponsors.firstNameChange());
@@ -123,7 +123,7 @@ class ITSponsorRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a sponsor exists and a contact method is removed, then the sponsor is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
                 "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
             .containsExactly(SponsorEntities.valid());
@@ -146,7 +146,7 @@ class ITSponsorRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a sponsor doesn't exist but the profile does, then the sponsor is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
                 "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
             .containsExactly(SponsorEntities.valid());
@@ -168,7 +168,7 @@ class ITSponsorRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is an sponsor, then the sponsor is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
                 "profile.audit")
@@ -191,7 +191,7 @@ class ITSponsorRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When the type is removed, then the sponsor is not changed")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
                 "profile.audit")
@@ -212,7 +212,7 @@ class ITSponsorRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("sponsor")
+            .as("When there is an sponsor, then the created sponsor is returned")
             .isEqualTo(Sponsors.created());
     }
 
@@ -233,7 +233,7 @@ class ITSponsorRepositorySave {
             .get();
 
         Assertions.assertThat(profile)
-            .as("profile")
+            .as("When the sponsor is persisted, then the profile types includes the sponsor type")
             .extracting(ProfileEntity::getTypes)
             .asInstanceOf(InstanceOfAssertFactories.SET)
             .containsExactly(SponsorEntityConstants.PROFILE_TYPE);
@@ -256,7 +256,7 @@ class ITSponsorRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is an sponsor with contact method, then the sponsor is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
                 "profile.audit")

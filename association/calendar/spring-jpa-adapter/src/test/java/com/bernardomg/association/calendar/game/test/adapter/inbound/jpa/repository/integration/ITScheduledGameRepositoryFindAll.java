@@ -21,8 +21,8 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("ActivityRepository - findAll")
-class ITActivityRepositoryFindAllWithFilter {
+@DisplayName("ScheduledGameRepository - findAll")
+class ITScheduledGameRepositoryFindAll {
 
     @Autowired
     private ScheduledGameRepository repository;

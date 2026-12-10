@@ -44,12 +44,12 @@ class TestFeeTypeServiceGetOne {
 
         // THEN
         Assertions.assertThat(feeType)
-            .as("fee type")
+            .as("When there is data, then it is returned")
             .contains(FeeTypes.positive());
     }
 
     @Test
-    @DisplayName("When there is a not existing fee, then an exception is thrown")
+    @DisplayName("When there is a nonexistent fee, then an exception is thrown")
     void testGetOne_NotExistingFee() {
         final ThrowingCallable action;
 
@@ -61,7 +61,7 @@ class TestFeeTypeServiceGetOne {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing fee, then an exception is thrown")
+            .as("When there is a nonexistent fee, then an exception is thrown")
             .isInstanceOf(MissingFeeTypeException.class);
     }
 

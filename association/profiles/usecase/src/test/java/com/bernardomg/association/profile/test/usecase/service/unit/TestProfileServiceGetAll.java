@@ -67,7 +67,7 @@ class TestProfileServiceGetAll {
         Assertions.assertThat(profiles)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("profiles")
+            .as("When there is no data, then it returns nothing")
             .isEmpty();
     }
 
@@ -95,7 +95,7 @@ class TestProfileServiceGetAll {
         Assertions.assertThat(profiles)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("profiles")
+            .as("When getting all the profiles, then it returns all the profiles")
             .containsExactly(Profiles.valid());
     }
 
@@ -121,7 +121,7 @@ class TestProfileServiceGetAll {
         // THEN
         verify(profileRepository).findAll(eq(filter), eq(pagination), assertArg(s -> assertThat(s).as(
             "When sorting ascending by first name, and applying pagination, then it is corrected to the valid fields")
-            .as("sort")
+            .as("When sorting ascending by first name, and applying pagination, then it is corrected to the valid fields")
             .extracting(Sorting::properties)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .containsExactly(Property.asc("firstName"))));
@@ -149,7 +149,7 @@ class TestProfileServiceGetAll {
         // THEN
         verify(profileRepository).findAll(eq(filter), eq(pagination), assertArg(s -> assertThat(s).as(
             "When sorting descending by first name, and applying pagination, then it is corrected to the valid fields")
-            .as("sort")
+            .as("When sorting descending by first name, and applying pagination, then it is corrected to the valid fields")
             .extracting(Sorting::properties)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .containsExactly(Property.desc("firstName"))));

@@ -66,7 +66,7 @@ class ITFeeRepositoryFindAllPagination extends AbstractPaginationIT<Fee> {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When requesting pagination for the first page, then it returns the first page")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.paid());
     }
@@ -92,7 +92,7 @@ class ITFeeRepositoryFindAllPagination extends AbstractPaginationIT<Fee> {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When requesting pagination for the second page, then it returns the second page")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Fees.paidForMonth(2, Month.MARCH));
     }

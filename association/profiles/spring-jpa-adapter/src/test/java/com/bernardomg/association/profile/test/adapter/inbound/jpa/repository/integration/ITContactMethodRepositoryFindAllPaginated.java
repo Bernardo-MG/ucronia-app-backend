@@ -43,7 +43,7 @@ class ITContactMethodRepositoryFindAllPaginated {
         Assertions.assertThat(contactMethods)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("contacts")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 
@@ -65,7 +65,7 @@ class ITContactMethodRepositoryFindAllPaginated {
         Assertions.assertThat(contactMethods)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("contacts")
+            .as("When there is a contact method, then it is returned")
             .containsExactly(ContactMethods.email());
     }
 

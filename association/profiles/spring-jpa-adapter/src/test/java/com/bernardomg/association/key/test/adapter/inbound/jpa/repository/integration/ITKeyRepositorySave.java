@@ -45,7 +45,7 @@ class ITKeyRepositorySave {
         // THEN
         entities = springRepository.findAll();
 
-        assertThat(entities).as("entities")
+        assertThat(entities).as("When changing a key, then the key is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id")
             .containsExactly(KeyEntities.descriptionChange());
     }
@@ -65,7 +65,7 @@ class ITKeyRepositorySave {
         // THEN
         entities = springRepository.findAll();
 
-        assertThat(entities).as("entities")
+        assertThat(entities).as("When there is a valid key, then the key is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
             .containsExactly(KeyEntities.available());
     }
@@ -83,7 +83,7 @@ class ITKeyRepositorySave {
         saved = repository.save(key);
 
         // THEN
-        assertThat(saved).as("key")
+        assertThat(saved).as("When there is a valid key, then the created key is returned")
             .isEqualTo(Keys.created());
     }
 

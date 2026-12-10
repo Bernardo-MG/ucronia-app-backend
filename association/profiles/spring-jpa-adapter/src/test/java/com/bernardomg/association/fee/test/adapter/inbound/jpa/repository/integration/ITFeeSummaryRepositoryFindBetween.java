@@ -38,10 +38,10 @@ class ITFeeSummaryRepositoryFindBetween {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(summary.paid())
-                .as("paid fees")
+                .as("When there is no data, then it returns nothing")
                 .isZero();
             softly.assertThat(summary.unpaid())
-                .as("unpaid fees")
+                .as("When there is no data, then it returns nothing")
                 .isZero();
         });
     }
@@ -60,10 +60,10 @@ class ITFeeSummaryRepositoryFindBetween {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(summary.paid())
-                .as("paid fees")
+                .as("When there is a paid fee, for an active member, then the correct summary is returned")
                 .isEqualTo(1);
             softly.assertThat(summary.unpaid())
-                .as("unpaid fees")
+                .as("When there is a paid fee, for an active member, then the correct summary is returned")
                 .isZero();
         });
     }
@@ -82,10 +82,10 @@ class ITFeeSummaryRepositoryFindBetween {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(summary.paid())
-                .as("paid fees")
+                .as("When there is a paid fee for a month without data, for an active member, then nothing is returned")
                 .isZero();
             softly.assertThat(summary.unpaid())
-                .as("unpaid fees")
+                .as("When there is a paid fee for a month without data, for an active member, then nothing is returned")
                 .isZero();
         });
     }
@@ -106,10 +106,10 @@ class ITFeeSummaryRepositoryFindBetween {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(summary.paid())
-                .as("paid fees")
+                .as("When there is a paid fee, for an active member, then the correct summary is returned")
                 .isEqualTo(1);
             softly.assertThat(summary.unpaid())
-                .as("unpaid fees")
+                .as("When there is a paid fee, for an active member, then the correct summary is returned")
                 .isEqualTo(1);
         });
     }
@@ -128,10 +128,10 @@ class ITFeeSummaryRepositoryFindBetween {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(summary.paid())
-                .as("paid fees")
+                .as("When there is an unpaid fee, for an active member, then the correct summary is returned")
                 .isZero();
             softly.assertThat(summary.unpaid())
-                .as("unpaid fees")
+                .as("When there is an unpaid fee, for an active member, then the correct summary is returned")
                 .isEqualTo(1);
         });
     }
@@ -150,10 +150,10 @@ class ITFeeSummaryRepositoryFindBetween {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(summary.paid())
-                .as("paid fees")
+                .as("When there is an unpaid fee for a month without data, for an active member, then nothing is returned")
                 .isZero();
             softly.assertThat(summary.unpaid())
-                .as("unpaid fees")
+                .as("When there is an unpaid fee for a month without data, for an active member, then nothing is returned")
                 .isZero();
         });
     }

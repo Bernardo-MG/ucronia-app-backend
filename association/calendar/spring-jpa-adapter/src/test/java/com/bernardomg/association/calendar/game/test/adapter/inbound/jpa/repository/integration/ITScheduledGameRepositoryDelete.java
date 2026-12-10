@@ -33,7 +33,7 @@ class ITScheduledGameRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("activities")
+            .as("When there is no data, then nothing is deleted")
             .isZero();
     }
 
@@ -46,7 +46,7 @@ class ITScheduledGameRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("activities")
+            .as("When the scheduled game exists, then it is removed")
             .isZero();
     }
 

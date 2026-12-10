@@ -42,7 +42,7 @@ class ITKeyAssignmentRepositoryFindProfileAssignment {
 
         // THEN
         Assertions.assertThat(assignments)
-            .as("Assignments are found by profile number")
+            .as("When assignments are queried by profile number, then matching assignments are returned")
             .containsExactly(KeyAssignments.assigned());
     }
 
@@ -56,7 +56,7 @@ class ITKeyAssignmentRepositoryFindProfileAssignment {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("Looking up a missing profile reports a missing profile")
+            .as("When a missing profile is queried, then it is reported as missing")
             .isInstanceOf(MissingProfileException.class);
     }
 
@@ -72,7 +72,7 @@ class ITKeyAssignmentRepositoryFindProfileAssignment {
 
         // THEN
         Assertions.assertThat(assignments)
-            .as("A profile without keys returns no assignments")
+            .as("When a profile has no keys, then no assignments are returned")
             .isEmpty();
     }
 
@@ -87,7 +87,7 @@ class ITKeyAssignmentRepositoryFindProfileAssignment {
 
         // THEN
         Assertions.assertThat(assignments)
-            .as("A profile without membership is a valid assignment target")
+            .as("When a profile without membership is selected, then it is a valid assignment target")
             .isEmpty();
     }
 

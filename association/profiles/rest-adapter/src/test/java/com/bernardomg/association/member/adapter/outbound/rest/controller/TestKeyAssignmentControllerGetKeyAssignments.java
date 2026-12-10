@@ -130,10 +130,10 @@ class TestKeyAssignmentControllerGetKeyAssignments {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(authorization.resource())
-                .as("Uses the key assignment resource for read authorization")
+                .as("When read authorization is inspected, then the read action is required")
                 .isEqualTo("KEY_ASSIGNMENT");
             softly.assertThat(authorization.action())
-                .as("Requires read permission for key assignment retrieval")
+                .as("When read authorization is inspected, then the read action is required")
                 .isEqualTo(Actions.READ);
         });
     }

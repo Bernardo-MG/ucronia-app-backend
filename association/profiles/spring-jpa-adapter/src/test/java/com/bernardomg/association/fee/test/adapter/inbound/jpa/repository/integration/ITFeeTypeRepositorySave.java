@@ -48,7 +48,7 @@ class ITFeeTypeRepositorySave {
 
         // TODO: check the transaction date changes
         Assertions.assertThat(feeTypes)
-            .as("feeTypes")
+            .as("When changing a fee type name, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id")
             .containsExactly(FeeTypeEntities.nameChange());
     }
@@ -69,7 +69,7 @@ class ITFeeTypeRepositorySave {
         // THEN
 
         Assertions.assertThat(created)
-            .as("fee")
+            .as("When changing a fee type name, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("id")
             .isEqualTo(FeeTypes.nameChange());
@@ -91,7 +91,7 @@ class ITFeeTypeRepositorySave {
         feeTypes = springRepository.findAll();
 
         Assertions.assertThat(feeTypes)
-            .as("feeTypes")
+            .as("When valid data is saved, then the data is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
             .containsExactly(FeeTypeEntities.positive());
     }
@@ -113,7 +113,7 @@ class ITFeeTypeRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("feeTypes")
+            .as("When the component is queried, then the created data is returned")
             .isEqualTo(FeeTypes.positive());
     }
 

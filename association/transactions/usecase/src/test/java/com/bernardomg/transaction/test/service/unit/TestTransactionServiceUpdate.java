@@ -54,7 +54,7 @@ class TestTransactionServiceUpdate {
     }
 
     @Test
-    @DisplayName("When there is a not existing transaction, then an exception is thrown")
+    @DisplayName("When there is a nonexistent transaction, then an exception is thrown")
     void testUpdate_NotExisting_Exception() {
         final Transaction      transaction;
         final ThrowingCallable action;
@@ -69,7 +69,7 @@ class TestTransactionServiceUpdate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a not existing transaction, then an exception is thrown")
+            .as("When there is a nonexistent transaction, then an exception is thrown")
             .isInstanceOf(MissingTransactionException.class);
     }
 
@@ -124,7 +124,7 @@ class TestTransactionServiceUpdate {
 
         // THEN
         Assertions.assertThat(updated)
-            .as("transaction")
+            .as("When a valid transaction is updated, then the updated transaction is returned")
             .isEqualTo(transaction);
     }
 

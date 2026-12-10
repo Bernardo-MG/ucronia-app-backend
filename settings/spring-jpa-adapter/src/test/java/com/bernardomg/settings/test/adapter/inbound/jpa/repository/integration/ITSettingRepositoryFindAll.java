@@ -40,7 +40,7 @@ class ITSettingRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(settingsSource)
-            .as("settingsSource")
+            .as("When reading a float setting, then it is returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Settings.floatValue());
     }
@@ -57,7 +57,7 @@ class ITSettingRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(settingsSource)
-            .as("settingsSource")
+            .as("When reading a integer setting, then it is returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Settings.intValue());
     }
@@ -74,7 +74,7 @@ class ITSettingRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(settingsSource)
-            .as("settingsSource")
+            .as("When reading a string setting, then it is returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Settings.first(), Settings.second());
     }
@@ -90,7 +90,7 @@ class ITSettingRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(settingsSource)
-            .as("settingsSource")
+            .as("When reading with no data, then nothing is returned")
             .isEmpty();
     }
 
@@ -106,7 +106,7 @@ class ITSettingRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(settingsSource)
-            .as("settingsSource")
+            .as("When reading a string setting, then it is returned")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Settings.stringValue());
     }

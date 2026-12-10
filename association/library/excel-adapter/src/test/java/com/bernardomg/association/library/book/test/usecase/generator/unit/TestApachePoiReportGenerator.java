@@ -10,6 +10,7 @@ import java.util.List;
 
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -57,10 +58,14 @@ class TestApachePoiReportGenerator {
         result = generator.getReport(gameBooks, fictionBooks);
 
         // THEN
-        assertThat(result).as("The generated workbook is loaded and returned as an Excel stream")
-            .isNotNull();
-        assertThat(result.size()).as("The generated workbook is loaded and returned as an Excel stream")
-            .isPositive();
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(result)
+                .as("When a workbook is generated, then it is loaded and returned as an Excel stream")
+                .isNotNull();
+            softly.assertThat(result.size())
+                .as("When a workbook is generated, then it is loaded and returned as an Excel stream")
+                .isPositive();
+        });
     }
 
 }

@@ -47,27 +47,27 @@ class ITBookTypeRepositorySave {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(created.audit()
                 .createdAt())
-                .as("creation timestamp is set")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isNotNull();
             softly.assertThat(created.audit()
                 .updatedAt())
-                .as("update timestamp is set")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isNotNull();
             softly.assertThat(updated.audit()
                 .createdAt())
-                .as("creation timestamp is preserved")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isEqualTo(created.audit()
                     .createdAt());
             softly.assertThat(updated.audit()
                 .updatedAt())
-                .as("update timestamp advances")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isAfterOrEqualTo(created.audit()
                     .updatedAt());
             softly.assertThat(repository.findOne(created.number())
                 .orElseThrow()
                 .audit()
                 .createdAt())
-                .as("persisted creation timestamp is preserved")
+                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
                 .isEqualTo(created.audit()
                     .createdAt());
         });
@@ -87,7 +87,7 @@ class ITBookTypeRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("book types")
+            .as("When the book title is changed, then it is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("id", "audit")
                 .build())
@@ -109,7 +109,7 @@ class ITBookTypeRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("book type")
+            .as("When the book title is changed, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(BookTypes.nameChange());
@@ -128,7 +128,7 @@ class ITBookTypeRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("book types")
+            .as("When saving, then a book type is persisted")
             .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
                 .withIgnoredFields("id", "audit")
                 .build())
@@ -149,7 +149,7 @@ class ITBookTypeRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("book type")
+            .as("When saving, then the persisted book type is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(BookTypes.valid());

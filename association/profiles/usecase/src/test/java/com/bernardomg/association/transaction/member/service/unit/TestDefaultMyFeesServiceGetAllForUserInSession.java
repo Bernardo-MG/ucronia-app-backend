@@ -98,7 +98,7 @@ class TestDefaultMyFeesServiceGetAllForUserInSession {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 
@@ -124,7 +124,7 @@ class TestDefaultMyFeesServiceGetAllForUserInSession {
         Assertions.assertThat(fees)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("fees")
+            .as("When the user has no member, then nothing is returned")
             .isEmpty();
     }
 

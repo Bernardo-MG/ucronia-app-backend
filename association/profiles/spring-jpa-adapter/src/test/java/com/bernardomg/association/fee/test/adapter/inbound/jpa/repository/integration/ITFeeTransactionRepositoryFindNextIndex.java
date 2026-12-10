@@ -32,7 +32,7 @@ class ITFeeTransactionRepositoryFindNextIndex {
 
         // THEN
         Assertions.assertThat(index)
-            .as("index")
+            .as("When a transaction exists, then the next index is correct")
             .isEqualTo(TransactionConstants.NEXT_INDEX);
     }
 
@@ -46,7 +46,7 @@ class ITFeeTransactionRepositoryFindNextIndex {
 
         // THEN
         Assertions.assertThat(index)
-            .as("index")
+            .as("When no transaction exists, then the next index is correct")
             .isEqualTo(1);
     }
 

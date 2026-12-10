@@ -62,7 +62,7 @@ class ITTransactionRepositoryFindAllWithFilter {
 
         // THEN
         Assertions.assertThat(transactions)
-            .as("With a transaction with value around zero, it returns it")
+            .as("When a transaction has a value around zero, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .containsExactly(Transactions.forAmount(amount));
@@ -90,7 +90,7 @@ class ITTransactionRepositoryFindAllWithFilter {
 
         // THEN
         Assertions.assertThat(transactions)
-            .as("With a decimal transaction, it returns it")
+            .as("When a transaction has a decimal value, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .containsExactly(Transactions.forAmount(amount));

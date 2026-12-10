@@ -57,15 +57,15 @@ class ITMemberRepositorySave {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(saved.number())
-                .as("profile number")
+                .as("When a member is saved, then its profile number is unchanged and its member number is generated")
                 .isEqualTo(member.number());
             softly.assertThat(saved.memberNumber())
-                .as("generated member number")
+                .as("When a member is saved, then its profile number is unchanged and its member number is generated")
                 .isPositive();
             softly.assertThat(repository.findOne(saved.number())
                 .orElseThrow()
                 .memberNumber())
-                .as("persisted member number")
+                .as("When a member is saved, then its profile number is unchanged and its member number is generated")
                 .isEqualTo(saved.memberNumber());
         });
     }
@@ -89,7 +89,7 @@ class ITMemberRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a member exists and a contact method is added, then the member is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
                 "profile.number", "contactChannels.id", "contactChannels.profileId", "contactChannels.profile")
             .containsExactly(ReadMemberEntities.withEmail());
@@ -113,7 +113,7 @@ class ITMemberRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a member name is changed, then the member is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
                 "profile.number", "profile.contactChannels.id", "profile.contactChannels.profileId",
                 "profile.contactChannels.profile")
@@ -138,7 +138,7 @@ class ITMemberRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a member exists and a contact method is removed, then the member is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
                 "profile.number", "contactChannels.id", "contactChannels.profileId", "contactChannels.profile")
             .containsExactly(ReadMemberEntities.withEmail());
@@ -160,7 +160,7 @@ class ITMemberRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("member")
+            .as("When a member exists, then the created member is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit", "memberNumber")
             .isEqualTo(Members.active());
@@ -184,7 +184,7 @@ class ITMemberRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When a member doesn't exist but the profile does, then the member is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
                 "profile.number", "profile.contactChannels.id", "profile.contactChannels.profileId",
                 "profile.contactChannels.profile")
@@ -212,15 +212,15 @@ class ITMemberRepositorySave {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(saved.memberNumber())
-                .as("member number")
+                .as("When an existing member is updated, then its member number is retained")
                 .isEqualTo(existing.memberNumber());
             softly.assertThat(saved.activated()
                 .memberNumber())
-                .as("activated member number")
+                .as("When an existing member is updated, then its member number is retained")
                 .isEqualTo(existing.memberNumber());
             softly.assertThat(saved.deactivated()
                 .memberNumber())
-                .as("deactivated member number")
+                .as("When an existing member is updated, then its member number is retained")
                 .isEqualTo(existing.memberNumber());
         });
     }
@@ -242,7 +242,7 @@ class ITMemberRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a member, then the member is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
                 "profile.number", "profile.contactChannels.id", "profile.contactChannels.profileId",
                 "profile.contactChannels.profile")
@@ -267,7 +267,7 @@ class ITMemberRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When the type is removed, then the member is not changed")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
                 "profile.number", "profile.contactChannels.id", "profile.contactChannels.profileId",
                 "profile.contactChannels.profile")
@@ -289,7 +289,7 @@ class ITMemberRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("member")
+            .as("When there is a member, then the created member is returned")
             .usingRecursiveComparison()
             .ignoringFields("memberNumber")
             .isEqualTo(Members.created());
@@ -313,7 +313,7 @@ class ITMemberRepositorySave {
             .get();
 
         Assertions.assertThat(profile)
-            .as("profile")
+            .as("When the member is persisted, then the profile types includes the member type")
             .extracting(ProfileEntity::getTypes)
             .asInstanceOf(InstanceOfAssertFactories.SET)
             .containsExactly(MemberEntityConstants.PROFILE_TYPE);
@@ -337,7 +337,7 @@ class ITMemberRepositorySave {
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("entities")
+            .as("When there is a member with contact method, then the member is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
                 "profile.number", "contactChannels.id", "contactChannels.profileId", "contactChannels.profile")
             .containsExactly(ReadMemberEntities.withEmail());

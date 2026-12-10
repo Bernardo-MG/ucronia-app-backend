@@ -34,7 +34,7 @@ class ITFictionBookRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When the fiction book exists, then it exists")
             .isTrue();
     }
 
@@ -48,7 +48,7 @@ class ITFictionBookRepositoryExists {
 
         // THEN
         Assertions.assertThat(exists)
-            .as("exists")
+            .as("When there is no data, then nothing exists")
             .isFalse();
     }
 

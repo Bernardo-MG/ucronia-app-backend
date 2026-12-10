@@ -39,7 +39,7 @@ class ITGameTableRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("game tables")
+            .as("When the game table exists, then it is deleted")
             .isLessThan(count);
     }
 
@@ -56,7 +56,7 @@ class ITGameTableRepositoryDelete {
 
         // THEN
         Assertions.assertThat(springRepository.count())
-            .as("game tables")
+            .as("When the game table doesn't exist, then nothing is removed")
             .isEqualTo(count);
     }
 

@@ -99,10 +99,10 @@ class TestKeyAssignmentControllerDeleteKeyAssignment {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(authorization.resource())
-                .as("Uses the key assignment resource for delete authorization")
+                .as("When deletion authorization is inspected, then the delete action is required")
                 .isEqualTo("KEY_ASSIGNMENT");
             softly.assertThat(authorization.action())
-                .as("Requires delete permission for key assignment deletion")
+                .as("When deletion authorization is inspected, then the delete action is required")
                 .isEqualTo(Actions.DELETE);
         });
     }

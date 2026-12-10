@@ -48,7 +48,7 @@ class TestActivityServiceGetOne {
 
         // THEN
         Assertions.assertThat(activity)
-            .as("activity")
+            .as("When there is data, then it is returned")
             .contains(Activities.singleDay());
     }
 

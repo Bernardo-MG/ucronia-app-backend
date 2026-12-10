@@ -102,12 +102,12 @@ class TestProfileServiceCreate {
 
         // THEN
         Assertions.assertThat(created)
-            .as("profile")
+            .as("When there is a valid profile, then the created profile is returned")
             .isEqualTo(Profiles.created());
     }
 
     @Test
-    @DisplayName("When there is a profile with a not existing profile method, then an exception is thrown")
+    @DisplayName("When there is a profile with a nonexistent profile method, then an exception is thrown")
     void testCreate_WithContactChannel_NotExisting() {
         final Profile          profile;
         final ThrowingCallable action;
@@ -122,7 +122,7 @@ class TestProfileServiceCreate {
 
         // THEN
         Assertions.assertThatThrownBy(action)
-            .as("When there is a profile with a not existing profile method, then an exception is thrown")
+            .as("When there is a profile with a nonexistent profile method, then an exception is thrown")
             .isInstanceOf(MissingContactMethodException.class);
     }
 

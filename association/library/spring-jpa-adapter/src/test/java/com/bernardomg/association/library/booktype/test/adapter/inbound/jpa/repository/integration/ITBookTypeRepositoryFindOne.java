@@ -36,7 +36,7 @@ class ITBookTypeRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(bookType)
-            .as("book type")
+            .as("When there is a book type, then it is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a book type, then it is returned")
                 .usingRecursiveComparison()
@@ -54,7 +54,7 @@ class ITBookTypeRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(bookType)
-            .as("book type")
+            .as("When there is no data, then nothing is returned")
             .isEmpty();
     }
 

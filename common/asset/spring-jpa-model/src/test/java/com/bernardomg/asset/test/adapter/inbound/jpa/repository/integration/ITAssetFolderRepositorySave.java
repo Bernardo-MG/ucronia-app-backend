@@ -40,7 +40,7 @@ class ITAssetFolderRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("file folders")
+            .as("When changing the name, then it is updated")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(AssettFolderEntities.nameChange());
     }
@@ -56,7 +56,7 @@ class ITAssetFolderRepositorySave {
 
         // THEN
         Assertions.assertThat(saved.parentNumber())
-            .as("parent number")
+            .as("When assigning a parent, then it is updated")
             .contains(AssetFolderConstants.PARENT_NUMBER);
     }
 
@@ -75,7 +75,7 @@ class ITAssetFolderRepositorySave {
 
         // THEN
         Assertions.assertThat(saved.parentNumber())
-            .as("parent number")
+            .as("When removing a parent, then it is updated")
             .isEmpty();
     }
 
@@ -87,7 +87,7 @@ class ITAssetFolderRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("file folders")
+            .as("When saving a new file folder, then it is persisted")
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(AssettFolderEntities.valid());
     }
@@ -102,7 +102,7 @@ class ITAssetFolderRepositorySave {
 
         // THEN
         Assertions.assertThat(saved)
-            .as("file folder")
+            .as("When saving a new file folder, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(AssetFolders.valid());

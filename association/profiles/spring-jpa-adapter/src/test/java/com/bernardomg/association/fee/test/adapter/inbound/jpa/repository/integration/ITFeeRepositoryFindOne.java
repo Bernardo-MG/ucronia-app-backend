@@ -46,7 +46,7 @@ class ITFeeRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(fee)
-            .as("fee")
+            .as("When there is two active members, then the alternative entity is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is two active members, then the alternative entity is returned")
                 .usingRecursiveComparison()
@@ -118,7 +118,7 @@ class ITFeeRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(fee)
-            .as("fee")
+            .as("When there is a fee, and a paid fee, then the related entity is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a fee, and a paid fee, then the related entity is returned")
                 .usingRecursiveComparison()
@@ -141,7 +141,7 @@ class ITFeeRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(fee)
-            .as("fee")
+            .as("When there is a fee, and two members with paid fees, then the first entity is returned")
             .hasValueSatisfying(actual -> Assertions.assertThat(actual)
                 .as("When there is a fee, and two members with paid fees, then the first entity is returned")
                 .usingRecursiveComparison()
