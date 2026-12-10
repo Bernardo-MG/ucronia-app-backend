@@ -25,7 +25,7 @@
 package com.bernardomg.association.transaction.usecase.service;
 
 import java.io.ByteArrayOutputStream;
-import java.util.Date;
+import java.time.ZoneId;
 import java.util.Objects;
 
 import org.apache.poi.ss.usermodel.Cell;
@@ -56,10 +56,13 @@ public final class ExcelPoiTransactionReportService implements TransactionReport
 
     private final TransactionRepository transactionRepository;
 
-    public ExcelPoiTransactionReportService(final TransactionRepository transactionRepo) {
+    private final ZoneId                zone;
+
+    public ExcelPoiTransactionReportService(final TransactionRepository transactionRepo, final ZoneId reportZone) {
         super();
 
         transactionRepository = Objects.requireNonNull(transactionRepo);
+        zone = Objects.requireNonNull(reportZone);
     }
 
     @Override
@@ -69,8 +72,6 @@ public final class ExcelPoiTransactionReportService implements TransactionReport
         final Sorting               sort;
 
         log.debug("Creating excel");
-
-        // TODO: how to test this?
 
         workbook = generateWorkbook();
 
@@ -160,7 +161,9 @@ public final class ExcelPoiTransactionReportService implements TransactionReport
             cell.setCellStyle(style);
 
             cell = row.createCell(1);
-            cell.setCellValue(Date.from(transaction.date()));
+            cell.setCellValue(transaction.date()
+                .atZone(zone)
+                .toLocalDate());
             cell.setCellStyle(dateStyle);
 
             cell = row.createCell(2);
