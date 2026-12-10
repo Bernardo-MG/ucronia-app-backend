@@ -24,7 +24,7 @@
 
 package com.bernardomg.association.fee.adapter.inbound.event;
 
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.Objects;
 
 import org.slf4j.Logger;
@@ -48,10 +48,13 @@ public final class RegisterFeesOnMonthStartEventListener implements EventListene
 
     private final FeeMaintenanceService feeMaintenanceService;
 
-    public RegisterFeesOnMonthStartEventListener(final FeeMaintenanceService service) {
+    private final ZoneId                zone;
+
+    public RegisterFeesOnMonthStartEventListener(final FeeMaintenanceService service, final ZoneId feeZone) {
         super();
 
         feeMaintenanceService = Objects.requireNonNull(service);
+        zone = Objects.requireNonNull(feeZone);
     }
 
     @Override
@@ -65,7 +68,7 @@ public final class RegisterFeesOnMonthStartEventListener implements EventListene
         // TODO: is this executed after updating member status?
         feeMaintenanceService.registerMonthFees(event.getMonth()
             .atDay(1)
-            .atStartOfDay(ZoneOffset.UTC)
+            .atStartOfDay(zone)
             .toInstant());
         log.debug("Registered fees at the start of {}", event.getMonth());
     }
