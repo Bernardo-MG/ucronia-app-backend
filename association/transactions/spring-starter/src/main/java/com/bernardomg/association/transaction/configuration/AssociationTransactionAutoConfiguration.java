@@ -24,6 +24,9 @@
 
 package com.bernardomg.association.transaction.configuration;
 
+import java.time.ZoneId;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -68,8 +71,9 @@ public class AssociationTransactionAutoConfiguration {
     }
 
     @Bean("transactionReportService")
-    public TransactionReportService getTransactionReportService(final TransactionRepository transactionRepository) {
-        return new ExcelPoiTransactionReportService(transactionRepository);
+    public TransactionReportService getTransactionReportService(final TransactionRepository transactionRepository,
+            @Value("${transaction.report.zone:Europe/Madrid}") final String zone) {
+        return new ExcelPoiTransactionReportService(transactionRepository, ZoneId.of(zone));
     }
 
     @Bean("transactionRepository")
