@@ -72,7 +72,7 @@ public class AssociationTransactionAutoConfiguration {
 
     @Bean("transactionReportService")
     public TransactionReportService getTransactionReportService(final TransactionRepository transactionRepository,
-            @Value("${transaction.report.zone:Europe/Madrid}") final String zone) {
+            @Value("${application.time-zone:Europe/Madrid}") final String zone) {
         return new ExcelPoiTransactionReportService(transactionRepository, ZoneId.of(zone));
     }
 
