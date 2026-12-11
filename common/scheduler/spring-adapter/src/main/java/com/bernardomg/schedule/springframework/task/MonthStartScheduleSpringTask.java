@@ -50,7 +50,7 @@ public class MonthStartScheduleSpringTask {
 
     private final EventEmitter  eventEmitter;
 
-    @Value("${scheduler.zone}")
+    @Value("${application.time-zone:Europe/Madrid}")
     private String              zone;
 
     public MonthStartScheduleSpringTask(final EventEmitter eventEmit) {
@@ -60,7 +60,7 @@ public class MonthStartScheduleSpringTask {
     }
 
     @Async
-    @Scheduled(cron = "@monthly", zone = "${scheduler.zone}")
+    @Scheduled(cron = "@monthly", zone = "${application.time-zone:Europe/Madrid}")
     public void monthStart() {
         final YearMonth month;
 

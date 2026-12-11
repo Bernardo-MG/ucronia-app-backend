@@ -5,6 +5,9 @@
 # Development options
 # debug: true
 
+application:
+  time-zone: Europe/Madrid
+
 spring:
   mvc:
     locale: es

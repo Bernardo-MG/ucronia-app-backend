@@ -56,8 +56,8 @@ services:
       - security.mail.from=security@somewhere.com
       - security.mail.activateUser.url=http://localhost:4200/users/activate
       - security.mail.passwordRecovery.url=http://localhost:4200/password/reset/
-      # Scheduler
-      - scheduler.zone=CET
+      # Application time zone
+      - application.timezone=Europe/Madrid
       # S3-compatible image storage
       - content.storage.endpoint=http://s3:9000
       - content.storage.region=eu-west-1

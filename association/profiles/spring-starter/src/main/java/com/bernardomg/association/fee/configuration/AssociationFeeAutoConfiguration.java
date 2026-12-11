@@ -24,6 +24,9 @@
 
 package com.bernardomg.association.fee.configuration;
 
+import java.time.ZoneId;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -132,9 +135,9 @@ public class AssociationFeeAutoConfiguration {
     }
 
     @Bean("registerFeesOnMonthStartEventListener")
-    public RegisterFeesOnMonthStartEventListener
-            getRegisterFeesOnMonthStartEventListener(final FeeMaintenanceService service) {
-        return new RegisterFeesOnMonthStartEventListener(service);
+    public RegisterFeesOnMonthStartEventListener getRegisterFeesOnMonthStartEventListener(
+            final FeeMaintenanceService service, @Value("${application.time-zone:Europe/Madrid}") final String zone) {
+        return new RegisterFeesOnMonthStartEventListener(service, ZoneId.of(zone));
     }
 
     @Bean("userSessionProvider")
