@@ -680,5 +680,10 @@
             Patched transaction report timezone.
          </action>
       </release>
+      <release version="0.7.19" date="2026-12-11" description="Automatic fees timezone">
+         <action dev="bmg" type="fix">
+            Patched timezone for automatic fees.
+         </action>
+      </release>
    </body>
 </document>
