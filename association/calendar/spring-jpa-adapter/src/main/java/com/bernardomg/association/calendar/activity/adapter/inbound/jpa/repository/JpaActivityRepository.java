@@ -211,8 +211,7 @@ public final class JpaActivityRepository implements ActivityRepository {
 
         setType(entity);
         setStatus(entity, CalendarStatus.PUBLISHED);
-        entity.setVisibility(calendarVisibilitySpringRepository.findByName(activity.visibility()
-            .name())
+        entity.setVisibility(calendarVisibilitySpringRepository.findByName(activity.visibility())
             .orElseThrow(() -> new IllegalStateException("Missing calendar visibility " + activity.visibility())));
 
         created = calendarInfoSpringRepository.save(entity);

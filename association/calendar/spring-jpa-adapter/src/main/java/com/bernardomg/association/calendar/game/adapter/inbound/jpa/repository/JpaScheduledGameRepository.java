@@ -211,8 +211,7 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
         setType(entity, scheduledGame.gameSessionType());
         setStatus(entity, scheduledGame.status());
 
-        visibility = calendarVisibilitySpringRepository.findByName(scheduledGame.visibility()
-            .name())
+        visibility = calendarVisibilitySpringRepository.findByName(scheduledGame.visibility())
             .orElseThrow(() -> new IllegalStateException("Missing calendar visibility " + scheduledGame.visibility()));
         entity.setVisibility(visibility);
         if (scheduledGame.table()
