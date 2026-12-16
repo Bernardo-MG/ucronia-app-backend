@@ -281,8 +281,14 @@ class ITActivityRepositorySave {
             .singleElement()
             .usingRecursiveComparison()
             .ignoringFields("id", "number", "calendarDates.id", "calendarDates.calendarInfo", "calendarDates.audit",
-                "types.id", "types.audit", "audit")
+                "types.id", "types.audit", "audit", "visibility")
             .isEqualTo(CalendarInfoEntities.titleChangePublished());
+
+        Assertions.assertThat(activities)
+            .singleElement()
+            .satisfies(entity -> Assertions.assertThat(entity.getVisibility()
+                .getName())
+                .isEqualTo(activity.visibility()));
     }
 
     @Test
