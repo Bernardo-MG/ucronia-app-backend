@@ -224,9 +224,16 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When changing the title, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
-                "types.audit", "audit")
-            .containsExactly(ScheduledGameEntities.titleChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit", "visibility")
+            .isEqualTo(ScheduledGameEntities.titleChange());
+
+        Assertions.assertThat(scheduledGames)
+            .singleElement()
+            .satisfies(entity -> Assertions.assertThat(entity.getVisibility()
+                .getName())
+                .isEqualTo(scheduledGame.visibility()));
     }
 
     @Test
