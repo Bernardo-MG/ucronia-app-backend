@@ -685,5 +685,7 @@
             Patched timezone for automatic fees.
          </action>
       </release>
+      <release version="1.0.0" date="2026-12-11" description="">
+      </release>
    </body>
 </document>
