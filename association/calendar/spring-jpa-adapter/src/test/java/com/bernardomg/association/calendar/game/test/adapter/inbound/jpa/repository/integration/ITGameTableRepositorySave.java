@@ -48,8 +48,10 @@ class ITGameTableRepositorySave {
 
         Assertions.assertThat(gameTables)
             .as("When changing the title, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
-            .containsExactly(GameTableEntities.nameChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number")
+            .isEqualTo(GameTableEntities.nameChange());
     }
 
     @Test
@@ -90,8 +92,10 @@ class ITGameTableRepositorySave {
 
         Assertions.assertThat(gameTables)
             .as("When creating a table, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number")
-            .containsExactly(GameTableEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number")
+            .isEqualTo(GameTableEntities.valid());
     }
 
     @Test

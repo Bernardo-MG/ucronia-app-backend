@@ -37,6 +37,23 @@ class TestActivityServiceUpdate {
     private DefaultActivityService service;
 
     @Test
+    @DisplayName("When updating an existing activity, then the activity is persisted")
+    void testUpdate_Existing_PersistedData() {
+        final Activity activity;
+
+        // GIVEN
+        activity = Activities.singleDay();
+
+        given(activityRepository.exists(ActivityConstants.NUMBER)).willReturn(true);
+
+        // WHEN
+        service.update(activity);
+
+        // THEN
+        verify(activityRepository).save(Activities.singleDay());
+    }
+
+    @Test
     @DisplayName("When the activity with a future date is provided, then it is persisted")
     void testUpdate_Future_PersistedData() {
         final Activity activity;
@@ -71,23 +88,6 @@ class TestActivityServiceUpdate {
         Assertions.assertThatThrownBy(action)
             .as("When there is a nonexistent entity, then an exception is thrown")
             .isInstanceOf(MissingActivityException.class);
-    }
-
-    @Test
-    @DisplayName("When there is a member with padded name, then the member is persisted")
-    void testUpdate_Padded_PersistedData() {
-        final Activity activity;
-
-        // GIVEN
-        activity = Activities.singleDay();
-
-        given(activityRepository.exists(ActivityConstants.NUMBER)).willReturn(true);
-
-        // WHEN
-        service.update(activity);
-
-        // THEN
-        verify(activityRepository).save(Activities.singleDay());
     }
 
     @Test

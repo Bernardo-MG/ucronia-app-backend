@@ -1,7 +1,6 @@
 
 package com.bernardomg.association.calendar.test.adapter.inbound.jpa.repository.integration;
 
-import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,41 +44,53 @@ class ITCalendarTypeRepositorySave {
             .orElseThrow();
 
         // THEN
-        Assertions.assertThat(created.audit()
-            .createdAt())
-            .isNotNull();
-        Assertions.assertThat(updated.audit()
-            .createdAt())
-            .isEqualTo(created.audit()
-                .createdAt());
-        Assertions.assertThat(updated.audit()
-            .createdBy())
-            .isEqualTo(created.audit()
-                .createdBy());
-        Assertions.assertThat(updated.audit()
-            .updatedAt())
-            .isNotNull();
-        Assertions.assertThat(updated.audit()
-            .updatedAt())
-            .isAfterOrEqualTo(created.audit()
-                .createdAt());
-        Assertions.assertThat(read.audit()
-            .createdAt())
-            .isEqualTo(created.audit()
-                .createdAt());
-        Assertions.assertThat(read.audit()
-            .createdBy())
-            .isEqualTo(created.audit()
-                .createdBy());
-        Assertions.assertThat(read.audit()
-            .updatedAt())
-            .isNotNull();
-        Assertions.assertThat(read.audit()
-            .updatedAt())
-            .isAfterOrEqualTo(created.audit()
-                .createdAt());
-        Assertions.assertThat(read.name())
-            .isEqualTo("Audit changed");
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(created.audit()
+                .createdAt())
+                .as("Creation timestamp is recorded")
+                .isNotNull();
+            softly.assertThat(updated.audit()
+                .createdAt())
+                .as("Creation timestamp is retained after updating")
+                .isEqualTo(created.audit()
+                    .createdAt());
+            softly.assertThat(updated.audit()
+                .createdBy())
+                .as("Creator is retained after updating")
+                .isEqualTo(created.audit()
+                    .createdBy());
+            softly.assertThat(updated.audit()
+                .updatedAt())
+                .as("Update timestamp is recorded")
+                .isNotNull();
+            softly.assertThat(updated.audit()
+                .updatedAt())
+                .as("Update timestamp is not before creation")
+                .isAfterOrEqualTo(created.audit()
+                    .createdAt());
+            softly.assertThat(read.audit()
+                .createdAt())
+                .as("Stored creation timestamp is retained")
+                .isEqualTo(created.audit()
+                    .createdAt());
+            softly.assertThat(read.audit()
+                .createdBy())
+                .as("Stored creator is retained")
+                .isEqualTo(created.audit()
+                    .createdBy());
+            softly.assertThat(read.audit()
+                .updatedAt())
+                .as("Stored update timestamp is recorded")
+                .isNotNull();
+            softly.assertThat(read.audit()
+                .updatedAt())
+                .as("Stored update timestamp is not before creation")
+                .isAfterOrEqualTo(created.audit()
+                    .createdAt());
+            softly.assertThat(read.name())
+                .as("Updated name is persisted")
+                .isEqualTo("Audit changed");
+        });
     }
 
     @Test

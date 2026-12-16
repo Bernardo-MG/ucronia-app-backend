@@ -47,8 +47,10 @@ class ITScheduledGameRepositoryFindAll {
             .as("When there is a single scheduled game, then it returns all the scheduled games")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(ScheduledGames.weeklyOneshot());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(ScheduledGames.weeklyOneshot());
     }
 
     @Test
@@ -93,8 +95,10 @@ class ITScheduledGameRepositoryFindAll {
             .as("When there is a single scheduled game with a table, then it returns all the scheduled games")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(ScheduledGames.withTable());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(ScheduledGames.withTable());
     }
 
 }

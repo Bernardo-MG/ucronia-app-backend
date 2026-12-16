@@ -63,12 +63,17 @@ class ITActivityRepositorySave {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(dates)
                 .as("When adding dates, then the new and unchanged dates are persisted")
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-                .containsExactlyInAnyOrderElementsOf(CalendarDateEntities.multipleDays());
+                .usingRecursiveComparison()
+                .ignoringFields("id", "audit", "calendarInfo")
+                .ignoringCollectionOrder()
+                .isEqualTo(CalendarDateEntities.multipleDays());
             softly.assertThat(dates)
                 .as("When adding dates, then the unchanged date is retained")
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-                .contains(CalendarDateEntities.valid());
+                .anySatisfy(actual -> Assertions.assertThat(actual)
+                    .as("The expected element is present")
+                    .usingRecursiveComparison()
+                    .ignoringFields("id", "audit", "calendarInfo")
+                    .isEqualTo(CalendarDateEntities.valid()));
             softly.assertThat(dates)
                 .as("When adding dates, then each date belongs to the activity")
                 .extracting(date -> date.getCalendarInfo()
@@ -92,8 +97,10 @@ class ITActivityRepositorySave {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(dates)
                 .as("When creating an activity, then each date belongs to the activity")
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-                .containsExactlyInAnyOrderElementsOf(CalendarDateEntities.multipleDays());
+                .usingRecursiveComparison()
+                .ignoringFields("id", "audit", "calendarInfo")
+                .ignoringCollectionOrder()
+                .isEqualTo(CalendarDateEntities.multipleDays());
             softly.assertThat(dates)
                 .as("When creating an activity, then each date belongs to the new activity")
                 .extracting(date -> date.getCalendarInfo()
@@ -119,9 +126,11 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When there is an activity with multiple days, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
-                "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "types.audit", "audit")
-            .containsExactly(CalendarInfoEntities.publishedWithMultipleDays());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "calendarDates.calendarInfo", "calendarDates.audit",
+                "types.id", "types.audit", "audit")
+            .isEqualTo(CalendarInfoEntities.publishedWithMultipleDays());
     }
 
     @Test
@@ -161,9 +170,11 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When there is a valid activity, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id",
-                "calendarDates.calendarInfo", "calendarDates.audit", "types.id", "types.audit", "audit")
-            .containsExactly(CalendarInfoEntities.published());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "calendarDates.calendarInfo", "calendarDates.audit",
+                "types.id", "types.audit", "audit")
+            .isEqualTo(CalendarInfoEntities.published());
     }
 
     @Test
@@ -181,8 +192,10 @@ class ITActivityRepositorySave {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(dates)
                 .as("When removing dates, then orphan dates are deleted and the unchanged date is retained")
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-                .containsExactly(CalendarDateEntities.valid());
+                .singleElement()
+                .usingRecursiveComparison()
+                .ignoringFields("id", "audit", "calendarInfo")
+                .isEqualTo(CalendarDateEntities.valid());
             softly.assertThat(dates)
                 .as("When removing dates, then remaining dates still belong to the activity")
                 .extracting(date -> date.getCalendarInfo()
@@ -206,8 +219,10 @@ class ITActivityRepositorySave {
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(dates)
                 .as("When changing only the title, then date IDs and audit information are retained")
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit", "calendarInfo")
-                .containsExactly(CalendarDateEntities.valid());
+                .singleElement()
+                .usingRecursiveComparison()
+                .ignoringFields("id", "audit", "calendarInfo")
+                .isEqualTo(CalendarDateEntities.valid());
             softly.assertThat(dates)
                 .as("When changing only the title, then dates remain associated with the activity")
                 .extracting(date -> date.getCalendarInfo()

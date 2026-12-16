@@ -48,9 +48,10 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a campaign is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
-                "types.audit", "audit")
-            .containsExactly(ScheduledGameEntities.weeklyCampaign());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit")
+            .isEqualTo(ScheduledGameEntities.weeklyCampaign());
     }
 
     @Test
@@ -92,9 +93,10 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a draft scheduled game is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
-                "types.audit", "audit")
-            .containsExactly(ScheduledGameEntities.draft());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit")
+            .isEqualTo(ScheduledGameEntities.draft());
     }
 
     @Test
@@ -136,9 +138,10 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a oneshot is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
-                "types.audit", "audit")
-            .containsExactly(ScheduledGameEntities.weeklyOneshot());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit")
+            .isEqualTo(ScheduledGameEntities.weeklyOneshot());
     }
 
     @Test
@@ -180,9 +183,10 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a published scheduled game is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
-                "types.audit", "audit")
-            .containsExactly(ScheduledGameEntities.published());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit")
+            .isEqualTo(ScheduledGameEntities.published());
     }
 
     @Test
@@ -276,9 +280,10 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When a scheduled game with a table is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
-                "table.id", "types.audit", "audit")
-            .containsExactly(ScheduledGameEntities.withTable());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "master.id", "master.number", "table.id", "types.audit", "audit")
+            .isEqualTo(ScheduledGameEntities.withTable());
     }
 
     @Test

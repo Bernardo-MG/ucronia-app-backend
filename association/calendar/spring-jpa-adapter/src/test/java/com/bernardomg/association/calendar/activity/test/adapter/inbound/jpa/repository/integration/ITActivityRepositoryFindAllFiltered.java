@@ -2,6 +2,7 @@
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Month;
+import java.util.List;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -49,9 +50,11 @@ class ITActivityRepositoryFindAllFiltered {
             .as("When there is a starting bound, then it returns activities ending on or after it")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactlyInAnyOrder(Activities.forNumberAndMonth(12L, Month.JANUARY),
-                Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY));
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .ignoringCollectionOrder()
+            .isEqualTo(List.of(Activities.forNumberAndMonth(12L, Month.JANUARY),
+                Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY)));
     }
 
     @Test
@@ -71,9 +74,11 @@ class ITActivityRepositoryFindAllFiltered {
             .as("When both bounds are provided, then it returns activities ending inside the interval")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactlyInAnyOrder(Activities.forNumberAndMonth(12L, Month.JANUARY),
-                Activities.forNumberAndMonth(13L, Month.JANUARY));
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .ignoringCollectionOrder()
+            .isEqualTo(List.of(Activities.forNumberAndMonth(12L, Month.JANUARY),
+                Activities.forNumberAndMonth(13L, Month.JANUARY)));
     }
 
     @Test
@@ -93,10 +98,12 @@ class ITActivityRepositoryFindAllFiltered {
             .as("When no bounds are applied, then all activities are returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactlyInAnyOrder(Activities.forNumberAndMonth(10L, Month.JANUARY),
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .ignoringCollectionOrder()
+            .isEqualTo(List.of(Activities.forNumberAndMonth(10L, Month.JANUARY),
                 Activities.forNumberAndMonth(11L, Month.JANUARY), Activities.forNumberAndMonth(12L, Month.JANUARY),
-                Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY));
+                Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY)));
     }
 
     @Test
@@ -135,9 +142,11 @@ class ITActivityRepositoryFindAllFiltered {
             .as("When there is an ending bound, then it returns activities entirely ended before it")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactlyInAnyOrder(Activities.forNumberAndMonth(10L, Month.JANUARY),
-                Activities.forNumberAndMonth(11L, Month.JANUARY));
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .ignoringCollectionOrder()
+            .isEqualTo(List.of(Activities.forNumberAndMonth(10L, Month.JANUARY),
+                Activities.forNumberAndMonth(11L, Month.JANUARY)));
     }
 
 }

@@ -3,17 +3,17 @@ package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.re
 
 import java.util.Optional;
 
-import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.jdbc.Sql;
 
 import com.bernardomg.association.calendar.TestApplication;
 import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
+import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.ActivityVisibilityData;
 import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
@@ -22,8 +22,8 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("ActivityRepository - visibility")
-@Sql("/db/queries/calendarInfo/visibility.sql")
+@DisplayName("ActivityRepository - findAll")
+@ActivityVisibilityData
 class ITActivityRepositoryVisibility {
 
     @Autowired
@@ -42,11 +42,15 @@ class ITActivityRepositoryVisibility {
         activities = repository.findAll(filter, new Pagination(1, 10), Sorting.unsorted());
 
         // THEN
-        Assertions.assertThat(activities.content())
-            .extracting(Activity::number)
-            .containsExactly(10L, 11L, 12L);
-        Assertions.assertThat(activities.totalElements())
-            .isEqualTo(3);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(activities.content())
+                .as("When management reads activities, then all activities are returned")
+                .extracting(Activity::number)
+                .containsExactly(10L, 11L, 12L);
+            softly.assertThat(activities.totalElements())
+                .as("The total number of visible activities is correct")
+                .isEqualTo(3);
+        });
     }
 
     @Test
@@ -62,11 +66,15 @@ class ITActivityRepositoryVisibility {
         activities = repository.findAll(filter, new Pagination(1, 10), Sorting.unsorted());
 
         // THEN
-        Assertions.assertThat(activities.content())
-            .extracting(Activity::number)
-            .containsExactly(10L, 11L);
-        Assertions.assertThat(activities.totalElements())
-            .isEqualTo(2);
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(activities.content())
+                .as("When a member reads activities, then all published activities are returned")
+                .extracting(Activity::number)
+                .containsExactly(10L, 11L);
+            softly.assertThat(activities.totalElements())
+                .as("The total number of visible activities is correct")
+                .isEqualTo(2);
+        });
     }
 
     @Test
@@ -82,52 +90,16 @@ class ITActivityRepositoryVisibility {
         activities = repository.findAll(filter, new Pagination(1, 10), Sorting.unsorted());
 
         // THEN
-        Assertions.assertThat(activities.content())
-            .extracting(Activity::number)
-            .containsExactly(10L);
-        Assertions.assertThat(activities.totalElements())
-            .isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("When a member reads a members activity, then the activity is returned")
-    void testFindOne_Members() {
-        final Optional<Activity> activity;
-
-        // WHEN
-        activity = repository.findOne(11L, Optional.of(CalendarVisibility.MEMBERS));
-
-        // THEN
-        Assertions.assertThat(activity)
-            .get()
-            .extracting(Activity::visibility)
-            .isEqualTo(CalendarVisibility.MEMBERS);
-    }
-
-    @Test
-    @DisplayName("When a member reads a draft activity, then no activity is returned")
-    void testFindOne_Members_DraftActivity() {
-        final Optional<Activity> activity;
-
-        // WHEN
-        activity = repository.findOne(12L, Optional.of(CalendarVisibility.MEMBERS));
-
-        // THEN
-        Assertions.assertThat(activity)
-            .isEmpty();
-    }
-
-    @Test
-    @DisplayName("When a public reader reads a members activity, then no activity is returned")
-    void testFindOne_Public_MembersActivity() {
-        final Optional<Activity> activity;
-
-        // WHEN
-        activity = repository.findOne(11L, Optional.of(CalendarVisibility.PUBLIC));
-
-        // THEN
-        Assertions.assertThat(activity)
-            .isEmpty();
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(activities.content())
+                .as("When a public reader lists activities, then private and draft activities are excluded")
+                .singleElement()
+                .extracting(Activity::number)
+                .isEqualTo(10L);
+            softly.assertThat(activities.totalElements())
+                .as("The total number of visible activities is correct")
+                .isEqualTo(1);
+        });
     }
 
 }

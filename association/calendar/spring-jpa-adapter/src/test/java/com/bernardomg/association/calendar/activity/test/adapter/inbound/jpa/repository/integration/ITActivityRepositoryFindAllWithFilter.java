@@ -3,6 +3,7 @@ package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.re
 
 import java.time.Month;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -61,8 +62,10 @@ class ITActivityRepositoryFindAllWithFilter {
             .as("When there is a single activity, then it returns all the activities")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.singleDay());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Activities.singleDay());
     }
 
     @Test
@@ -88,10 +91,11 @@ class ITActivityRepositoryFindAllWithFilter {
             .as("When there are multiple activities, then it returns all the activities")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(10L, Month.JANUARY),
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Activities.forNumberAndMonth(10L, Month.JANUARY),
                 Activities.forNumberAndMonth(11L, Month.JANUARY), Activities.forNumberAndMonth(12L, Month.JANUARY),
-                Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY));
+                Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY)));
     }
 
     @Test
@@ -117,10 +121,11 @@ class ITActivityRepositoryFindAllWithFilter {
             .as("When there are multiple activities out of order, then it returns all the activities ordered")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(10L, Month.JANUARY),
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Activities.forNumberAndMonth(10L, Month.JANUARY),
                 Activities.forNumberAndMonth(11L, Month.JANUARY), Activities.forNumberAndMonth(12L, Month.JANUARY),
-                Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY));
+                Activities.forNumberAndMonth(13L, Month.JANUARY), Activities.forNumberAndMonth(14L, Month.JANUARY)));
     }
 
     @Test
@@ -162,8 +167,10 @@ class ITActivityRepositoryFindAllWithFilter {
                 .as("When there is an existing activity having multiple days, then it is returned")
                 .extracting(Page::content)
                 .asInstanceOf(InstanceOfAssertFactories.LIST)
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-                .containsExactly(Activities.multipleDay());
+                .singleElement()
+                .usingRecursiveComparison()
+                .ignoringFields("audit")
+                .isEqualTo(Activities.multipleDay());
             Assertions.assertThat(activities.content())
                 .as("When there is an existing activity having multiple days, then it is returned")
                 .first()
@@ -212,8 +219,10 @@ class ITActivityRepositoryFindAllWithFilter {
                 .as("When there is an existing activity having multiple days out of order, then it is returned in order")
                 .extracting(Page::content)
                 .asInstanceOf(InstanceOfAssertFactories.LIST)
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-                .containsExactly(Activities.multipleDay());
+                .singleElement()
+                .usingRecursiveComparison()
+                .ignoringFields("audit")
+                .isEqualTo(Activities.multipleDay());
             Assertions.assertThat(activities.content())
                 .as("When there is an existing activity having multiple days out of order, then it is returned in order")
                 .first()

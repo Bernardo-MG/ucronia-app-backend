@@ -67,8 +67,10 @@ class ITActivityRepositoryFindAllWithFilterPagination extends AbstractPagination
             .as("When requesting pagination for the first page, then it returns the first page")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(10L, Month.JANUARY));
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Activities.forNumberAndMonth(10L, Month.JANUARY));
     }
 
     @Test
@@ -93,8 +95,10 @@ class ITActivityRepositoryFindAllWithFilterPagination extends AbstractPagination
             .as("When requesting pagination for the second page, then it returns the second page")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(11L, Month.JANUARY));
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Activities.forNumberAndMonth(11L, Month.JANUARY));
     }
 
 }

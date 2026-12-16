@@ -57,10 +57,11 @@ class ITActivityRepositoryFindAllWithFilterSort {
             .as("When sorting in ascending order by description, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(10, Month.JANUARY),
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Activities.forNumberAndMonth(10, Month.JANUARY),
                 Activities.forNumberAndMonth(11, Month.JANUARY), Activities.forNumberAndMonth(12, Month.JANUARY),
-                Activities.forNumberAndMonth(13, Month.JANUARY), Activities.forNumberAndMonth(14, Month.JANUARY));
+                Activities.forNumberAndMonth(13, Month.JANUARY), Activities.forNumberAndMonth(14, Month.JANUARY)));
     }
 
     @Test
@@ -85,10 +86,11 @@ class ITActivityRepositoryFindAllWithFilterSort {
             .as("When sorting in descending order by description, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(14, Month.JANUARY),
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Activities.forNumberAndMonth(14, Month.JANUARY),
                 Activities.forNumberAndMonth(13, Month.JANUARY), Activities.forNumberAndMonth(12, Month.JANUARY),
-                Activities.forNumberAndMonth(11, Month.JANUARY), Activities.forNumberAndMonth(10, Month.JANUARY));
+                Activities.forNumberAndMonth(11, Month.JANUARY), Activities.forNumberAndMonth(10, Month.JANUARY)));
     }
 
     @Test
@@ -157,10 +159,11 @@ class ITActivityRepositoryFindAllWithFilterSort {
             .as("When sorting in ascending order by title, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(10, Month.JANUARY),
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Activities.forNumberAndMonth(10, Month.JANUARY),
                 Activities.forNumberAndMonth(11, Month.JANUARY), Activities.forNumberAndMonth(12, Month.JANUARY),
-                Activities.forNumberAndMonth(13, Month.JANUARY), Activities.forNumberAndMonth(14, Month.JANUARY));
+                Activities.forNumberAndMonth(13, Month.JANUARY), Activities.forNumberAndMonth(14, Month.JANUARY)));
     }
 
     @Test
@@ -185,10 +188,11 @@ class ITActivityRepositoryFindAllWithFilterSort {
             .as("When sorting in descending order by title, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(14, Month.JANUARY),
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Activities.forNumberAndMonth(14, Month.JANUARY),
                 Activities.forNumberAndMonth(13, Month.JANUARY), Activities.forNumberAndMonth(12, Month.JANUARY),
-                Activities.forNumberAndMonth(11, Month.JANUARY), Activities.forNumberAndMonth(10, Month.JANUARY));
+                Activities.forNumberAndMonth(11, Month.JANUARY), Activities.forNumberAndMonth(10, Month.JANUARY)));
     }
 
 }

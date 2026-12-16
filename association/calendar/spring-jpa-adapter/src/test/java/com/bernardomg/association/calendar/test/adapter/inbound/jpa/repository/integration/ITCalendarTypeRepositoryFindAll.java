@@ -26,7 +26,7 @@ class ITCalendarTypeRepositoryFindAll {
     private CalendarTypeRepository repository;
 
     @Test
-    @DisplayName("When the default calendar types is provided, then all are returned")
+    @DisplayName("When listing default calendar types, then the activity type is returned")
     void testFindAll() {
         final Page<CalendarType> calendarTypes;
         final Pagination         pagination;
@@ -43,9 +43,12 @@ class ITCalendarTypeRepositoryFindAll {
         Assertions.assertThat(calendarTypes)
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When the default calendar types is provided, then all are returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .contains(CalendarTypes.activity());
+            .as("When listing default calendar types, then the activity type is returned")
+            .anySatisfy(actual -> Assertions.assertThat(actual)
+                .as("The expected element is present")
+                .usingRecursiveComparison()
+                .ignoringFields("audit")
+                .isEqualTo(CalendarTypes.activity()));
     }
 
     @Test
