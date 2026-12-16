@@ -4,8 +4,6 @@ package com.bernardomg.association.calendar.activity.adapter.outbound.rest.secur
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import java.util.Optional;
-
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,10 +18,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
-import com.bernardomg.association.member.domain.repository.MemberRepository;
-import com.bernardomg.association.profile.domain.model.Name;
-import com.bernardomg.association.security.account.usecase.AccountProfileService;
-import com.bernardomg.association.security.user.domain.model.UserProfile;
+import com.bernardomg.association.security.session.usecase.ActiveMemberInSessionProvider;
 import com.bernardomg.security.domain.permission.constant.Actions;
 import com.bernardomg.security.springframework.access.interceptor.ResourcePermissionEvaluator;
 
@@ -32,29 +27,22 @@ import com.bernardomg.security.springframework.access.interceptor.ResourcePermis
 class TestActivityVisibilityAuthorizer {
 
     @Mock
-    private AccountProfileService        accountProfileService;
+    private ActiveMemberInSessionProvider activeMemberProvider;
 
     @InjectMocks
-    private ActivityVisibilityAuthorizer authorizer;
+    private ActivityVisibilityAuthorizer  authorizer;
 
     @Mock
-    private MemberRepository             memberRepository;
+    private ResourcePermissionEvaluator   permissionEvaluator;
 
     @Mock
-    private ResourcePermissionEvaluator  permissionEvaluator;
-
-    @Mock
-    private AuthenticationTrustResolver  trustResolver;
+    private AuthenticationTrustResolver   trustResolver;
 
     private Authentication authenticate() {
         final Authentication authentication = new TestingAuthenticationToken("user", "password", "ROLE_USER");
         SecurityContextHolder.getContext()
             .setAuthentication(authentication);
         return authentication;
-    }
-
-    private UserProfile profile() {
-        return new UserProfile(Optional.empty(), 1L, new Name("First", "Last", Optional.empty()));
     }
 
     @AfterEach
@@ -66,8 +54,7 @@ class TestActivityVisibilityAuthorizer {
     @DisplayName("When the user is an active member, then member activities can be read")
     void testGetReadAccess_ActiveMember() {
         authenticate();
-        given(accountProfileService.getCurrentProfile()).willReturn(Optional.of(profile()));
-        given(memberRepository.isActive(1L)).willReturn(true);
+        given(activeMemberProvider.isActiveMember()).willReturn(true);
 
         Assertions.assertThat(authorizer.getReadAccess())
             .contains(CalendarVisibility.MEMBERS);
@@ -81,7 +68,7 @@ class TestActivityVisibilityAuthorizer {
 
         Assertions.assertThat(authorizer.getReadAccess())
             .contains(CalendarVisibility.PUBLIC);
-        verifyNoInteractions(accountProfileService, memberRepository, permissionEvaluator);
+        verifyNoInteractions(activeMemberProvider, permissionEvaluator);
     }
 
     @Test
@@ -92,15 +79,14 @@ class TestActivityVisibilityAuthorizer {
 
         Assertions.assertThat(authorizer.getReadAccess())
             .isEmpty();
-        verifyNoInteractions(accountProfileService, memberRepository);
+        verifyNoInteractions(activeMemberProvider);
     }
 
     @Test
     @DisplayName("When the user is not an active member, then only public activities can be read")
     void testGetReadAccess_InactiveMember() {
         authenticate();
-        given(accountProfileService.getCurrentProfile()).willReturn(Optional.of(profile()));
-        given(memberRepository.isActive(1L)).willReturn(false);
+        given(activeMemberProvider.isActiveMember()).willReturn(false);
 
         Assertions.assertThat(authorizer.getReadAccess())
             .contains(CalendarVisibility.PUBLIC);
@@ -113,18 +99,7 @@ class TestActivityVisibilityAuthorizer {
 
         Assertions.assertThat(authorizer.getReadAccess())
             .contains(CalendarVisibility.PUBLIC);
-        verifyNoInteractions(accountProfileService, memberRepository, permissionEvaluator, trustResolver);
-    }
-
-    @Test
-    @DisplayName("When the user has no profile, then only public activities can be read")
-    void testGetReadAccess_NoProfile() {
-        authenticate();
-        given(accountProfileService.getCurrentProfile()).willReturn(Optional.empty());
-
-        Assertions.assertThat(authorizer.getReadAccess())
-            .contains(CalendarVisibility.PUBLIC);
-        verifyNoInteractions(memberRepository);
+        verifyNoInteractions(activeMemberProvider, permissionEvaluator, trustResolver);
     }
 
 }

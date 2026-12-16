@@ -1,2 +1,3 @@
 com.bernardomg.association.security.account.configuration.AssociationSecurityUserAutoConfiguration
+com.bernardomg.association.security.session.configuration.AssociationSecuritySessionAutoConfiguration
 com.bernardomg.association.security.user.configuration.AssociationSecurityUserAutoConfiguration

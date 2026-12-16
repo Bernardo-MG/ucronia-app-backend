@@ -41,10 +41,6 @@
          <artifactId>association-calendar-usecase</artifactId>
       </dependency>
       <dependency>
-         <groupId>com.bernardomg.association.profile</groupId>
-         <artifactId>association-profile-domain</artifactId>
-      </dependency>
-      <dependency>
          <groupId>com.bernardomg.association.security</groupId>
          <artifactId>association-security-usecase</artifactId>
          <version>${project.version}</version>

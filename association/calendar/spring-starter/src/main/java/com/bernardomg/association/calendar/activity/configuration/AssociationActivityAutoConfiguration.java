@@ -39,8 +39,7 @@ import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.Calend
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarVisibilitySpringRepository;
-import com.bernardomg.association.member.domain.repository.MemberRepository;
-import com.bernardomg.association.security.account.usecase.AccountProfileService;
+import com.bernardomg.association.security.session.usecase.ActiveMemberInSessionProvider;
 import com.bernardomg.event.emitter.EventEmitter;
 import com.bernardomg.security.springframework.access.interceptor.ResourcePermissionEvaluator;
 import com.bernardomg.security.springframework.web.whitelist.WhitelistRoute;
@@ -66,10 +65,9 @@ public class AssociationActivityAutoConfiguration {
 
     @Bean("activityVisibilityAuthorizer")
     public ActivityVisibilityAuthorizer getActivityVisibilityAuthorizer(
-            final AccountProfileService accountProfileService, final MemberRepository memberRepository,
+            final ActiveMemberInSessionProvider activeMemberProvider,
             final ResourcePermissionEvaluator permissionEvaluator, final AuthenticationTrustResolver trustResolver) {
-        return new ActivityVisibilityAuthorizer(accountProfileService, memberRepository, permissionEvaluator,
-            trustResolver);
+        return new ActivityVisibilityAuthorizer(activeMemberProvider, permissionEvaluator, trustResolver);
     }
 
     @Bean("activityWhitelist")

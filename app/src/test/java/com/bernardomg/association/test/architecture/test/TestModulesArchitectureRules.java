@@ -43,6 +43,8 @@ class TestModulesArchitectureRules {
         .definedBy("com.bernardomg.association.security.user..")
         .layer("Account")
         .definedBy("com.bernardomg.association.security.account..")
+        .layer("Session")
+        .definedBy("com.bernardomg.association.security.session..")
 
         // Misc modules
         .layer("Settings")
@@ -73,7 +75,7 @@ class TestModulesArchitectureRules {
         .mayOnlyBeAccessedByLayers("Guests", "Sponsors", "Members", "Fees", "Library books", "Library configuration",
             "Users", "Account", "Keys")
         .whereLayer("Members")
-        .mayOnlyBeAccessedByLayers("Fees")
+        .mayOnlyBeAccessedByLayers("Fees", "Session")
         .whereLayer("Sponsors")
         .mayNotBeAccessedByAnyLayer()
         .whereLayer("Guests")
@@ -91,9 +93,11 @@ class TestModulesArchitectureRules {
 
         // Security modules
         .whereLayer("Users")
-        .mayOnlyBeAccessedByLayers("Fees", "Account")
+        .mayOnlyBeAccessedByLayers("Fees", "Account", "Session")
         .whereLayer("Account")
-        .mayNotBeAccessedByAnyLayer()
+        .mayOnlyBeAccessedByLayers("Session")
+        .whereLayer("Session")
+        .mayOnlyBeAccessedByLayers("Activity")
 
         // Misc modules
         .whereLayer("Settings")
