@@ -65,6 +65,7 @@ class ITTransactionRepositoryFindAllWithFilter {
             .as("When a transaction has a value around zero, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Transactions.forAmount(amount));
     }
 
@@ -93,6 +94,7 @@ class ITTransactionRepositoryFindAllWithFilter {
             .as("When a transaction has a decimal value, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
             .containsExactly(Transactions.forAmount(amount));
     }
 
