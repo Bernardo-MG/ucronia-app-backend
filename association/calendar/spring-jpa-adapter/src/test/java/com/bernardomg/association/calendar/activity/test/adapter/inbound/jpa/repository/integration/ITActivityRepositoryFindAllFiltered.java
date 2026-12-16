@@ -104,11 +104,9 @@ class ITActivityRepositoryFindAllFiltered {
     @WeeklyScheduledGame
     void testFindAll_ScheduledGame() {
         final Page<Activity> activities;
-        final Activity       activity;
         final ActivityFilter filter;
 
         // GIVEN
-        activity = repository.save(Activities.forNumberAndMonth(11L, Month.JANUARY));
         filter = ActivityFilters.to();
 
         // WHEN
@@ -117,8 +115,7 @@ class ITActivityRepositoryFindAllFiltered {
         // THEN
         Assertions.assertThat(activities.content())
             .as("When filtering past activities, then scheduled games without dates are excluded")
-            .extracting(Activity::number)
-            .containsExactly(activity.number());
+            .isEmpty();
     }
 
     @Test

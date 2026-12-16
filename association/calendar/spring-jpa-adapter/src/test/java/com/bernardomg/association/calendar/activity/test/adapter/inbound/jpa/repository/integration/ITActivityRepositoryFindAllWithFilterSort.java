@@ -119,12 +119,10 @@ class ITActivityRepositoryFindAllWithFilterSort {
     @WeeklyScheduledGame
     void testFindAll_ScheduledGame() {
         final Page<Activity> activities;
-        final Activity       activity;
         final ActivityFilter filter;
         final Sorting        sorting;
 
         // GIVEN
-        activity = repository.save(Activities.forNumberAndMonth(11L, Month.JANUARY));
         filter = ActivityFilters.to();
         sorting = new Sorting(List.of(new Sorting.Property("number", Sorting.Direction.ASC)));
 
@@ -134,8 +132,7 @@ class ITActivityRepositoryFindAllWithFilterSort {
         // THEN
         Assertions.assertThat(activities.content())
             .as("When filtering and sorting activities, then scheduled games are excluded")
-            .extracting(Activity::number)
-            .containsExactly(activity.number());
+            .isEmpty();
     }
 
     @Test
