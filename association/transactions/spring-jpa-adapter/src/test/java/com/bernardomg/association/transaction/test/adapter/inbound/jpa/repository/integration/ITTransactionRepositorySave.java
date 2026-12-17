@@ -1,6 +1,7 @@
 
 package com.bernardomg.association.transaction.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.assertj.core.api.Assertions;
@@ -159,6 +160,8 @@ class ITTransactionRepositorySave {
         // THEN
         Assertions.assertThat(created)
             .as("When the transaction value is changed, then it is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Transactions.positive());
     }
 
@@ -223,6 +226,36 @@ class ITTransactionRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("index")
             .isEqualTo(Transactions.positive());
+    }
+
+    @Test
+    @DisplayName("When updating, then the original creation audit is preserved")
+    @PositiveTransaction
+    void testSave_Existing_PreservesCreationAudit() {
+        final Instant     createdAt;
+        final Transaction saved;
+
+        // GIVEN
+        createdAt = springRepository.findAll()
+            .iterator()
+            .next()
+            .getAudit()
+            .getCreatedAt();
+        Assertions.assertThat(createdAt)
+            .isNotNull();
+
+        // WHEN
+        saved = repository.save(Transactions.decimal());
+
+        // THEN
+        Assertions.assertThat(saved.audit().createdAt())
+            .isEqualTo(createdAt);
+        Assertions.assertThat(springRepository.findAll()
+            .iterator()
+            .next()
+            .getAudit()
+            .getCreatedAt())
+            .isEqualTo(createdAt);
     }
 
 }

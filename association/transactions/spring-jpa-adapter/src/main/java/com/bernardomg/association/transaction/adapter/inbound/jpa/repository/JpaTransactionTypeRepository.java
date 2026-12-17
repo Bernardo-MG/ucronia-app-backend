@@ -128,13 +128,11 @@ public final class JpaTransactionTypeRepository implements TransactionTypeReposi
 
         log.debug("Saving transaction type {}", transactionType);
 
-        entity = TransactionTypeEntityMapper.toEntity(transactionType);
-
         existing = transactionTypeSpringRepository.findByNumber(transactionType.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
+            entity = TransactionTypeEntityMapper.toEntity(existing.get(), transactionType);
         } else {
+            entity = TransactionTypeEntityMapper.toEntity(transactionType);
             index = transactionTypeSpringRepository.findNextNumber();
             entity.setNumber(index);
         }

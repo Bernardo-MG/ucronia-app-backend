@@ -1,6 +1,8 @@
 
 package com.bernardomg.association.calendar.game.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Instant;
+
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -117,6 +119,65 @@ class ITScheduledGameRepositorySave {
     }
 
     @Test
+    @DisplayName("When updating, then the original creation audit is preserved")
+    @WeeklyScheduledGame
+    void testSave_Existing_PreservesCreationAudit() {
+        final Instant       createdAt;
+        final ScheduledGame saved;
+
+        // GIVEN
+        createdAt = springRepository.findAll()
+            .iterator()
+            .next()
+            .getAudit()
+            .getCreatedAt();
+        Assertions.assertThat(createdAt)
+            .isNotNull();
+
+        // WHEN
+        saved = repository.save(ScheduledGames.titleChange());
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .isEqualTo(createdAt);
+        Assertions.assertThat(springRepository.findAll()
+            .iterator()
+            .next()
+            .getAudit()
+            .getCreatedAt())
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When saving a game with unchanged recurrence, then recurrence evaluation is preserved")
+    @WeeklyScheduledGame
+    void testSave_Existing_RetainsRecurrenceEvaluation() {
+        final ScheduledGameEntity existing;
+        final Instant             evaluatedAt;
+
+        // GIVEN
+        evaluatedAt = Instant.parse("2025-01-01T00:00:00Z");
+        existing = springRepository.findAll()
+            .iterator()
+            .next();
+        existing.getRecurrence()
+            .setLastEvaluatedAt(evaluatedAt);
+        springRepository.saveAndFlush(existing);
+
+        // WHEN
+        repository.save(ScheduledGames.weeklyOneshotPublished());
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll()
+            .iterator()
+            .next()
+            .getRecurrence()
+            .getLastEvaluatedAt())
+            .isEqualTo(evaluatedAt);
+    }
+
+    @Test
     @DisplayName("When a oneshot is saved, then it is persisted")
     @ValidProfile
     void testSave_Oneshot_PersistedData() {
@@ -220,7 +281,8 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When changing the title, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
+                "audit")
             .containsExactly(ScheduledGameEntities.titleChange());
     }
 
@@ -241,7 +303,7 @@ class ITScheduledGameRepositorySave {
         Assertions.assertThat(created)
             .as("When changing the title, then the data is returned")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(ScheduledGames.titleChange());
     }
 

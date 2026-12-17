@@ -24,9 +24,13 @@
 
 package com.bernardomg.association.profile.adapter.inbound.jpa.model;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.bernardomg.association.profile.domain.model.ContactChannel;
 import com.bernardomg.association.profile.domain.model.Name;
@@ -61,11 +65,19 @@ public final class ProfileEntityMapper {
 
     public static final ProfileEntity toEntity(final Profile data,
             final Collection<ContactMethodEntity> contactMethods) {
-        final ProfileEntity                    entity;
-        final Collection<ContactChannelEntity> contactChannels;
+        final ProfileEntity entity;
 
         entity = new ProfileEntity();
         entity.setNumber(data.number());
+        entity.setTypes(new HashSet<>(data.types()));
+
+        return toEntity(entity, data, contactMethods);
+    }
+
+    public static final ProfileEntity toEntity(final ProfileEntity entity, final Profile data,
+            final Collection<ContactMethodEntity> contactMethods) {
+        final Collection<ContactChannelEntity> contactChannels;
+
         entity.setFirstName(data.name()
             .firstName());
         entity.setLastName(data.name()
@@ -85,17 +97,29 @@ public final class ProfileEntityMapper {
         contactChannels = data.contactChannels()
             .stream()
             .map(c -> toEntity(c, contactMethods))
-            .toList();
+            .collect(Collectors.toCollection(ArrayList::new));
         if (entity.getContactChannels() != null) {
+            // Keep unchanged contact channels, including their database identities.
             entity.getContactChannels()
-                .clear();
+                .removeIf(existing -> {
+                    final Iterator<ContactChannelEntity> iterator = contactChannels.iterator();
+                    while (iterator.hasNext()) {
+                        final ContactChannelEntity channel = iterator.next();
+                        if (Objects.equals(existing.getContactMethod()
+                            .getNumber(), channel.getContactMethod()
+                                .getNumber())
+                                && Objects.equals(existing.getDetail(), channel.getDetail())) {
+                            iterator.remove();
+                            return false;
+                        }
+                    }
+                    return true;
+                });
             entity.getContactChannels()
                 .addAll(contactChannels);
         } else {
             entity.setContactChannels(contactChannels);
         }
-
-        entity.setTypes(new HashSet<>(data.types()));
 
         return entity;
     }

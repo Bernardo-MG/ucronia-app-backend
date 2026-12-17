@@ -223,15 +223,11 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
         log.debug("Saving book {}", book);
 
-        entity = toEntity(book);
-
         existing = bookSpringRepository.findByNumber(book.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = toEntity(existing.get(), book);
         } else {
+            entity = toEntity(new GameBookEntity(), book);
             number = bookSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
@@ -283,7 +279,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
             BookLendingEntityMapper.toDomain(entity.getAudit()));
     }
 
-    private final GameBookEntity toEntity(final GameBook domain) {
+    private final GameBookEntity toEntity(final GameBookEntity entity, final GameBook domain) {
         final Collection<Long>            authorNumbers;
         final Collection<Long>            publisherNumbers;
         final Collection<Long>            donorNumbers;
@@ -292,7 +288,6 @@ public final class JpaGameBookRepository implements GameBookRepository {
         final Optional<GameSystemEntity>  gameSystem;
         final Collection<DonorEntity>     donors;
         final Collection<AuthorEntity>    authors;
-        final GameBookEntity              entity;
 
         // Book type
         if (domain.bookType()
@@ -342,8 +337,6 @@ public final class JpaGameBookRepository implements GameBookRepository {
             .toList();
         authors = authorSpringRepository.findAllByNumberIn(authorNumbers);
 
-        entity = new GameBookEntity();
-        entity.setNumber(domain.number());
         entity.setIsbn(domain.isbn());
         entity.setSupertitle(domain.title()
             .supertitle());
@@ -360,6 +353,8 @@ public final class JpaGameBookRepository implements GameBookRepository {
                 .get()
                 .date()
                 .orElse(null));
+        } else {
+            entity.setDonationDate(null);
         }
         entity.setBookType(bookType.orElse(null));
         entity.setGameSystem(gameSystem.orElse(null));

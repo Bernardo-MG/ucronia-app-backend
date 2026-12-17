@@ -49,6 +49,13 @@ public final class BookTypeEntityMapper {
         return entity;
     }
 
+    public static final BookTypeEntity toEntity(final BookTypeEntity entity, final BookType domain) {
+
+        entity.setName(domain.name());
+
+        return entity;
+    }
+
     private static final AuditUser toAuditDomain(final AuditUserEntity user) {
         final AuditUser auditUser;
 

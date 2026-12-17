@@ -162,6 +162,7 @@ public final class JpaBookLendingRepository implements BookLendingRepository {
     public final BookLending save(final BookLending lending) {
         final BookLendingEntity        toCreate;
         final BookLendingEntity        created;
+        final BookLendingEntity        entity;
         final BookLending              saved;
         final Optional<BookEntity>     bookEntity;
         final Optional<BorrowerEntity> borrower;
@@ -184,10 +185,11 @@ public final class JpaBookLendingRepository implements BookLendingRepository {
             id.setBookId(toCreate.getBookId());
             id.setBorrowerId(toCreate.getBorrowerId());
             id.setLendingDate(toCreate.getLendingDate());
-            bookLendingSpringRepository.findById(id)
-                .ifPresent(existing -> toCreate.setAudit(existing.getAudit()));
+            entity = bookLendingSpringRepository.findById(id)
+                .orElse(toCreate);
+            entity.setReturnDate(toCreate.getReturnDate());
 
-            created = bookLendingSpringRepository.save(toCreate);
+            created = bookLendingSpringRepository.save(entity);
             saved = BookLendingEntityMapper.toDomain(created, bookEntity.get());
 
             log.debug("Saved book lending {}", lending);

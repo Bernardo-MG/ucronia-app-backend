@@ -236,9 +236,7 @@ public final class JpaAssetRepository implements AssetRepository {
 
         existing = repository.findByTypeAndNumber(type, asset.number());
         if (existing.isPresent()) {
-            entity = AssetEntityMapper.toEntity(asset);
-            entity.setId(existing.get()
-                .getId());
+            entity = AssetEntityMapper.toEntity(existing.get(), asset);
         } else {
             number = repository.findNextNumber();
             toCreate = new Asset(type, number, asset.name(), asset.description(), asset.key(), asset.mediaType(),

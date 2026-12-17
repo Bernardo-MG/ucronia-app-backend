@@ -177,13 +177,11 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
 
         log.debug("Saving scheduled game {}", scheduledGame);
 
-        entity = ScheduledGameEntityMapper.toEntity(scheduledGame);
-
         existing = scheduledGameSpringRepository.findByNumber(scheduledGame.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
+            entity = ScheduledGameEntityMapper.toEntity(existing.get(), scheduledGame);
         } else {
+            entity = ScheduledGameEntityMapper.toEntity(scheduledGame);
             number = scheduledGameSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
@@ -202,8 +200,11 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
             .isPresent()) {
             setTable(entity, scheduledGame.table()
                 .get());
+        } else {
+            entity.setTable(null);
         }
-        if (entity.getRecurrence() != null) {
+        if ((entity.getRecurrence() != null) && (entity.getRecurrence()
+            .getStatus() == null)) {
             setRecurrenceStatus(entity.getRecurrence(), RecurrenceStatus.ACTIVE);
         }
 
@@ -274,6 +275,10 @@ public final class JpaScheduledGameRepository implements ScheduledGameRepository
             entity.setTypes(new HashSet<>());
         }
 
+        entity.getTypes()
+            .removeIf(type -> (type.getNumber() != typeNumber)
+                    && ((type.getNumber() == ScheduledGameEntityConstants.ONESHOT_TYPE)
+                            || (type.getNumber() == ScheduledGameEntityConstants.CAMPAIGN_TYPE)));
         entity.getTypes()
             .add(profileType);
     }

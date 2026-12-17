@@ -40,6 +40,11 @@ public final class GameTableEntityMapper {
 
         entity = new GameTableEntity();
         entity.setNumber(gameTable.number());
+
+        return toEntity(entity, gameTable);
+    }
+
+    public static final GameTableEntity toEntity(final GameTableEntity entity, final GameTable gameTable) {
         entity.setName(gameTable.name());
         entity.setDescription(gameTable.description());
 

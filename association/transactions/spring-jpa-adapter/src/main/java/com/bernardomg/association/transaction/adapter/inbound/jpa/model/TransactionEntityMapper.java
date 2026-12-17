@@ -65,6 +65,15 @@ public final class TransactionEntityMapper {
         return entity;
     }
 
+    public static final TransactionEntity toEntity(final TransactionEntity entity, final Transaction transaction) {
+
+        entity.setDescription(transaction.description());
+        entity.setDate(transaction.date());
+        entity.setAmount(transaction.amount());
+
+        return entity;
+    }
+
     private static final AuditUser toAuditDomain(final AuditUserEntity user) {
         final AuditUser auditUser;
 

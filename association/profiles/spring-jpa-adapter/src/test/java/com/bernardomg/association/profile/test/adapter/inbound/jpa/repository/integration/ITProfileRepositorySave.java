@@ -1,6 +1,8 @@
 
 package com.bernardomg.association.profile.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Instant;
+
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -94,6 +96,8 @@ class ITProfileRepositorySave {
         // THEN
         Assertions.assertThat(saved)
             .as("When a profile exists, then the created profile is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Profiles.firstNameChange());
     }
 
@@ -268,6 +272,64 @@ class ITProfileRepositorySave {
             .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id",
                 "contactChannels.profile", "contactChannels.contactMethod", "audit")
             .containsExactly(ProfileEntities.withTwoEmails());
+    }
+
+    @Test
+    @DisplayName("When updating, then the original creation audit is preserved")
+    @ValidProfile
+    void testSave_Existing_PreservesCreationAudit() {
+        final Instant createdAt;
+        final Profile saved;
+
+        // GIVEN
+        createdAt = springRepository.findAll()
+            .iterator()
+            .next()
+            .getAudit()
+            .getCreatedAt();
+        Assertions.assertThat(createdAt)
+            .isNotNull();
+
+        // WHEN
+        saved = repository.save(Profiles.firstNameChange());
+
+        // THEN
+        Assertions.assertThat(saved.audit().createdAt())
+            .isEqualTo(createdAt);
+        Assertions.assertThat(springRepository.findAll()
+            .iterator()
+            .next()
+            .getAudit()
+            .getCreatedAt())
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When updating a profile, then an unchanged contact channel keeps its identity")
+    @EmailContactMethod
+    @ProfileWithEmail
+    void testSave_Existing_RetainsContactChannel() {
+        final Long channelId;
+
+        // GIVEN
+        channelId = springRepository.findAll()
+            .iterator()
+            .next()
+            .getContactChannels()
+            .iterator()
+            .next()
+            .getId();
+
+        // WHEN
+        repository.save(Profiles.withEmail());
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll()
+            .iterator()
+            .next()
+            .getContactChannels())
+            .extracting(channel -> channel.getId())
+            .containsExactly(channelId);
     }
 
 }

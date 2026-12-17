@@ -92,15 +92,31 @@ public final class ScheduledGameEntityMapper {
         entity.setImage(scheduledGame.image());
         entity.setStart(scheduledGame.start());
 
-        if (scheduledGame.recurrence()
-            .isPresent()) {
-            recurrence = new CalendarInfoRecurrence();
-            recurrence.setInterval(scheduledGame.recurrence()
-                .get()
-                .interval());
-            recurrence.setUnit(scheduledGame.recurrence()
-                .get()
-                .unit());
+        recurrence = scheduledGame.recurrence()
+            .map(ScheduledGameEntityMapper::toEntity)
+            .orElse(null);
+        if (!recurrence.equals(entity.getRecurrence())) {
+            entity.setRecurrence(recurrence);
+        }
+
+        return entity;
+    }
+
+    public static final ScheduledGameEntity toEntity(final ScheduledGameEntity entity,
+            final ScheduledGame scheduledGame) {
+        final CalendarInfoRecurrence recurrence;
+
+        entity.setTitle(scheduledGame.title());
+        entity.setDescription(scheduledGame.description());
+        entity.setLocation(scheduledGame.location());
+        entity.setMaxPlayers(scheduledGame.maxPlayers());
+        entity.setImage(scheduledGame.image());
+        entity.setStart(scheduledGame.start());
+
+        recurrence = scheduledGame.recurrence()
+            .map(ScheduledGameEntityMapper::toEntity)
+            .orElse(null);
+        if (!recurrence.equals(entity.getRecurrence())) {
             entity.setRecurrence(recurrence);
         }
 
@@ -130,6 +146,16 @@ public final class ScheduledGameEntityMapper {
         }
 
         return auditDetails;
+    }
+
+    private static final CalendarInfoRecurrence toEntity(final Recurrence rec) {
+        final CalendarInfoRecurrence recurrence;
+
+        recurrence = new CalendarInfoRecurrence();
+        recurrence.setInterval(rec.interval());
+        recurrence.setUnit(rec.unit());
+
+        return recurrence;
     }
 
     private ScheduledGameEntityMapper() {

@@ -212,15 +212,11 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
         log.debug("Saving book {}", book);
 
-        entity = toEntity(book);
-
         existing = bookSpringRepository.findByNumber(book.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = toEntity(existing.get(), book);
         } else {
+            entity = toEntity(new FictionBookEntity(), book);
             number = bookSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
@@ -272,14 +268,13 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
             BookLendingEntityMapper.toDomain(entity.getAudit()));
     }
 
-    private final FictionBookEntity toEntity(final FictionBook domain) {
+    private final FictionBookEntity toEntity(final FictionBookEntity entity, final FictionBook domain) {
         final Collection<Long>            authorNumbers;
         final Collection<Long>            publisherNumbers;
         final Collection<Long>            donorNumbers;
         final Collection<PublisherEntity> publishers;
         final Collection<DonorEntity>     donors;
         final Collection<AuthorEntity>    authors;
-        final FictionBookEntity           entity;
 
         // Publishers
         publisherNumbers = domain.publishers()
@@ -309,8 +304,6 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
             .toList();
         authors = authorSpringRepository.findAllByNumberIn(authorNumbers);
 
-        entity = new FictionBookEntity();
-        entity.setNumber(domain.number());
         entity.setIsbn(domain.isbn());
         entity.setSupertitle(domain.title()
             .supertitle());
@@ -327,6 +320,8 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
                 .get()
                 .date()
                 .orElse(null));
+        } else {
+            entity.setDonationDate(null);
         }
         entity.setAuthors(authors);
         entity.setPublishers(publishers);

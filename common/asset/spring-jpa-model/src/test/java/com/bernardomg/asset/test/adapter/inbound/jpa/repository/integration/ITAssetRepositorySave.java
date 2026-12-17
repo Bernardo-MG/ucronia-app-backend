@@ -3,6 +3,8 @@ package com.bernardomg.asset.test.adapter.inbound.jpa.repository.integration;
 
 import static com.bernardomg.asset.domain.model.AssetType.FILE;
 
+import java.time.Instant;
+
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -70,6 +72,37 @@ class ITAssetRepositorySave {
     }
 
     @Test
+    @DisplayName("When updating, then the original creation audit is preserved")
+    @PublicFile
+    void testSave_Existing_PreservesCreationAudit() {
+        final Instant createdAt;
+        final Asset   saved;
+
+        // GIVEN
+        createdAt = springRepository.findAll()
+            .iterator()
+            .next()
+            .getAudit()
+            .getCreatedAt();
+        Assertions.assertThat(createdAt)
+            .isNotNull();
+
+        // WHEN
+        saved = repository.save(FILE, Assets.nameChange());
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .isEqualTo(createdAt);
+        Assertions.assertThat(springRepository.findAll()
+            .iterator()
+            .next()
+            .getAudit()
+            .getCreatedAt())
+            .isEqualTo(createdAt);
+    }
+
+    @Test
     @DisplayName("When saving, then an file is persisted")
     void testSave_Persisted() {
         // WHEN
@@ -97,4 +130,5 @@ class ITAssetRepositorySave {
             .ignoringFields("audit")
             .isEqualTo(Assets.publicAccess());
     }
+
 }

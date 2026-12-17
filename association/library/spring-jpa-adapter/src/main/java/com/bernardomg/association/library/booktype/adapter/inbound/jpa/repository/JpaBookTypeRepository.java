@@ -146,15 +146,11 @@ public final class JpaBookTypeRepository implements BookTypeRepository {
 
         log.debug("Saving book type {}", bookType);
 
-        entity = BookTypeEntityMapper.toEntity(bookType);
-
         existing = bookTypeSpringRepository.findByNumber(bookType.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = BookTypeEntityMapper.toEntity(existing.get(), bookType);
         } else {
+            entity = BookTypeEntityMapper.toEntity(bookType);
             number = bookTypeSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
