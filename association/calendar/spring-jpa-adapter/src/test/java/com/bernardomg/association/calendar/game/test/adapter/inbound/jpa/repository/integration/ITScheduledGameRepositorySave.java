@@ -2,6 +2,7 @@
 package com.bernardomg.association.calendar.game.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Instant;
+import java.util.Objects;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -119,33 +120,60 @@ class ITScheduledGameRepositorySave {
     }
 
     @Test
-    @DisplayName("When updating, then the original creation audit is preserved")
+    @DisplayName("When updating, then the original creation timestamp is preserved in the database")
     @WeeklyScheduledGame
-    void testSave_Existing_PreservesCreationAudit() {
-        final Instant       createdAt;
-        final ScheduledGame saved;
+    void testSave_Existing_PreservesCreationAudit_PersistedData() {
+        final ScheduledGame                 scheduledGame;
+        final ScheduledGameEntity           existing;
+        final Instant                       createdAt;
+        final Iterable<ScheduledGameEntity> scheduledGames;
 
         // GIVEN
-        createdAt = springRepository.findAll()
+        scheduledGame = ScheduledGames.titleChange();
+        existing = springRepository.findAll()
             .iterator()
-            .next()
-            .getAudit()
-            .getCreatedAt();
-        Assertions.assertThat(createdAt)
-            .isNotNull();
+            .next();
+        createdAt = Objects.requireNonNull(existing.getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
 
         // WHEN
-        saved = repository.save(ScheduledGames.titleChange());
+        repository.save(scheduledGame);
+
+        // THEN
+        scheduledGames = springRepository.findAll();
+
+        Assertions.assertThat(scheduledGames)
+            .as("When updating, then the original creation timestamp is preserved in the database")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getCreatedAt())
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When updating, then the original creation timestamp is returned")
+    @WeeklyScheduledGame
+    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
+        final ScheduledGame       scheduledGame;
+        final ScheduledGameEntity existing;
+        final Instant             createdAt;
+        final ScheduledGame       saved;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.titleChange();
+        existing = springRepository.findAll()
+            .iterator()
+            .next();
+        createdAt = Objects.requireNonNull(existing.getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
+
+        // WHEN
+        saved = repository.save(scheduledGame);
 
         // THEN
         Assertions.assertThat(saved.audit()
             .createdAt())
-            .isEqualTo(createdAt);
-        Assertions.assertThat(springRepository.findAll()
-            .iterator()
-            .next()
-            .getAudit()
-            .getCreatedAt())
+            .as("When updating, then the original creation timestamp is returned")
             .isEqualTo(createdAt);
     }
 
@@ -153,27 +181,25 @@ class ITScheduledGameRepositorySave {
     @DisplayName("When saving a game with unchanged recurrence, then recurrence evaluation is preserved")
     @WeeklyScheduledGame
     void testSave_Existing_RetainsRecurrenceEvaluation() {
-        final ScheduledGameEntity existing;
-        final Instant             evaluatedAt;
+        final ScheduledGame                 scheduledGame;
+        final Instant                       evaluatedAt;
+        final Iterable<ScheduledGameEntity> scheduledGames;
 
         // GIVEN
+        scheduledGame = ScheduledGames.weeklyOneshotPublished();
         evaluatedAt = Instant.parse("2025-01-01T00:00:00Z");
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        existing.getRecurrence()
-            .setLastEvaluatedAt(evaluatedAt);
-        springRepository.saveAndFlush(existing);
 
         // WHEN
-        repository.save(ScheduledGames.weeklyOneshotPublished());
+        repository.save(scheduledGame);
 
         // THEN
-        Assertions.assertThat(springRepository.findAll()
-            .iterator()
-            .next()
-            .getRecurrence()
-            .getLastEvaluatedAt())
+        scheduledGames = springRepository.findAll();
+
+        Assertions.assertThat(scheduledGames)
+            .as("When saving a game with unchanged recurrence, then recurrence evaluation is preserved")
+            .singleElement()
+            .extracting(entity -> entity.getRecurrence()
+                .getLastEvaluatedAt())
             .isEqualTo(evaluatedAt);
     }
 

@@ -2,9 +2,10 @@
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.Objects;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.iterable.ThrowingExtractor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,33 +34,60 @@ class ITActivityRepositorySave {
     private CalendarInfoSpringRepository springRepository;
 
     @Test
-    @DisplayName("When updating, then the original creation audit is preserved")
+    @DisplayName("When updating, then the original creation timestamp is preserved in the database")
     @SingleDayActivity
-    void testSave_Existing_PreservesCreationAudit() {
-        final Instant  createdAt;
-        final Activity saved;
+    void testSave_Existing_PreservesCreationAudit_PersistedData() {
+        final Activity                     activity;
+        final CalendarInfoEntity           existing;
+        final Instant                      createdAt;
+        final Iterable<CalendarInfoEntity> activities;
 
         // GIVEN
-        createdAt = springRepository.findAll()
+        activity = Activities.titleChange();
+        existing = springRepository.findAll()
             .iterator()
-            .next()
-            .getAudit()
-            .getCreatedAt();
-        Assertions.assertThat(createdAt)
-            .isNotNull();
+            .next();
+        createdAt = Objects.requireNonNull(existing.getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
 
         // WHEN
-        saved = repository.save(Activities.titleChange());
+        repository.save(activity);
+
+        // THEN
+        activities = springRepository.findAll();
+
+        Assertions.assertThat(activities)
+            .as("When updating, then the original creation timestamp is preserved in the database")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getCreatedAt())
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When updating, then the original creation timestamp is returned")
+    @SingleDayActivity
+    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
+        final Activity           activity;
+        final CalendarInfoEntity existing;
+        final Instant            createdAt;
+        final Activity           saved;
+
+        // GIVEN
+        activity = Activities.titleChange();
+        existing = springRepository.findAll()
+            .iterator()
+            .next();
+        createdAt = Objects.requireNonNull(existing.getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
+
+        // WHEN
+        saved = repository.save(activity);
 
         // THEN
         Assertions.assertThat(saved.audit()
             .createdAt())
-            .isEqualTo(createdAt);
-        Assertions.assertThat(springRepository.findAll()
-            .iterator()
-            .next()
-            .getAudit()
-            .getCreatedAt())
+            .as("When updating, then the original creation timestamp is returned")
             .isEqualTo(createdAt);
     }
 
@@ -172,27 +200,36 @@ class ITActivityRepositorySave {
     @DisplayName("When updating the activity title, then an unchanged date keeps its identity")
     @SingleDayActivity
     void testSave_TitleChange_RetainsDate() {
-        final Long dateId;
+        final Activity                       activity;
+        final CalendarInfoEntity             existing;
+        final Long                           dateId;
+        final CalendarInfoEntity             saved;
+        final Collection<CalendarDateEntity> dates;
 
         // GIVEN
-        dateId = springRepository.findAll()
+        activity = Activities.titleChange();
+        existing = springRepository.findAll()
             .iterator()
-            .next()
-            .getCalendarDates()
+            .next();
+        dateId = existing.getCalendarDates()
             .iterator()
             .next()
             .getId();
 
         // WHEN
-        repository.save(Activities.titleChange());
+        repository.save(activity);
 
         // THEN
-        Assertions.assertThat(springRepository.findAll()
+        saved = springRepository.findAll()
             .iterator()
-            .next()
-            .getCalendarDates())
-            .extracting((ThrowingExtractor<? super CalendarDateEntity, Long, RuntimeException>) CalendarDateEntity::getId)
-            .containsExactly(dateId);
+            .next();
+        dates = saved.getCalendarDates();
+
+        Assertions.assertThat(dates)
+            .as("When updating the activity title, then an unchanged date keeps its identity")
+            .singleElement()
+            .extracting(CalendarDateEntity::getId)
+            .isEqualTo(dateId);
     }
 
     @Test

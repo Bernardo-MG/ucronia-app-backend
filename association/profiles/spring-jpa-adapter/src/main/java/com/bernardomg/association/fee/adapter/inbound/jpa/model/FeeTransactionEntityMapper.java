@@ -45,7 +45,8 @@ public final class FeeTransactionEntityMapper {
         return toEntity(entity, transaction);
     }
 
-    public static final FeeTransactionEntity toEntity(final FeeTransactionEntity entity, final FeeTransaction transaction) {
+    public static final FeeTransactionEntity toEntity(final FeeTransactionEntity entity,
+            final FeeTransaction transaction) {
         entity.setDescription(transaction.description());
         entity.setDate(transaction.date());
         entity.setAmount(transaction.amount());

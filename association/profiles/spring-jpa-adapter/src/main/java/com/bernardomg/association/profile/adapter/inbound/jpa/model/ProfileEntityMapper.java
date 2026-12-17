@@ -106,9 +106,9 @@ public final class ProfileEntityMapper {
                     while (iterator.hasNext()) {
                         final ContactChannelEntity channel = iterator.next();
                         if (Objects.equals(existing.getContactMethod()
-                            .getNumber(), channel.getContactMethod()
-                                .getNumber())
-                                && Objects.equals(existing.getDetail(), channel.getDetail())) {
+                            .getNumber(),
+                            channel.getContactMethod()
+                                .getNumber()) && Objects.equals(existing.getDetail(), channel.getDetail())) {
                             iterator.remove();
                             return false;
                         }
