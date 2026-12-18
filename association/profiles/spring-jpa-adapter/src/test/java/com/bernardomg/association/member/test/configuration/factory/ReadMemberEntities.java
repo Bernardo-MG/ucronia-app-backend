@@ -8,9 +8,10 @@ import java.util.List;
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTypeEntity;
 import com.bernardomg.association.fee.test.configuration.factory.FeeConstants;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntityConstants;
-import com.bernardomg.association.member.adapter.inbound.jpa.model.ReadMemberContactChannelEntity;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.ReadMemberEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.test.configuration.factory.ProfileConstants;
+import com.bernardomg.association.profile.test.factory.ContactMethodEntities;
 
 public final class ReadMemberEntities {
 
@@ -135,12 +136,12 @@ public final class ReadMemberEntities {
     }
 
     public static final ReadMemberEntity withEmail() {
-        final ReadMemberEntity               entity;
-        final FeeTypeEntity                  feeType;
-        final ReadMemberContactChannelEntity contactChannelEntity;
+        final ReadMemberEntity     entity;
+        final FeeTypeEntity        feeType;
+        final ContactChannelEntity contactChannelEntity;
 
-        contactChannelEntity = new ReadMemberContactChannelEntity();
-        contactChannelEntity.setContactMethod(MemberContactMethodEntities.email());
+        contactChannelEntity = new ContactChannelEntity();
+        contactChannelEntity.setContactMethod(ContactMethodEntities.email());
         contactChannelEntity.setDetail(ProfileConstants.EMAIL);
 
         feeType = new FeeTypeEntity();
@@ -161,7 +162,6 @@ public final class ReadMemberEntities {
         entity.setAddress(MemberConstants.ADDRESS);
         entity.setComments(MemberConstants.COMMENTS);
 
-        contactChannelEntity.setProfile(entity);
         entity.setFeeType(feeType);
         entity.setActive(true);
         entity.setRenew(true);

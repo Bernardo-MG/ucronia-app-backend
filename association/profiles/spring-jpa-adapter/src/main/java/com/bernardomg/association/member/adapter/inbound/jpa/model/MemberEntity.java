@@ -12,6 +12,7 @@ import org.hibernate.type.SqlTypes;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTypeEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
 
 import jakarta.persistence.CascadeType;
@@ -41,59 +42,60 @@ public class MemberEntity implements Serializable {
      * Serialization ID.
      */
     @Transient
-    private static final long                      serialVersionUID = 1328776989450853491L;
+    private static final long                serialVersionUID = 1328776989450853491L;
 
     @Column(name = "active", table = "members", nullable = false)
-    private Boolean                                active;
+    private Boolean                          active;
 
     @Column(name = "address", table = "profiles")
-    private String                                 address;
+    private String                           address;
 
     @Embedded
-    private AuditMetadata                          audit            = new AuditMetadata();
+    private AuditMetadata                    audit            = new AuditMetadata();
 
     @Column(name = "birth_date", table = "profiles")
-    private Instant                                birthDate;
+    private Instant                          birthDate;
 
     @Column(name = "comments", table = "profiles")
-    private String                                 comments;
+    private String                           comments;
 
-    @OneToMany(mappedBy = "profile", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Collection<MemberContactChannelEntity> contactChannels;
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "profile_id", nullable = false)
+    private Collection<ContactChannelEntity> contactChannels;
 
     @OneToOne
     @JoinColumn(name = "fee_type_id", table = "members", referencedColumnName = "id")
-    private FeeTypeEntity                          feeType;
+    private FeeTypeEntity                    feeType;
 
     @Column(name = "first_name", table = "profiles", nullable = false)
-    private String                                 firstName;
+    private String                           firstName;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, unique = true)
-    private Long                                   id;
+    private Long                             id;
 
     @Column(name = "identifier", table = "profiles")
-    private String                                 identifier;
+    private String                           identifier;
 
     @Column(name = "last_name", table = "profiles")
-    private String                                 lastName;
+    private String                           lastName;
 
     @Column(name = "member_number", table = "members", unique = true)
-    private Long                                   memberNumber;
+    private Long                             memberNumber;
 
     @Column(name = "nickname", table = "profiles")
-    private String                                 nickname;
+    private String                           nickname;
 
     @Column(name = "number", table = "profiles")
-    private Long                                   number;
+    private Long                             number;
 
     @Column(name = "renew_membership", table = "members", nullable = false)
-    private Boolean                                renew;
+    private Boolean                          renew;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "types", table = "profiles")
-    private Set<String>                            types;
+    private Set<String>                      types;
 
     @Override
     public boolean equals(final Object obj) {
@@ -126,7 +128,7 @@ public class MemberEntity implements Serializable {
         return comments;
     }
 
-    public Collection<MemberContactChannelEntity> getContactChannels() {
+    public Collection<ContactChannelEntity> getContactChannels() {
         return contactChannels;
     }
 
@@ -195,7 +197,7 @@ public class MemberEntity implements Serializable {
         this.comments = comments;
     }
 
-    public void setContactChannels(final Collection<MemberContactChannelEntity> contactChannels) {
+    public void setContactChannels(final Collection<ContactChannelEntity> contactChannels) {
         this.contactChannels = contactChannels;
     }
 

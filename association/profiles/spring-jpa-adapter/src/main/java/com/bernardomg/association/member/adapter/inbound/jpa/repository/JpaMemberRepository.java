@@ -41,8 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTypeEntity;
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTypeEntityMapper;
 import com.bernardomg.association.fee.adapter.inbound.jpa.repository.FeeTypeSpringRepository;
+import com.bernardomg.association.fee.domain.exception.MissingFeeTypeException;
 import com.bernardomg.association.fee.domain.model.FeeType;
-import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberContactMethodEntity;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntity;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntityConstants;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntityMapper;
@@ -51,6 +51,8 @@ import com.bernardomg.association.member.adapter.inbound.jpa.specification.ReadM
 import com.bernardomg.association.member.domain.filter.MemberFilter;
 import com.bernardomg.association.member.domain.model.Member;
 import com.bernardomg.association.member.domain.repository.MemberRepository;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactMethodEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ContactMethodSpringRepository;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.domain.model.ContactChannel;
 import com.bernardomg.association.profile.domain.model.ContactMethod;
@@ -66,21 +68,21 @@ public final class JpaMemberRepository implements MemberRepository {
     /**
      * Logger for the class.
      */
-    private static final Logger                       log = LoggerFactory.getLogger(JpaMemberRepository.class);
+    private static final Logger                 log = LoggerFactory.getLogger(JpaMemberRepository.class);
 
-    private final FeeTypeSpringRepository             feeTypeSpringRepository;
+    private final FeeTypeSpringRepository       feeTypeSpringRepository;
 
-    private final MemberContactMethodSpringRepository memberContactMethodSpringRepository;
+    private final ContactMethodSpringRepository memberContactMethodSpringRepository;
 
-    private final MemberSpringRepository              memberSpringRepository;
+    private final MemberSpringRepository        memberSpringRepository;
 
-    private final ProfileSpringRepository             profileSpringRepository;
+    private final ProfileSpringRepository       profileSpringRepository;
 
-    private final ReadMemberSpringRepository          readMemberSpringRepository;
+    private final ReadMemberSpringRepository    readMemberSpringRepository;
 
     public JpaMemberRepository(final ReadMemberSpringRepository readMemberSpringRepo,
             final MemberSpringRepository memberSpringRepo,
-            final MemberContactMethodSpringRepository memberContactMethodSpringRepo,
+            final ContactMethodSpringRepository memberContactMethodSpringRepo,
             final FeeTypeSpringRepository feeTypeSpringRepo, final ProfileSpringRepository profileSpringRepo) {
         super();
 
@@ -304,7 +306,7 @@ public final class JpaMemberRepository implements MemberRepository {
         return new Sorting(properties);
     }
 
-    private final Collection<MemberContactMethodEntity> getContactMethods(final Member member) {
+    private final Collection<ContactMethodEntity> getContactMethods(final Member member) {
         final Collection<Long> contactMethodNumbers;
 
         contactMethodNumbers = member.contactChannels()
@@ -325,18 +327,20 @@ public final class JpaMemberRepository implements MemberRepository {
     }
 
     private final MemberEntity toEntity(final Member member, final Supplier<Long> number) {
-        final Optional<MemberEntity>                existing;
-        final MemberEntity                          entity;
-        final Collection<MemberContactMethodEntity> contactMethods;
-        final Optional<FeeTypeEntity>               feeType;
-        final Long                                  memberNumber;
-        final Long                                  profileNumber;
+        final Optional<MemberEntity>          existing;
+        final MemberEntity                    entity;
+        final Collection<ContactMethodEntity> contactMethods;
+        final FeeTypeEntity                   feeType;
+        final Long                            memberNumber;
+        final Long                            profileNumber;
 
         // Complete queries before changing a managed entity
         existing = memberSpringRepository.findByNumber(member.number());
         contactMethods = getContactMethods(member);
         feeType = feeTypeSpringRepository.findByNumber(member.feeType()
-            .number());
+            .number())
+            .orElseThrow(() -> new MissingFeeTypeException(member.feeType()
+                .number()));
         profileNumber = existing.map(MemberEntity::getNumber)
             .orElseGet(number);
 
@@ -354,7 +358,7 @@ public final class JpaMemberRepository implements MemberRepository {
             entity.setNumber(profileNumber);
         }
         entity.setMemberNumber(memberNumber);
-        entity.setFeeType(feeType.orElse(null));
+        entity.setFeeType(feeType);
 
         setType(entity);
 

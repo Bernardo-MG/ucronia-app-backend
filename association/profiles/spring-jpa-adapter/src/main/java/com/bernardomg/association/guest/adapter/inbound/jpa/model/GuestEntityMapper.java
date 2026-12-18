@@ -30,11 +30,10 @@ import java.util.HashSet;
 import java.util.Optional;
 
 import com.bernardomg.association.guest.domain.model.Guest;
-import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntityMapper;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactMethodEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.domain.model.ContactChannel;
-import com.bernardomg.association.profile.domain.model.ContactMethod;
 import com.bernardomg.association.profile.domain.model.Name;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditUserEntity;
@@ -61,7 +60,7 @@ public final class GuestEntityMapper {
         contactChannels = entity.getProfile()
             .getContactChannels()
             .stream()
-            .map(GuestEntityMapper::toDomain)
+            .map(ContactChannelEntityMapper::toDomain)
             .toList();
 
         audit = toDomain(entity.getProfile()
@@ -89,7 +88,7 @@ public final class GuestEntityMapper {
 
         contactChannels = entity.getContactChannels()
             .stream()
-            .map(GuestEntityMapper::toDomain)
+            .map(ContactChannelEntityMapper::toDomain)
             .toList();
 
         audit = new AuditDetails();
@@ -100,12 +99,14 @@ public final class GuestEntityMapper {
     }
 
     public static final GuestEntity toEntity(final Guest data, final Collection<ContactMethodEntity> contactMethods) {
-        final GuestEntity                      entity;
-        final ProfileEntity                    profile;
-        final Collection<ContactChannelEntity> contactChannels;
+        final GuestEntity   entity;
+        final ProfileEntity profile;
 
         profile = new ProfileEntity();
         profile.setNumber(data.number());
+
+        entity = new GuestEntity();
+        entity.setProfile(profile);
         profile.setFirstName(data.name()
             .firstName());
         profile.setLastName(data.name()
@@ -122,23 +123,11 @@ public final class GuestEntityMapper {
         profile.setComments(data.comments()
             .orElse(null));
 
-        contactChannels = data.contactChannels()
-            .stream()
-            .map(c -> toEntity(c, contactMethods))
-            .toList();
-        if (profile.getContactChannels() != null) {
-            profile.getContactChannels()
-                .clear();
-            profile.getContactChannels()
-                .addAll(contactChannels);
-        } else {
-            profile.setContactChannels(contactChannels);
-        }
+        profile.setContactChannels(ContactChannelEntityMapper.updateContactChannels(profile.getContactChannels(),
+            data.contactChannels(), contactMethods));
 
         profile.setTypes(new HashSet<>(data.types()));
 
-        entity = new GuestEntity();
-        entity.setProfile(profile);
         entity.setGames(new ArrayList<>(data.games()));
 
         return entity;
@@ -146,8 +135,7 @@ public final class GuestEntityMapper {
 
     public static final GuestEntity toEntity(final GuestEntity entity, final Guest data,
             final Collection<ContactMethodEntity> contactMethods) {
-        final ProfileEntity                    profile;
-        final Collection<ContactChannelEntity> contactChannels;
+        final ProfileEntity profile;
 
         profile = entity.getProfile();
         profile.setFirstName(data.name()
@@ -166,18 +154,8 @@ public final class GuestEntityMapper {
         profile.setComments(data.comments()
             .orElse(null));
 
-        contactChannels = data.contactChannels()
-            .stream()
-            .map(c -> toEntity(c, contactMethods))
-            .toList();
-        if (profile.getContactChannels() != null) {
-            profile.getContactChannels()
-                .clear();
-            profile.getContactChannels()
-                .addAll(contactChannels);
-        } else {
-            profile.setContactChannels(contactChannels);
-        }
+        profile.setContactChannels(ContactChannelEntityMapper.updateContactChannels(profile.getContactChannels(),
+            data.contactChannels(), contactMethods));
 
         profile.setTypes(new HashSet<>(data.types()));
 
@@ -209,35 +187,6 @@ public final class GuestEntityMapper {
         }
 
         return auditDetails;
-    }
-
-    private static final ContactChannel toDomain(final ContactChannelEntity entity) {
-        final ContactMethod method;
-
-        method = toDomain(entity.getContactMethod());
-        return new ContactChannel(method, entity.getDetail());
-    }
-
-    private static final ContactMethod toDomain(final ContactMethodEntity entity) {
-        return new ContactMethod(entity.getNumber(), entity.getName());
-    }
-
-    private static final ContactChannelEntity toEntity(final ContactChannel data,
-            final Collection<ContactMethodEntity> contactMethods) {
-        final ContactChannelEntity          entity;
-        final Optional<ContactMethodEntity> contactMethod;
-
-        contactMethod = contactMethods.stream()
-            .filter(m -> m.getNumber()
-                .equals(data.contactMethod()
-                    .number()))
-            .findFirst();
-
-        entity = new ContactChannelEntity();
-        entity.setContactMethod(contactMethod.get());
-        entity.setDetail(data.detail());
-
-        return entity;
     }
 
     private GuestEntityMapper() {

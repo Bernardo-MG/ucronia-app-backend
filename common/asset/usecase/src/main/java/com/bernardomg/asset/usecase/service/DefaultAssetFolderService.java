@@ -265,6 +265,8 @@ public final class DefaultAssetFolderService implements AssetFolderService {
         current = parentNumber;
 
         while (current != null) {
+            final Long number;
+
             if (Objects.equals(current, folderNumber) || !visited.add(current)) {
                 log.error("Asset folder {} can't be moved below folder {}", folderNumber, parentNumber);
                 throw new AssetFolderCantBeMovedException(folderNumber);
@@ -275,8 +277,9 @@ public final class DefaultAssetFolderService implements AssetFolderService {
                 throw new AssetFolderNotExistingException(current);
             }
 
-            current = folderRepository.findOne(current)
-                .orElseThrow()
+            number = current;
+            current = folderRepository.findOne(number)
+                .orElseThrow(() -> new AssetFolderNotExistingException(number))
                 .parentNumber()
                 .orElse(null);
         }

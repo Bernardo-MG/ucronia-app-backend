@@ -1,12 +1,15 @@
 
 package com.bernardomg.association.sponsor.test.adapter.inbound.jpa.repository.integration;
 
+import java.util.List;
+
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
@@ -26,8 +29,11 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("SponsorRepository - save")
+@DisplayName("JpaSponsorRepository - save")
 class ITSponsorRepositorySave {
+
+    @Autowired
+    private JdbcTemplate            jdbcTemplate;
 
     @Autowired
     private ProfileSpringRepository profileSpringRepository;
@@ -57,9 +63,11 @@ class ITSponsorRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a sponsor exists and a contact method is added, then the sponsor is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
-            .containsExactly(SponsorEntities.withEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.contactChannels.id", "profile.contactChannels.profileId",
+                "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(SponsorEntities.withEmail());
     }
 
     @Test
@@ -80,9 +88,11 @@ class ITSponsorRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a sponsor name is changed, then the sponsor is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
-            .containsExactly(SponsorEntities.firstNameChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.contactChannels.id", "profile.contactChannels.profileId",
+                "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(SponsorEntities.firstNameChange());
     }
 
     @Test
@@ -124,9 +134,44 @@ class ITSponsorRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a sponsor exists and a contact method is removed, then the sponsor is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
-            .containsExactly(SponsorEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.contactChannels.id", "profile.contactChannels.profileId",
+                "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(SponsorEntities.valid());
+    }
+
+    @Test
+    @DisplayName("When saving a sponsor with an unchanged contact channel, then its identity is preserved")
+    @SponsorWithEmail
+    void testSave_Existing_RetainsContactChannel() {
+        final Sponsor       sponsor;
+        final ProfileEntity existing;
+        final Long          channelId;
+        final List<Long>    channelIds;
+
+        // GIVEN
+        sponsor = Sponsors.withEmail();
+        existing = profileSpringRepository.findAll()
+            .iterator()
+            .next();
+        channelId = existing.getContactChannels()
+            .iterator()
+            .next()
+            .getId();
+
+        // WHEN
+        repository.save(sponsor);
+
+        // THEN
+        springRepository.flush();
+        channelIds = jdbcTemplate.queryForList("SELECT id FROM directory.contact_channels WHERE profile_id = ?",
+            Long.class, existing.getId());
+
+        Assertions.assertThat(channelIds)
+            .as("When saving a sponsor with an unchanged contact channel, then its identity is preserved")
+            .singleElement()
+            .isEqualTo(channelId);
     }
 
     @Test
@@ -147,9 +192,11 @@ class ITSponsorRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a sponsor doesn't exist but the profile does, then the sponsor is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
-            .containsExactly(SponsorEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.contactChannels.id", "profile.contactChannels.profileId",
+                "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(SponsorEntities.valid());
     }
 
     @Test
@@ -169,10 +216,11 @@ class ITSponsorRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When there is an sponsor, then the sponsor is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
-                "profile.audit")
-            .containsExactly(SponsorEntities.created());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(SponsorEntities.created());
     }
 
     @Test
@@ -192,10 +240,11 @@ class ITSponsorRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When the type is removed, then the sponsor is not changed")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
-                "profile.audit")
-            .containsExactly(SponsorEntities.created());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(SponsorEntities.created());
     }
 
     @Test
@@ -257,10 +306,11 @@ class ITSponsorRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When there is an sponsor with contact method, then the sponsor is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
-                "profile.audit")
-            .containsExactly(SponsorEntities.createdWithEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(SponsorEntities.createdWithEmail());
     }
 
 }

@@ -24,6 +24,14 @@
 
 package com.bernardomg.association.profile.adapter.inbound.jpa.model;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import com.bernardomg.association.profile.domain.exception.MissingContactMethodException;
 import com.bernardomg.association.profile.domain.model.ContactChannel;
 import com.bernardomg.association.profile.domain.model.ContactMethod;
 
@@ -32,11 +40,59 @@ import com.bernardomg.association.profile.domain.model.ContactMethod;
  */
 public final class ContactChannelEntityMapper {
 
+    private record ContactChannelKey(Long methodNumber, String detail) {
+
+    }
+
     public static final ContactChannel toDomain(final ContactChannelEntity entity) {
         final ContactMethod method;
 
         method = ContactMethodEntityMapper.toDomain(entity.getContactMethod());
         return new ContactChannel(method, entity.getDetail());
+    }
+
+    public static final Collection<ContactChannelEntity> updateContactChannels(
+            final Collection<ContactChannelEntity> existing, final Collection<ContactChannel> channels,
+            final Collection<ContactMethodEntity> contactMethods) {
+        final Collection<ContactChannelEntity> result;
+        final List<ContactChannelKey>          pending;
+        final Map<Long, ContactMethodEntity>   methods;
+
+        methods = contactMethods.stream()
+            .collect(Collectors.toMap(ContactMethodEntity::getNumber, Function.identity()));
+
+        // Validate every requested method before modifying the managed collection.
+        pending = channels.stream()
+            .map(channel -> new ContactChannelKey(channel.contactMethod()
+                .number(), channel.detail()))
+            .collect(Collectors.toCollection(ArrayList::new));
+
+        pending.stream()
+            .map(ContactChannelKey::methodNumber)
+            .filter(number -> !methods.containsKey(number))
+            .findFirst()
+            .ifPresent(number -> {
+                throw new MissingContactMethodException(number);
+            });
+
+        result = existing == null ? new ArrayList<>() : existing;
+        result.removeIf(channel -> !pending.remove(new ContactChannelKey(channel.getContactMethod()
+            .getNumber(), channel.getDetail())));
+        result.addAll(pending.stream()
+            .map(key -> toEntity(key, methods.get(key.methodNumber())))
+            .toList());
+
+        return result;
+    }
+
+    private static final ContactChannelEntity toEntity(final ContactChannelKey key, final ContactMethodEntity method) {
+        final ContactChannelEntity entity;
+
+        entity = new ContactChannelEntity();
+        entity.setContactMethod(method);
+        entity.setDetail(key.detail());
+
+        return entity;
     }
 
     private ContactChannelEntityMapper() {

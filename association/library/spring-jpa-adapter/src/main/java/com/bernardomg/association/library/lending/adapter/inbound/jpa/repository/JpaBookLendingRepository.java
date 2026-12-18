@@ -35,10 +35,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.BookEntity;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.repository.BookSpringRepository;
+import com.bernardomg.association.library.book.domain.exception.MissingBookException;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.BookLendingEntity;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.BookLendingEntityMapper;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.BookLendingId;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.BorrowerEntity;
+import com.bernardomg.association.library.lending.domain.exception.MissingBorrowerException;
 import com.bernardomg.association.library.lending.domain.model.BookLending;
 import com.bernardomg.association.library.lending.domain.repository.BookLendingRepository;
 import com.bernardomg.pagination.domain.Page;
@@ -160,43 +162,39 @@ public final class JpaBookLendingRepository implements BookLendingRepository {
 
     @Override
     public final BookLending save(final BookLending lending) {
-        final BookLendingEntity        toCreate;
-        final BookLendingEntity        created;
-        final BookLendingEntity        entity;
-        final BookLending              saved;
-        final Optional<BookEntity>     bookEntity;
-        final Optional<BorrowerEntity> borrower;
+        final BookLendingEntity toCreate;
+        final BookLendingEntity created;
+        final BookLendingEntity entity;
+        final BookLending       saved;
+        final BookEntity        bookEntity;
+        final BorrowerEntity    borrower;
+        final BookLendingId     id;
 
         log.debug("Saving book lending {}", lending);
 
         bookEntity = bookSpringRepository.findByNumber(lending.book()
-            .number());
+            .number())
+            .orElseThrow(() -> new MissingBookException(lending.book()
+                .number()));
+        borrower = borrowerSpringRepository.getByNumber(lending.borrower())
+            .orElseThrow(() -> new MissingBorrowerException(lending.borrower()));
 
-        borrower = borrowerSpringRepository.getByNumber(lending.borrower());
+        toCreate = BookLendingEntityMapper.toEntity(lending, bookEntity);
+        toCreate.setBorrowerId(borrower.getId());
+        toCreate.setBorrower(borrower);
 
-        if ((bookEntity.isPresent()) && (borrower.isPresent())) {
-            toCreate = BookLendingEntityMapper.toEntity(lending, bookEntity.get());
+        id = new BookLendingId();
+        id.setBookId(toCreate.getBookId());
+        id.setBorrowerId(toCreate.getBorrowerId());
+        id.setLendingDate(toCreate.getLendingDate());
+        entity = bookLendingSpringRepository.findById(id)
+            .orElse(toCreate);
+        entity.setReturnDate(toCreate.getReturnDate());
 
-            toCreate.setBorrowerId(borrower.get()
-                .getId());
-            toCreate.setBorrower(borrower.get());
+        created = bookLendingSpringRepository.save(entity);
+        saved = BookLendingEntityMapper.toDomain(created, bookEntity);
 
-            final BookLendingId id = new BookLendingId();
-            id.setBookId(toCreate.getBookId());
-            id.setBorrowerId(toCreate.getBorrowerId());
-            id.setLendingDate(toCreate.getLendingDate());
-            entity = bookLendingSpringRepository.findById(id)
-                .orElse(toCreate);
-            entity.setReturnDate(toCreate.getReturnDate());
-
-            created = bookLendingSpringRepository.save(entity);
-            saved = BookLendingEntityMapper.toDomain(created, bookEntity.get());
-
-            log.debug("Saved book lending {}", lending);
-        } else {
-            log.debug("Couldn't save book lending {}", lending);
-            saved = null;
-        }
+        log.debug("Saved book lending {}", lending);
 
         return saved;
     }

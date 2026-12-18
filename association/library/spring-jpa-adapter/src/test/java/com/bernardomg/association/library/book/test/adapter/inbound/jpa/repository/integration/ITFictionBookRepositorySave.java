@@ -2,6 +2,7 @@
 package com.bernardomg.association.library.book.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,21 +10,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.library.TestApplication;
+import com.bernardomg.association.library.author.domain.exception.MissingAuthorException;
 import com.bernardomg.association.library.author.test.configuration.data.annotation.ValidAuthor;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.repository.FictionBookSpringRepository;
+import com.bernardomg.association.library.book.domain.exception.MissingDonorException;
 import com.bernardomg.association.library.book.domain.model.FictionBook;
 import com.bernardomg.association.library.book.domain.repository.FictionBookRepository;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.FullFictionBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.MinimalFictionBook;
 import com.bernardomg.association.library.book.test.configuration.factory.FictionBookEntities;
 import com.bernardomg.association.library.book.test.configuration.factory.FictionBooks;
+import com.bernardomg.association.library.publisher.domain.exception.MissingPublisherException;
 import com.bernardomg.association.library.publisher.test.configuration.data.annotation.ValidPublisher;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("FictionBookRepository - save")
+@DisplayName("JpaFictionBookRepository - save")
 class ITFictionBookRepositorySave {
 
     @Autowired
@@ -220,47 +224,6 @@ class ITFictionBookRepositorySave {
     }
 
     @Test
-    @DisplayName("When related entities are missing, then the book's relationships are not persisted")
-    void testSave_Full_MissingData_Persisted() {
-        final FictionBook book;
-
-        // GIVEN
-        book = FictionBooks.full();
-
-        // WHEN
-        repository.save(book);
-
-        // THEN
-        Assertions.assertThat(springRepository.findAll())
-            .as("When related entities are missing, then the book's relationships are not persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id",
-                    "audit")
-                .build())
-            .containsExactly(FictionBookEntities.noRelationships());
-    }
-
-    @Test
-    @DisplayName("When related entities are missing, then the returned book has no relationships")
-    void testSave_Full_MissingData_Returned() {
-        final FictionBook book;
-        final FictionBook created;
-
-        // GIVEN
-        book = FictionBooks.full();
-
-        // WHEN
-        created = repository.save(book);
-
-        // THEN
-        Assertions.assertThat(created)
-            .as("When related entities are missing, then the returned book has no relationships")
-            .usingRecursiveComparison()
-            .ignoringFields("audit")
-            .isEqualTo(FictionBooks.noRelationships());
-    }
-
-    @Test
     @DisplayName("When a fiction book with relationships is saved, then its relationships are persisted")
     @ValidProfile
     @ValidAuthor
@@ -434,6 +397,66 @@ class ITFictionBookRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(FictionBooks.minimal());
+    }
+
+    @Test
+    @DisplayName("When the author is missing, then saving fails")
+    @ValidProfile
+    @ValidPublisher
+    void testSave_MissingAuthor() {
+        final FictionBook      book;
+        final ThrowingCallable action;
+
+        // GIVEN
+        book = FictionBooks.full();
+
+        // WHEN
+        action = () -> repository.save(book);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing author is reported")
+            .isInstanceOf(MissingAuthorException.class);
+    }
+
+    @Test
+    @DisplayName("When the donor is missing, then saving fails")
+    @ValidAuthor
+    @ValidPublisher
+    void testSave_MissingDonor() {
+        final FictionBook      book;
+        final ThrowingCallable action;
+
+        // GIVEN
+        book = FictionBooks.full();
+
+        // WHEN
+        action = () -> repository.save(book);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing donor is reported")
+            .isInstanceOf(MissingDonorException.class);
+    }
+
+    @Test
+    @DisplayName("When the publisher is missing, then saving fails")
+    @ValidProfile
+    @ValidAuthor
+    void testSave_MissingPublisher() {
+        final FictionBook      book;
+        final ThrowingCallable action;
+
+        // GIVEN
+        book = FictionBooks.full();
+
+        // WHEN
+        action = () -> repository.save(book);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing publisher is reported")
+            .isInstanceOf(MissingPublisherException.class);
     }
 
 }

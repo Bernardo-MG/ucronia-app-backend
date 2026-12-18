@@ -29,6 +29,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.member.domain.repository.MemberContactMethodRepository;
+import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ContactMethodSpringRepository;
 
 @Transactional
 public final class JpaMemberContactMethodRepository implements MemberContactMethodRepository {
@@ -36,12 +37,11 @@ public final class JpaMemberContactMethodRepository implements MemberContactMeth
     /**
      * Logger for the class.
      */
-    private static final Logger                       log = LoggerFactory
-        .getLogger(JpaMemberContactMethodRepository.class);
+    private static final Logger                 log = LoggerFactory.getLogger(JpaMemberContactMethodRepository.class);
 
-    private final MemberContactMethodSpringRepository contactMethodSpringRepository;
+    private final ContactMethodSpringRepository contactMethodSpringRepository;
 
-    public JpaMemberContactMethodRepository(final MemberContactMethodSpringRepository ContactMethodSpringRepository) {
+    public JpaMemberContactMethodRepository(final ContactMethodSpringRepository ContactMethodSpringRepository) {
         super();
 
         contactMethodSpringRepository = ContactMethodSpringRepository;

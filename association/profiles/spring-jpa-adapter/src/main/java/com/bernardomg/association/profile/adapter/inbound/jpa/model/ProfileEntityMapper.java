@@ -24,13 +24,9 @@
 
 package com.bernardomg.association.profile.adapter.inbound.jpa.model;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import com.bernardomg.association.profile.domain.model.ContactChannel;
 import com.bernardomg.association.profile.domain.model.Name;
@@ -76,8 +72,6 @@ public final class ProfileEntityMapper {
 
     public static final ProfileEntity toEntity(final ProfileEntity entity, final Profile data,
             final Collection<ContactMethodEntity> contactMethods) {
-        final Collection<ContactChannelEntity> contactChannels;
-
         entity.setFirstName(data.name()
             .firstName());
         entity.setLastName(data.name()
@@ -94,32 +88,8 @@ public final class ProfileEntityMapper {
         entity.setComments(data.comments()
             .orElse(null));
 
-        contactChannels = data.contactChannels()
-            .stream()
-            .map(c -> toEntity(c, contactMethods))
-            .collect(Collectors.toCollection(ArrayList::new));
-        if (entity.getContactChannels() != null) {
-            // Keep unchanged contact channels, including their database identities.
-            entity.getContactChannels()
-                .removeIf(existing -> {
-                    final Iterator<ContactChannelEntity> iterator = contactChannels.iterator();
-                    while (iterator.hasNext()) {
-                        final ContactChannelEntity channel = iterator.next();
-                        if (Objects.equals(existing.getContactMethod()
-                            .getNumber(),
-                            channel.getContactMethod()
-                                .getNumber()) && Objects.equals(existing.getDetail(), channel.getDetail())) {
-                            iterator.remove();
-                            return false;
-                        }
-                    }
-                    return true;
-                });
-            entity.getContactChannels()
-                .addAll(contactChannels);
-        } else {
-            entity.setContactChannels(contactChannels);
-        }
+        entity.setContactChannels(ContactChannelEntityMapper.updateContactChannels(entity.getContactChannels(),
+            data.contactChannels(), contactMethods));
 
         return entity;
     }
@@ -147,24 +117,6 @@ public final class ProfileEntityMapper {
         }
 
         return auditDetails;
-    }
-
-    private static final ContactChannelEntity toEntity(final ContactChannel data,
-            final Collection<ContactMethodEntity> contactMethods) {
-        final ContactChannelEntity          entity;
-        final Optional<ContactMethodEntity> contactMethod;
-
-        contactMethod = contactMethods.stream()
-            .filter(m -> m.getNumber()
-                .equals(data.contactMethod()
-                    .number()))
-            .findFirst();
-
-        entity = new ContactChannelEntity();
-        entity.setContactMethod(contactMethod.get());
-        entity.setDetail(data.detail());
-
-        return entity;
     }
 
     private ProfileEntityMapper() {

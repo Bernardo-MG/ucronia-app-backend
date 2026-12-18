@@ -24,6 +24,7 @@ import org.springframework.context.MessageSource;
 
 import com.bernardomg.association.fee.domain.event.FeePaidEvent;
 import com.bernardomg.association.fee.domain.exception.MissingFeeException;
+import com.bernardomg.association.fee.domain.exception.MissingFeeTransactionException;
 import com.bernardomg.association.fee.domain.model.Fee;
 import com.bernardomg.association.fee.domain.repository.FeeRepository;
 import com.bernardomg.association.fee.domain.repository.FeeTransactionRepository;
@@ -130,6 +131,50 @@ class TestFeeServiceUpdate {
         verify(eventEmitter).emit(assertArg(e -> Assertions.assertThat(e)
             .as("When updating a fee, and a payment is added, then an event is sent")
             .isInstanceOf(FeePaidEvent.class)));
+    }
+
+    @Test
+    @DisplayName("When a payment date changes but the transaction is missing, then updating fails")
+    void testUpdate_MissingPayment() {
+        final Fee              fee;
+        final Instant          date;
+        final ThrowingCallable action;
+
+        // GIVEN
+        date = FeeConstants.PAYMENT_DATE.minusSeconds(86400);
+        fee = Fees.paidAtDate(date);
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.paid()));
+        given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
+        given(transactionRepository.findOne(TransactionConstants.INDEX)).willReturn(Optional.empty());
+
+        // WHEN
+        action = () -> service.update(fee);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing payment is reported")
+            .isInstanceOf(MissingFeeTransactionException.class);
+    }
+
+    @Test
+    @DisplayName("When a fee has no payment and none is provided, then the fee remains without a payment")
+    void testUpdate_NoPayment() {
+        final Fee fee;
+        final Fee updated;
+
+        // GIVEN
+        fee = Fees.paidNoTransaction();
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(fee));
+        given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
+        given(feeRepository.save(fee)).willReturn(fee);
+
+        // WHEN
+        updated = service.update(fee);
+
+        // THEN
+        Assertions.assertThat(updated.transaction())
+            .as("No payment association is added")
+            .isEmpty();
     }
 
     @Test
@@ -353,6 +398,27 @@ class TestFeeServiceUpdate {
 
         // THEN
         verify(feeRepository).save(Fees.paid());
+    }
+
+    @Test
+    @DisplayName("When a payment is removed, then the fee is saved without an association")
+    void testUpdate_RemovedPayment() {
+        final Fee fee;
+        final Fee updated;
+
+        // GIVEN
+        fee = Fees.paidNoTransaction();
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.paid()));
+        given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
+        given(feeRepository.save(fee)).willReturn(fee);
+
+        // WHEN
+        updated = service.update(fee);
+
+        // THEN
+        Assertions.assertThat(updated.transaction())
+            .as("The payment association is removed")
+            .isEmpty();
     }
 
     @Test

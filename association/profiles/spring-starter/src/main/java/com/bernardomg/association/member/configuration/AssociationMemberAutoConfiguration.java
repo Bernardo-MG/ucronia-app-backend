@@ -38,7 +38,6 @@ import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaMembe
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaMemberRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaMembershipEvolutionRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaPublicMemberRepository;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberContactMethodSpringRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.PublicMemberSpringRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.ReadMemberSpringRepository;
@@ -60,6 +59,7 @@ import com.bernardomg.association.member.usecase.service.MemberStatusService;
 import com.bernardomg.association.member.usecase.service.MembershipEvolutionService;
 import com.bernardomg.association.member.usecase.service.ProfileMembershipService;
 import com.bernardomg.association.member.usecase.service.PublicMemberService;
+import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ContactMethodSpringRepository;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.domain.repository.ProfileRepository;
 import com.bernardomg.security.springframework.access.interceptor.AuthorityResourcePermissionEvaluator;
@@ -89,7 +89,7 @@ public class AssociationMemberAutoConfiguration {
 
     @Bean("memberContactMethodRepository")
     public MemberContactMethodRepository
-            getMemberContactMethodRepository(final MemberContactMethodSpringRepository contactMethodSpringRepository) {
+            getMemberContactMethodRepository(final ContactMethodSpringRepository contactMethodSpringRepository) {
         return new JpaMemberContactMethodRepository(contactMethodSpringRepository);
     }
 
@@ -106,7 +106,7 @@ public class AssociationMemberAutoConfiguration {
     @Bean("MemberRepository")
     public MemberRepository getMemberRepository(final ReadMemberSpringRepository readMemberSpringRepository,
             final MemberSpringRepository memberSpringRepository,
-            final MemberContactMethodSpringRepository memberContactMethodSpringRepository,
+            final ContactMethodSpringRepository memberContactMethodSpringRepository,
             final FeeTypeSpringRepository feeTypeSpringRepository,
             final ProfileSpringRepository profileSpringRepository) {
         return new JpaMemberRepository(readMemberSpringRepository, memberSpringRepository,

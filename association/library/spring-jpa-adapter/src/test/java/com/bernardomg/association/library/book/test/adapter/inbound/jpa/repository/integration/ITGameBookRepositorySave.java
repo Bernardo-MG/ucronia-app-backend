@@ -2,6 +2,7 @@
 package com.bernardomg.association.library.book.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,16 +10,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.library.TestApplication;
+import com.bernardomg.association.library.author.domain.exception.MissingAuthorException;
 import com.bernardomg.association.library.author.test.configuration.data.annotation.ValidAuthor;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.repository.GameBookSpringRepository;
+import com.bernardomg.association.library.book.domain.exception.MissingDonorException;
 import com.bernardomg.association.library.book.domain.model.GameBook;
 import com.bernardomg.association.library.book.domain.repository.GameBookRepository;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.FullGameBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.MinimalGameBook;
 import com.bernardomg.association.library.book.test.configuration.factory.GameBookEntities;
 import com.bernardomg.association.library.book.test.configuration.factory.GameBooks;
+import com.bernardomg.association.library.booktype.domain.exception.MissingBookTypeException;
 import com.bernardomg.association.library.booktype.test.configuration.data.annotation.ValidBookType;
+import com.bernardomg.association.library.gamesystem.domain.exception.MissingGameSystemException;
 import com.bernardomg.association.library.gamesystem.test.configuration.data.annotation.ValidGameSystem;
+import com.bernardomg.association.library.publisher.domain.exception.MissingPublisherException;
 import com.bernardomg.association.library.publisher.test.configuration.data.annotation.ValidPublisher;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
@@ -27,7 +33,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("GameBookRepository - save")
+@DisplayName("JpaGameBookRepository - save")
 class ITGameBookRepositorySave {
 
     @Autowired
@@ -232,47 +238,6 @@ class ITGameBookRepositorySave {
     }
 
     @Test
-    @DisplayName("When related entities are missing, then the book's relationships are not persisted")
-    void testSave_Full_MissingData_Persisted() {
-        final GameBook book;
-
-        // GIVEN
-        book = GameBooks.full();
-
-        // WHEN
-        repository.save(book);
-
-        // THEN
-        Assertions.assertThat(springRepository.findAll())
-            .as("When related entities are missing, then the book's relationships are not persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id",
-                    "audit")
-                .build())
-            .containsExactly(GameBookEntities.noRelationships());
-    }
-
-    @Test
-    @DisplayName("When related entities are missing, then the returned book has no relationships")
-    void testSave_Full_MissingData_Returned() {
-        final GameBook book;
-        final GameBook created;
-
-        // GIVEN
-        book = GameBooks.full();
-
-        // WHEN
-        created = repository.save(book);
-
-        // THEN
-        Assertions.assertThat(created)
-            .as("When related entities are missing, then the returned book has no relationships")
-            .usingRecursiveComparison()
-            .ignoringFields("audit")
-            .isEqualTo(GameBooks.noRelationships());
-    }
-
-    @Test
     @DisplayName("When a game book with relationships is saved, then its relationships are persisted")
     @ValidProfile
     @ValidAuthor
@@ -454,6 +419,116 @@ class ITGameBookRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(GameBooks.minimal());
+    }
+
+    @Test
+    @DisplayName("When the author is missing, then saving fails")
+    @ValidProfile
+    @ValidPublisher
+    @ValidBookType
+    @ValidGameSystem
+    void testSave_MissingAuthor() {
+        final GameBook         book;
+        final ThrowingCallable action;
+
+        // GIVEN
+        book = GameBooks.full();
+
+        // WHEN
+        action = () -> repository.save(book);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing author is reported")
+            .isInstanceOf(MissingAuthorException.class);
+    }
+
+    @Test
+    @DisplayName("When the book type is missing, then saving fails")
+    @ValidProfile
+    @ValidAuthor
+    @ValidPublisher
+    @ValidGameSystem
+    void testSave_MissingBookType() {
+        final GameBook         book;
+        final ThrowingCallable action;
+
+        // GIVEN
+        book = GameBooks.full();
+
+        // WHEN
+        action = () -> repository.save(book);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing book type is reported")
+            .isInstanceOf(MissingBookTypeException.class);
+    }
+
+    @Test
+    @DisplayName("When the donor is missing, then saving fails")
+    @ValidAuthor
+    @ValidPublisher
+    @ValidBookType
+    @ValidGameSystem
+    void testSave_MissingDonor() {
+        final GameBook         book;
+        final ThrowingCallable action;
+
+        // GIVEN
+        book = GameBooks.full();
+
+        // WHEN
+        action = () -> repository.save(book);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing donor is reported")
+            .isInstanceOf(MissingDonorException.class);
+    }
+
+    @Test
+    @DisplayName("When the game system is missing, then saving fails")
+    @ValidProfile
+    @ValidAuthor
+    @ValidPublisher
+    @ValidBookType
+    void testSave_MissingGameSystem() {
+        final GameBook         book;
+        final ThrowingCallable action;
+
+        // GIVEN
+        book = GameBooks.full();
+
+        // WHEN
+        action = () -> repository.save(book);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing game system is reported")
+            .isInstanceOf(MissingGameSystemException.class);
+    }
+
+    @Test
+    @DisplayName("When the publisher is missing, then saving fails")
+    @ValidProfile
+    @ValidAuthor
+    @ValidBookType
+    @ValidGameSystem
+    void testSave_MissingPublisher() {
+        final GameBook         book;
+        final ThrowingCallable action;
+
+        // GIVEN
+        book = GameBooks.full();
+
+        // WHEN
+        action = () -> repository.save(book);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing publisher is reported")
+            .isInstanceOf(MissingPublisherException.class);
     }
 
 }

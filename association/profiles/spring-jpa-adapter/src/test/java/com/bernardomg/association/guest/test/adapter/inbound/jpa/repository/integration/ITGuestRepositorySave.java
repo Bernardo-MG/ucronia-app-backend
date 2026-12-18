@@ -1,12 +1,15 @@
 
 package com.bernardomg.association.guest.test.adapter.inbound.jpa.repository.integration;
 
+import java.util.List;
+
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntity;
@@ -14,6 +17,7 @@ import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntityCon
 import com.bernardomg.association.guest.adapter.inbound.jpa.repository.GuestSpringRepository;
 import com.bernardomg.association.guest.domain.model.Guest;
 import com.bernardomg.association.guest.domain.repository.GuestRepository;
+import com.bernardomg.association.guest.test.configuration.data.annotation.GuestWithEmail;
 import com.bernardomg.association.guest.test.configuration.data.annotation.ValidGuest;
 import com.bernardomg.association.guest.test.configuration.factory.Guests;
 import com.bernardomg.association.guest.test.factory.GuestEntities;
@@ -25,8 +29,11 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("GuestRepository - save")
+@DisplayName("JpaGuestRepository - save")
 class ITGuestRepositorySave {
+
+    @Autowired
+    private JdbcTemplate            jdbcTemplate;
 
     @Autowired
     private ProfileSpringRepository profileSpringRepository;
@@ -56,9 +63,11 @@ class ITGuestRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a guest exists and a contact method is added, then the guest is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
-            .containsExactly(GuestEntities.createdWithEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.contactChannels.id", "profile.contactChannels.profileId",
+                "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(GuestEntities.createdWithEmail());
     }
 
     @Test
@@ -79,9 +88,11 @@ class ITGuestRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a guest exists, then the guest is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
-            .containsExactly(GuestEntities.firstNameChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.contactChannels.id", "profile.contactChannels.profileId",
+                "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(GuestEntities.firstNameChange());
     }
 
     @Test
@@ -106,6 +117,39 @@ class ITGuestRepositorySave {
     }
 
     @Test
+    @DisplayName("When saving a guest with an unchanged contact channel, then its identity is preserved")
+    @GuestWithEmail
+    void testSave_Existing_RetainsContactChannel() {
+        final Guest         guest;
+        final ProfileEntity existing;
+        final Long          channelId;
+        final List<Long>    channelIds;
+
+        // GIVEN
+        guest = Guests.withEmail();
+        existing = profileSpringRepository.findAll()
+            .iterator()
+            .next();
+        channelId = existing.getContactChannels()
+            .iterator()
+            .next()
+            .getId();
+
+        // WHEN
+        repository.save(guest);
+
+        // THEN
+        springRepository.flush();
+        channelIds = jdbcTemplate.queryForList("SELECT id FROM directory.contact_channels WHERE profile_id = ?",
+            Long.class, existing.getId());
+
+        Assertions.assertThat(channelIds)
+            .as("When saving a guest with an unchanged contact channel, then its identity is preserved")
+            .singleElement()
+            .isEqualTo(channelId);
+    }
+
+    @Test
     @DisplayName("When the guest doesn't exist but the profile exists, then the guest is persisted")
     @ValidProfile
     void testSave_ExistingProfile_PersistedData() {
@@ -123,9 +167,11 @@ class ITGuestRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When the guest doesn't exist but the profile exists, then the guest is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
-            .containsExactly(GuestEntities.noGames());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.contactChannels.id", "profile.contactChannels.profileId",
+                "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(GuestEntities.noGames());
     }
 
     @Test
@@ -145,10 +191,11 @@ class ITGuestRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When there is a guest, then the guest is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
-                "profile.audit")
-            .containsExactly(GuestEntities.noGames());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(GuestEntities.noGames());
     }
 
     @Test
@@ -168,10 +215,11 @@ class ITGuestRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When the type is removed, then the guest is not changed")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
-                "profile.audit")
-            .containsExactly(GuestEntities.created());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(GuestEntities.created());
     }
 
     @Test
@@ -233,10 +281,11 @@ class ITGuestRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When there is a guest with a contact method, then the guest is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
-                "profile.audit")
-            .containsExactly(GuestEntities.createdWithEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.contactChannels.profileId", "profile.contactChannels.profile", "profile.audit")
+            .isEqualTo(GuestEntities.createdWithEmail());
     }
 
 }
