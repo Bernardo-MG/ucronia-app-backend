@@ -97,36 +97,6 @@ public final class MemberEntityMapper {
             entity.getTypes(), audit);
     }
 
-    public static final MemberEntity toEntity(final Member data, final Collection<ContactMethodEntity> contactMethods) {
-        final MemberEntity entity;
-
-        entity = new MemberEntity();
-        entity.setNumber(data.number());
-        entity.setFirstName(data.name()
-            .firstName());
-        entity.setLastName(data.name()
-            .lastName());
-        entity.setNickname(data.name()
-            .nickname()
-            .orElse(null));
-        entity.setIdentifier(data.identifier()
-            .orElse(null));
-        entity.setBirthDate(data.birthDate()
-            .orElse(null));
-        entity.setAddress(data.address()
-            .orElse(null));
-        entity.setComments(data.comments()
-            .orElse(null));
-
-        entity.setContactChannels(ContactChannelEntityMapper.updateContactChannels(entity.getContactChannels(),
-            data.contactChannels(), contactMethods));
-
-        entity.setActive(data.active());
-        entity.setRenew(data.renew());
-
-        return entity;
-    }
-
     public static final MemberEntity toEntity(final MemberEntity entity, final Member data,
             final Collection<ContactMethodEntity> contactMethods) {
 
@@ -147,7 +117,7 @@ public final class MemberEntityMapper {
             .orElse(null));
 
         entity.setContactChannels(ContactChannelEntityMapper.updateContactChannels(entity.getContactChannels(),
-            data.contactChannels(), contactMethods));
+            data.contactChannels(), contactMethods, MemberContactChannelEntity::new));
 
         entity.setActive(data.active());
         entity.setRenew(data.renew());

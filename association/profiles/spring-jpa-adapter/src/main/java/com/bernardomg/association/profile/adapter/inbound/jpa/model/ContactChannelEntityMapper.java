@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import com.bernardomg.association.profile.domain.exception.MissingContactMethodException;
@@ -44,7 +45,7 @@ public final class ContactChannelEntityMapper {
 
     }
 
-    public static final ContactChannel toDomain(final ContactChannelEntity entity) {
+    public static final ContactChannel toDomain(final BaseContactChannelEntity entity) {
         final ContactMethod method;
 
         method = ContactMethodEntityMapper.toDomain(entity.getContactMethod());
@@ -54,9 +55,15 @@ public final class ContactChannelEntityMapper {
     public static final Collection<ContactChannelEntity> updateContactChannels(
             final Collection<ContactChannelEntity> existing, final Collection<ContactChannel> channels,
             final Collection<ContactMethodEntity> contactMethods) {
-        final Collection<ContactChannelEntity> result;
-        final List<ContactChannelKey>          pending;
-        final Map<Long, ContactMethodEntity>   methods;
+        return updateContactChannels(existing, channels, contactMethods, ContactChannelEntity::new);
+    }
+
+    public static final <T extends BaseContactChannelEntity> Collection<T> updateContactChannels(
+            final Collection<T> existing, final Collection<ContactChannel> channels,
+            final Collection<ContactMethodEntity> contactMethods, final Supplier<T> factory) {
+        final Collection<T>                  result;
+        final List<ContactChannelKey>        pending;
+        final Map<Long, ContactMethodEntity> methods;
 
         methods = contactMethods.stream()
             .collect(Collectors.toMap(ContactMethodEntity::getNumber, Function.identity()));
@@ -79,16 +86,17 @@ public final class ContactChannelEntityMapper {
         result.removeIf(channel -> !pending.remove(new ContactChannelKey(channel.getContactMethod()
             .getNumber(), channel.getDetail())));
         result.addAll(pending.stream()
-            .map(key -> toEntity(key, methods.get(key.methodNumber())))
+            .map(key -> toEntity(key, methods.get(key.methodNumber()), factory))
             .toList());
 
         return result;
     }
 
-    private static final ContactChannelEntity toEntity(final ContactChannelKey key, final ContactMethodEntity method) {
-        final ContactChannelEntity entity;
+    private static final <T extends BaseContactChannelEntity> T toEntity(final ContactChannelKey key,
+            final ContactMethodEntity method, final Supplier<T> factory) {
+        final T entity;
 
-        entity = new ContactChannelEntity();
+        entity = factory.get();
         entity.setContactMethod(method);
         entity.setDetail(key.detail());
 

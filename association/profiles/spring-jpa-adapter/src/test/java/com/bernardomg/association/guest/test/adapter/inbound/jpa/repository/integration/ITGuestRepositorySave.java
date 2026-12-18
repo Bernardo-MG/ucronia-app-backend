@@ -9,7 +9,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntity;
@@ -25,6 +24,7 @@ import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntit
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.test.configuration.data.annotation.EmailContactMethod;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
+import com.bernardomg.association.profile.test.configuration.repository.ProfileVerificationRepository;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
@@ -33,16 +33,16 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITGuestRepositorySave {
 
     @Autowired
-    private JdbcTemplate            jdbcTemplate;
+    private ProfileSpringRepository       profileSpringRepository;
 
     @Autowired
-    private ProfileSpringRepository profileSpringRepository;
+    private GuestRepository               repository;
 
     @Autowired
-    private GuestRepository         repository;
+    private GuestSpringRepository         springRepository;
 
     @Autowired
-    private GuestSpringRepository   springRepository;
+    private ProfileVerificationRepository verificationRepository;
 
     @Test
     @DisplayName("When a guest exists and a contact method is added, then the guest is persisted")
@@ -120,28 +120,21 @@ class ITGuestRepositorySave {
     @DisplayName("When saving a guest with an unchanged contact channel, then its identity is preserved")
     @GuestWithEmail
     void testSave_Existing_RetainsContactChannel() {
-        final Guest         guest;
-        final ProfileEntity existing;
-        final Long          channelId;
-        final List<Long>    channelIds;
+        final Guest      guest;
+        final Long       channelId;
+        final List<Long> channelIds;
 
         // GIVEN
         guest = Guests.withEmail();
-        existing = profileSpringRepository.findAll()
-            .iterator()
-            .next();
-        channelId = existing.getContactChannels()
-            .iterator()
-            .next()
-            .getId();
+        channelId = verificationRepository.findContactChannelIds(guest.number())
+            .getFirst();
 
         // WHEN
         repository.save(guest);
 
         // THEN
         springRepository.flush();
-        channelIds = jdbcTemplate.queryForList("SELECT id FROM directory.contact_channels WHERE profile_id = ?",
-            Long.class, existing.getId());
+        channelIds = verificationRepository.findContactChannelIds(guest.number());
 
         Assertions.assertThat(channelIds)
             .as("When saving a guest with an unchanged contact channel, then its identity is preserved")

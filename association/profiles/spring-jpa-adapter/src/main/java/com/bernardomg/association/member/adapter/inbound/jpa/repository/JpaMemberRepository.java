@@ -245,16 +245,13 @@ public final class JpaMemberRepository implements MemberRepository {
 
     @Override
     public final Member save(final Member member) {
-        final MemberEntity   entity;
         final Member         created;
         final Supplier<Long> number;
 
         log.debug("Saving member profile {}", member);
 
         number = () -> profileSpringRepository.findNextNumber();
-        entity = toEntity(member, number);
-
-        created = MemberEntityMapper.toDomain(memberSpringRepository.save(entity));
+        created = MemberEntityMapper.toDomain(memberSpringRepository.save(toEntity(member, number)));
 
         log.debug("Saved member profile {}", created);
 
@@ -263,22 +260,17 @@ public final class JpaMemberRepository implements MemberRepository {
 
     @Override
     public final Collection<Member> saveAll(final Collection<Member> members) {
-        final List<MemberEntity> entities;
-        final List<Member>       saved;
-        final Supplier<Long>     number;
-        final AtomicLong         sourceNumber;
+        final List<Member>   saved;
+        final Supplier<Long> number;
+        final AtomicLong     sourceNumber;
 
         log.debug("Saving member profiles {}", members);
 
         sourceNumber = new AtomicLong(profileSpringRepository.findNextNumber());
         number = () -> sourceNumber.getAndIncrement();
 
-        entities = members.stream()
-            .map(m -> toEntity(m, number))
-            .toList();
-
-        saved = memberSpringRepository.saveAll(entities)
-            .stream()
+        saved = members.stream()
+            .map(m -> memberSpringRepository.save(toEntity(m, number)))
             .map(MemberEntityMapper::toDomain)
             .toList();
 
@@ -351,12 +343,9 @@ public final class JpaMemberRepository implements MemberRepository {
                 .orElseGet(memberSpringRepository::nextMemberNumber);
         }
 
-        if (existing.isPresent()) {
-            entity = MemberEntityMapper.toEntity(existing.get(), member, contactMethods);
-        } else {
-            entity = MemberEntityMapper.toEntity(member, contactMethods);
-            entity.setNumber(profileNumber);
-        }
+        entity = existing.orElseGet(MemberEntity::new);
+        MemberEntityMapper.toEntity(entity, member, contactMethods);
+        entity.setNumber(profileNumber);
         entity.setMemberNumber(memberNumber);
         entity.setFeeType(feeType);
 

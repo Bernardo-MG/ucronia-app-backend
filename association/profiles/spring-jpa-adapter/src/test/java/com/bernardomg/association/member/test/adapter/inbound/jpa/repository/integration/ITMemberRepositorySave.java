@@ -11,7 +11,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.fee.domain.exception.MissingFeeTypeException;
@@ -29,6 +28,7 @@ import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntit
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.test.configuration.data.annotation.EmailContactMethod;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
+import com.bernardomg.association.profile.test.configuration.repository.ProfileVerificationRepository;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
@@ -37,16 +37,16 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITMemberRepositorySave {
 
     @Autowired
-    private JdbcTemplate               jdbcTemplate;
+    private ProfileSpringRepository       profileSpringRepository;
 
     @Autowired
-    private ProfileSpringRepository    profileSpringRepository;
+    private MemberRepository              repository;
 
     @Autowired
-    private MemberRepository           repository;
+    private ReadMemberSpringRepository    springRepository;
 
     @Autowired
-    private ReadMemberSpringRepository springRepository;
+    private ProfileVerificationRepository verificationRepository;
 
     @Test
     @PositiveFeeType
@@ -57,7 +57,7 @@ class ITMemberRepositorySave {
         final Member saved;
 
         // GIVEN
-        member = Members.active();
+        member = Members.toCreate();
 
         // WHEN
         saved = repository.save(member);
@@ -65,15 +65,15 @@ class ITMemberRepositorySave {
         // THEN
         SoftAssertions.assertSoftly(softly -> {
             softly.assertThat(saved.number())
-                .as("When a member is saved, then its profile number is unchanged and its member number is generated")
+                .as("The existing profile number is retained")
                 .isEqualTo(member.number());
             softly.assertThat(saved.memberNumber())
-                .as("When a member is saved, then its profile number is unchanged and its member number is generated")
+                .as("The generated member number is positive")
                 .isPositive();
             softly.assertThat(repository.findOne(saved.number())
                 .orElseThrow()
                 .memberNumber())
-                .as("When a member is saved, then its profile number is unchanged and its member number is generated")
+                .as("The generated member number is persisted")
                 .isEqualTo(saved.memberNumber());
         });
     }
@@ -94,6 +94,7 @@ class ITMemberRepositorySave {
         repository.save(member);
 
         // THEN
+        springRepository.flush();
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
@@ -132,7 +133,7 @@ class ITMemberRepositorySave {
     }
 
     @Test
-    @DisplayName("When a member exists and a contact method is removed, then the member is persisted")
+    @DisplayName("When a contact channel is removed from an existing member, then the channel is deleted")
     @PositiveFeeType
     @ActiveMemberWithEmail
     void testSave_Existing_RemoveContactMethod_PersistedData() {
@@ -146,15 +147,15 @@ class ITMemberRepositorySave {
         repository.save(member);
 
         // THEN
+        springRepository.flush();
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
-            .as("When a member exists and a contact method is removed, then the member is persisted")
+            .as("When a contact channel is removed from an existing member, then the channel is deleted")
             .singleElement()
-            .usingRecursiveComparison()
-            .ignoringFields("id", "number", "memberNumber", "profile.id", "profile.number", "contactChannels.id",
-                "contactChannels.profileId", "contactChannels.profile")
-            .isEqualTo(ReadMemberEntities.withEmail());
+            .extracting(ReadMemberEntity::getContactChannels)
+            .asInstanceOf(InstanceOfAssertFactories.COLLECTION)
+            .isEmpty();
     }
 
     @Test
@@ -162,29 +163,22 @@ class ITMemberRepositorySave {
     @PositiveFeeType
     @ActiveMemberWithEmail
     void testSave_Existing_RetainsContactChannel() {
-        final Member        member;
-        final ProfileEntity existing;
-        final Long          channelId;
-        final List<Long>    channelIds;
+        final Member     member;
+        final Long       channelId;
+        final List<Long> channelIds;
 
         // GIVEN
         member = Members.withEmail()
             .deactivated();
-        existing = profileSpringRepository.findAll()
-            .iterator()
-            .next();
-        channelId = existing.getContactChannels()
-            .iterator()
-            .next()
-            .getId();
+        channelId = verificationRepository.findContactChannelIds(member.number())
+            .getFirst();
 
         // WHEN
         repository.save(member);
 
         // THEN
         springRepository.flush();
-        channelIds = jdbcTemplate.queryForList("SELECT id FROM directory.contact_channels WHERE profile_id = ?",
-            Long.class, existing.getId());
+        channelIds = verificationRepository.findContactChannelIds(member.number());
 
         Assertions.assertThat(channelIds)
             .as("When deactivating a member, then an unchanged contact channel keeps its identity")
@@ -238,6 +232,33 @@ class ITMemberRepositorySave {
             .ignoringFields("id", "number", "memberNumber", "profile.id", "profile.number",
                 "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile")
             .isEqualTo(ReadMemberEntities.active());
+    }
+
+    @Test
+    @DisplayName("When an existing profile becomes a member, then the original profile is reused")
+    @PositiveFeeType
+    @ValidProfile
+    void testSave_ExistingProfile_ReusesIdentity() {
+        final Member member;
+        final Long   profileId;
+
+        // GIVEN
+        member = Members.toCreate();
+        profileId = profileSpringRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getId();
+
+        // WHEN
+        repository.save(member);
+
+        // THEN
+        springRepository.flush();
+
+        Assertions.assertThat(profileSpringRepository.findAll())
+            .as("Only the original profile is persisted")
+            .singleElement()
+            .extracting(ProfileEntity::getId)
+            .isEqualTo(profileId);
     }
 
     @Test

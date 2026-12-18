@@ -86,6 +86,7 @@ import com.bernardomg.association.sponsor.domain.repository.SponsorRepository;
         "com.bernardomg.association.fee.adapter.inbound.jpa",
         "com.bernardomg.association.transaction.adapter.inbound.jpa",
         "com.bernardomg.association.profile.adapter.inbound.jpa",
+        "com.bernardomg.association.profile.test.configuration.repository",
         "com.bernardomg.association.sponsor.adapter.inbound.jpa",
         "com.bernardomg.association.guest.adapter.inbound.jpa", "com.bernardomg.association.key.adapter.inbound.jpa",
         "com.bernardomg.security.adapter.inbound.jpa" })
@@ -117,9 +118,10 @@ public class TestConfiguration {
 
     @Bean("feeRepository")
     public FeeRepository getFeeRepository(final FeeSpringRepository feeSpringRepository,
-            final MemberSpringRepository memberSpringRepository, final FeeTypeSpringRepository feeTypeSpringRepository,
+            final ProfileSpringRepository profileSpringRepository,
+            final FeeTypeSpringRepository feeTypeSpringRepository,
             final FeeTransactionSpringRepository transactionSpringRepository) {
-        return new JpaFeeRepository(feeSpringRepository, memberSpringRepository, feeTypeSpringRepository,
+        return new JpaFeeRepository(feeSpringRepository, profileSpringRepository, feeTypeSpringRepository,
             transactionSpringRepository);
     }
 

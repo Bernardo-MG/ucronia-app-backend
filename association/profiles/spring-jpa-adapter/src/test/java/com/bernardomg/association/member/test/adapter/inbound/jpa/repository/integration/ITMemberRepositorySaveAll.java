@@ -19,15 +19,19 @@ import com.bernardomg.association.member.adapter.inbound.jpa.repository.ReadMemb
 import com.bernardomg.association.member.domain.model.Member;
 import com.bernardomg.association.member.domain.repository.MemberRepository;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMember;
+import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMemberWithEmail;
 import com.bernardomg.association.member.test.configuration.factory.Members;
 import com.bernardomg.association.member.test.configuration.factory.ReadMemberEntities;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
+import com.bernardomg.association.profile.test.configuration.data.annotation.EmailContactMethod;
+import com.bernardomg.association.profile.test.configuration.factory.ProfileConstants;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("MemberRepository - saveAll")
+@DisplayName("JpaMemberRepository - saveAll")
 class ITMemberRepositorySaveAll {
 
     @Autowired
@@ -56,6 +60,35 @@ class ITMemberRepositorySaveAll {
     }
 
     @Test
+    @DisplayName("When saving members with an added contact channel, then the channel is persisted")
+    @PositiveFeeType
+    @ActiveMember
+    @EmailContactMethod
+    void testSaveAll_Existing_AddContactChannel() {
+        final Member                     member;
+        final Iterable<ReadMemberEntity> entities;
+
+        // GIVEN
+        member = Members.withEmail();
+
+        // WHEN
+        repository.saveAll(List.of(member));
+
+        // THEN
+        springRepository.flush();
+        entities = springRepository.findAll();
+
+        Assertions.assertThat(entities)
+            .as("The new contact channel is persisted")
+            .singleElement()
+            .extracting(ReadMemberEntity::getContactChannels)
+            .asInstanceOf(InstanceOfAssertFactories.collection(ContactChannelEntity.class))
+            .singleElement()
+            .extracting(ContactChannelEntity::getDetail)
+            .isEqualTo(ProfileConstants.EMAIL);
+    }
+
+    @Test
     @DisplayName("When changing the member name, then the member is persisted")
     @PositiveFeeType
     @ActiveMember
@@ -74,9 +107,36 @@ class ITMemberRepositorySaveAll {
 
         Assertions.assertThat(entities)
             .as("When changing the member name, then the member is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile")
-            .containsExactly(ReadMemberEntities.firstNameChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.contactChannels.profileId", "profile.contactChannels.profile")
+            .isEqualTo(ReadMemberEntities.firstNameChange());
+    }
+
+    @Test
+    @DisplayName("When saving members with a removed contact channel, then the channel is deleted")
+    @PositiveFeeType
+    @ActiveMemberWithEmail
+    void testSaveAll_Existing_RemoveContactChannel() {
+        final Member                     member;
+        final Iterable<ReadMemberEntity> entities;
+
+        // GIVEN
+        member = Members.active();
+
+        // WHEN
+        repository.saveAll(List.of(member));
+
+        // THEN
+        springRepository.flush();
+        entities = springRepository.findAll();
+        Assertions.assertThat(entities)
+            .as("The member no longer has contact channels")
+            .singleElement()
+            .extracting(ReadMemberEntity::getContactChannels)
+            .asInstanceOf(InstanceOfAssertFactories.COLLECTION)
+            .isEmpty();
     }
 
     @Test
@@ -97,10 +157,11 @@ class ITMemberRepositorySaveAll {
 
         Assertions.assertThat(entities)
             .as("When there is a valid member, then the member is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "memberNumber", "profile.id",
-                "profile.number", "profile.contactChannels.id", "profile.contactChannels.profileId",
-                "profile.contactChannels.profile")
-            .containsExactly(ReadMemberEntities.active());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "memberNumber", "profile.id", "profile.number",
+                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile")
+            .isEqualTo(ReadMemberEntities.active());
     }
 
     @Test
@@ -122,9 +183,11 @@ class ITMemberRepositorySaveAll {
 
         Assertions.assertThat(entities)
             .as("When the type is removed, then the member is not changed")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile")
-            .containsExactly(ReadMemberEntities.active());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.contactChannels.profileId", "profile.contactChannels.profile")
+            .isEqualTo(ReadMemberEntities.active());
     }
 
     @Test
@@ -143,7 +206,8 @@ class ITMemberRepositorySaveAll {
         // THEN
         Assertions.assertThat(saved)
             .as("When there is a valid member, then the created member is returned")
-            .containsExactly(Members.created());
+            .singleElement()
+            .isEqualTo(Members.created());
     }
 
     @Test
@@ -168,6 +232,28 @@ class ITMemberRepositorySaveAll {
             .extracting(ProfileEntity::getTypes)
             .asInstanceOf(InstanceOfAssertFactories.SET)
             .containsExactly(MemberEntityConstants.PROFILE_TYPE);
+    }
+
+    @Test
+    @DisplayName("When saving members with contact channels, then the returned members contain the channels")
+    @PositiveFeeType
+    @EmailContactMethod
+    void testSaveAll_WithContactChannel_ReturnedData() {
+        final Member             member;
+        final Collection<Member> saved;
+
+        // GIVEN
+        member = Members.withEmail();
+
+        // WHEN
+        saved = repository.saveAll(List.of(member));
+
+        // THEN
+        Assertions.assertThat(saved)
+            .as("The saved member contains the requested channels")
+            .singleElement()
+            .extracting(Member::contactChannels)
+            .isEqualTo(member.contactChannels());
     }
 
 }

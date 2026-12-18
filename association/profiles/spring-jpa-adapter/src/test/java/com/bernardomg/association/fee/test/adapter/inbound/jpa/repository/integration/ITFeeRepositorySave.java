@@ -136,9 +136,8 @@ class ITFeeRepositorySave {
             .as("When valid data is saved, then the data is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "member.id", "member.feeType.id", "member.profile.id",
-                "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id", "audit",
-                "member.audit", "transaction.audit")
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+                "audit", "member.audit", "transaction.audit")
             .isEqualTo(FeeEntities.notPaid());
     }
 
@@ -191,9 +190,8 @@ class ITFeeRepositorySave {
             .as("When changing a fee date, then it is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "member.id", "member.feeType.id", "member.profile.id",
-                "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id", "audit",
-                "member.audit", "transaction.audit")
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+                "audit", "member.audit", "transaction.audit")
             .isEqualTo(FeeEntities.paidAtDate(date));
     }
 
@@ -338,9 +336,8 @@ class ITFeeRepositorySave {
             .as("When valid data is saved, then the data is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "member.id", "member.feeType.id", "member.profile.id",
-                "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id", "audit",
-                "member.audit", "transaction.audit")
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+                "audit", "member.audit", "transaction.audit")
             .isEqualTo(FeeEntities.paid());
     }
 
@@ -444,9 +441,8 @@ class ITFeeRepositorySave {
             .as("When the fee is paid without a transaction, then it is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "member.id", "member.feeType.id", "member.profile.id",
-                "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id", "audit",
-                "member.audit", "transaction.audit")
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+                "audit", "member.audit", "transaction.audit")
             .isEqualTo(FeeEntities.paidNoTransaction());
     }
 
@@ -473,9 +469,8 @@ class ITFeeRepositorySave {
             .as("When updating from unpaid to paid, then it is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "member.id", "member.feeType.id", "member.profile.id",
-                "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id", "audit",
-                "member.audit", "transaction.audit")
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+                "audit", "member.audit", "transaction.audit")
             .isEqualTo(FeeEntities.paid());
     }
 

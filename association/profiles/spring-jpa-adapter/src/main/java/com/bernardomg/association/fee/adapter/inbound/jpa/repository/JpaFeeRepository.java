@@ -47,10 +47,10 @@ import com.bernardomg.association.fee.domain.exception.MissingFeeTypeException;
 import com.bernardomg.association.fee.domain.filter.FeeFilter;
 import com.bernardomg.association.fee.domain.model.Fee;
 import com.bernardomg.association.fee.domain.repository.FeeRepository;
-import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntity;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
 import com.bernardomg.association.member.domain.exception.MissingMemberException;
 import com.bernardomg.association.member.domain.model.YearsRange;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -68,28 +68,28 @@ public final class JpaFeeRepository implements FeeRepository {
 
     private final FeeTypeSpringRepository        feeTypeSpringRepository;
 
-    private final MemberSpringRepository         memberSpringRepository;
+    private final ProfileSpringRepository        profileSpringRepository;
 
     private final FeeTransactionSpringRepository transactionSpringRepository;
 
-    public JpaFeeRepository(final FeeSpringRepository feeSpringRepo, final MemberSpringRepository memberSpringRepo,
+    public JpaFeeRepository(final FeeSpringRepository feeSpringRepo, final ProfileSpringRepository profileSpringRepo,
             final FeeTypeSpringRepository feeTypeSpringRepo,
             final FeeTransactionSpringRepository transactionSpringRepo) {
         super();
 
         feeSpringRepository = Objects.requireNonNull(feeSpringRepo);
-        memberSpringRepository = Objects.requireNonNull(memberSpringRepo);
+        profileSpringRepository = Objects.requireNonNull(profileSpringRepo);
         feeTypeSpringRepository = Objects.requireNonNull(feeTypeSpringRepo);
         transactionSpringRepository = Objects.requireNonNull(transactionSpringRepo);
     }
 
     @Override
     public final void delete(final Long number, final Instant month) {
-        final Optional<MemberEntity> member;
+        final Optional<ProfileEntity> member;
 
         log.debug("Deleting fee for member {} in date {}", number, month);
 
-        member = memberSpringRepository.findByNumber(number);
+        member = profileSpringRepository.findByNumber(number);
         if (member.isPresent()) {
             feeSpringRepository.deleteByMemberIdAndMonth(member.get()
                 .getId(), month);
@@ -225,12 +225,12 @@ public final class JpaFeeRepository implements FeeRepository {
 
     private final FeeEntity toEntity(final Fee fee) {
         final Optional<FeeEntity>            existing;
-        final MemberEntity                   member;
+        final ProfileEntity                  member;
         final FeeTypeEntity                  feeType;
         final Optional<FeeTransactionEntity> transaction;
         final FeeEntity                      entity;
 
-        member = memberSpringRepository.findByNumber(fee.member()
+        member = profileSpringRepository.findByNumber(fee.member()
             .number())
             .orElseThrow(() -> new MissingMemberException(fee.member()
                 .number()));

@@ -9,13 +9,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.test.configuration.data.annotation.EmailContactMethod;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
+import com.bernardomg.association.profile.test.configuration.repository.ProfileVerificationRepository;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntity;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntityConstants;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.SponsorSpringRepository;
@@ -33,16 +33,16 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITSponsorRepositorySave {
 
     @Autowired
-    private JdbcTemplate            jdbcTemplate;
+    private ProfileSpringRepository       profileSpringRepository;
 
     @Autowired
-    private ProfileSpringRepository profileSpringRepository;
+    private SponsorRepository             repository;
 
     @Autowired
-    private SponsorRepository       repository;
+    private SponsorSpringRepository       springRepository;
 
     @Autowired
-    private SponsorSpringRepository springRepository;
+    private ProfileVerificationRepository verificationRepository;
 
     @Test
     @DisplayName("When a sponsor exists and a contact method is added, then the sponsor is persisted")
@@ -145,28 +145,21 @@ class ITSponsorRepositorySave {
     @DisplayName("When saving a sponsor with an unchanged contact channel, then its identity is preserved")
     @SponsorWithEmail
     void testSave_Existing_RetainsContactChannel() {
-        final Sponsor       sponsor;
-        final ProfileEntity existing;
-        final Long          channelId;
-        final List<Long>    channelIds;
+        final Sponsor    sponsor;
+        final Long       channelId;
+        final List<Long> channelIds;
 
         // GIVEN
         sponsor = Sponsors.withEmail();
-        existing = profileSpringRepository.findAll()
-            .iterator()
-            .next();
-        channelId = existing.getContactChannels()
-            .iterator()
-            .next()
-            .getId();
+        channelId = verificationRepository.findContactChannelIds(sponsor.number())
+            .getFirst();
 
         // WHEN
         repository.save(sponsor);
 
         // THEN
         springRepository.flush();
-        channelIds = jdbcTemplate.queryForList("SELECT id FROM directory.contact_channels WHERE profile_id = ?",
-            Long.class, existing.getId());
+        channelIds = verificationRepository.findContactChannelIds(sponsor.number());
 
         Assertions.assertThat(channelIds)
             .as("When saving a sponsor with an unchanged contact channel, then its identity is preserved")
