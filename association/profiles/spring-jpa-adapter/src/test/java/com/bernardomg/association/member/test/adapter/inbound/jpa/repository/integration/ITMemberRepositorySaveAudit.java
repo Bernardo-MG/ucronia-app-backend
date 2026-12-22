@@ -2,6 +2,7 @@
 package com.bernardomg.association.member.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Instant;
+import java.util.Objects;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +19,7 @@ import com.bernardomg.association.member.domain.model.Member;
 import com.bernardomg.association.member.domain.repository.MemberRepository;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMember;
 import com.bernardomg.association.member.test.configuration.factory.Members;
-import com.bernardomg.association.profile.test.configuration.repository.ProfileVerificationRepository;
+import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
@@ -31,13 +32,13 @@ class ITMemberRepositorySaveAudit {
     static class AuditConfiguration {}
 
     @Autowired
-    private MemberRepository              repository;
+    private ProfileSpringRepository profileSpringRepository;
 
     @Autowired
-    private MemberSpringRepository        springRepository;
+    private MemberRepository        repository;
 
     @Autowired
-    private ProfileVerificationRepository verificationRepository;
+    private MemberSpringRepository  springRepository;
 
     @Test
     @DisplayName("When only the membership status changes, then the original creation timestamp is retained")
@@ -51,14 +52,20 @@ class ITMemberRepositorySaveAudit {
         // GIVEN
         member = Members.active()
             .deactivated();
-        createdAt = verificationRepository.findCreatedAt(member.number());
+        createdAt = Objects.requireNonNull(springRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt(), "The existing member must have a creation timestamp");
 
         // WHEN
         repository.save(member);
 
         // THEN
         springRepository.flush();
-        persisted = verificationRepository.findCreatedAt(member.number());
+        persisted = profileSpringRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt();
 
         Assertions.assertThat(persisted)
             .as("The creation timestamp is unchanged")
@@ -82,7 +89,10 @@ class ITMemberRepositorySaveAudit {
 
         // THEN
         springRepository.flush();
-        updatedAt = verificationRepository.findUpdatedAt(member.number());
+        updatedAt = profileSpringRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getAudit()
+            .getUpdatedAt();
 
         Assertions.assertThat(updatedAt)
             .as("The membership change updates the profile audit timestamp")

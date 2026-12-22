@@ -1,7 +1,7 @@
 
 package com.bernardomg.association.guest.test.adapter.inbound.jpa.repository.integration;
 
-import java.util.List;
+import java.util.Collection;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -14,17 +14,18 @@ import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntity;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntityConstants;
 import com.bernardomg.association.guest.adapter.inbound.jpa.repository.GuestSpringRepository;
+import com.bernardomg.association.guest.adapter.inbound.jpa.repository.ReadGuestSpringRepository;
 import com.bernardomg.association.guest.domain.model.Guest;
 import com.bernardomg.association.guest.domain.repository.GuestRepository;
 import com.bernardomg.association.guest.test.configuration.data.annotation.GuestWithEmail;
 import com.bernardomg.association.guest.test.configuration.data.annotation.ValidGuest;
 import com.bernardomg.association.guest.test.configuration.factory.Guests;
 import com.bernardomg.association.guest.test.factory.GuestEntities;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.test.configuration.data.annotation.EmailContactMethod;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
-import com.bernardomg.association.profile.test.configuration.repository.ProfileVerificationRepository;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
@@ -33,16 +34,16 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITGuestRepositorySave {
 
     @Autowired
-    private ProfileSpringRepository       profileSpringRepository;
+    private ProfileSpringRepository   profileSpringRepository;
 
     @Autowired
-    private GuestRepository               repository;
+    private ReadGuestSpringRepository readSpringRepository;
 
     @Autowired
-    private GuestSpringRepository         springRepository;
+    private GuestRepository           repository;
 
     @Autowired
-    private ProfileVerificationRepository verificationRepository;
+    private GuestSpringRepository     springRepository;
 
     @Test
     @DisplayName("When a guest exists and a contact method is added, then the guest is persisted")
@@ -120,25 +121,32 @@ class ITGuestRepositorySave {
     @DisplayName("When saving a guest with an unchanged contact channel, then its identity is preserved")
     @GuestWithEmail
     void testSave_Existing_RetainsContactChannel() {
-        final Guest      guest;
-        final Long       channelId;
-        final List<Long> channelIds;
+        final Guest                            guest;
+        final Long                             channelId;
+        final Collection<ContactChannelEntity> channels;
 
         // GIVEN
         guest = Guests.withEmail();
-        channelId = verificationRepository.findContactChannelIds(guest.number())
-            .getFirst();
+        channelId = profileSpringRepository.findByNumber(guest.number())
+            .orElseThrow()
+            .getContactChannels()
+            .iterator()
+            .next()
+            .getId();
 
         // WHEN
         repository.save(guest);
 
         // THEN
         springRepository.flush();
-        channelIds = verificationRepository.findContactChannelIds(guest.number());
+        channels = readSpringRepository.findByNumber(guest.number())
+            .orElseThrow()
+            .getContactChannels();
 
-        Assertions.assertThat(channelIds)
+        Assertions.assertThat(channels)
             .as("When saving a guest with an unchanged contact channel, then its identity is preserved")
             .singleElement()
+            .extracting(ContactChannelEntity::getId)
             .isEqualTo(channelId);
     }
 

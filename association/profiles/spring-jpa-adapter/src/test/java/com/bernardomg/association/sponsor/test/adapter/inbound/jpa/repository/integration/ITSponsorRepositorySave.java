@@ -1,7 +1,7 @@
 
 package com.bernardomg.association.sponsor.test.adapter.inbound.jpa.repository.integration;
 
-import java.util.List;
+import java.util.Collection;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -11,13 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.TestApplication;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.test.configuration.data.annotation.EmailContactMethod;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
-import com.bernardomg.association.profile.test.configuration.repository.ProfileVerificationRepository;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntity;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntityConstants;
+import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.ReadSponsorSpringRepository;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.SponsorSpringRepository;
 import com.bernardomg.association.sponsor.domain.model.Sponsor;
 import com.bernardomg.association.sponsor.domain.repository.SponsorRepository;
@@ -33,16 +34,16 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITSponsorRepositorySave {
 
     @Autowired
-    private ProfileSpringRepository       profileSpringRepository;
+    private ProfileSpringRepository     profileSpringRepository;
 
     @Autowired
-    private SponsorRepository             repository;
+    private ReadSponsorSpringRepository readSpringRepository;
 
     @Autowired
-    private SponsorSpringRepository       springRepository;
+    private SponsorRepository           repository;
 
     @Autowired
-    private ProfileVerificationRepository verificationRepository;
+    private SponsorSpringRepository     springRepository;
 
     @Test
     @DisplayName("When a sponsor exists and a contact method is added, then the sponsor is persisted")
@@ -145,25 +146,32 @@ class ITSponsorRepositorySave {
     @DisplayName("When saving a sponsor with an unchanged contact channel, then its identity is preserved")
     @SponsorWithEmail
     void testSave_Existing_RetainsContactChannel() {
-        final Sponsor    sponsor;
-        final Long       channelId;
-        final List<Long> channelIds;
+        final Sponsor                          sponsor;
+        final Long                             channelId;
+        final Collection<ContactChannelEntity> channels;
 
         // GIVEN
         sponsor = Sponsors.withEmail();
-        channelId = verificationRepository.findContactChannelIds(sponsor.number())
-            .getFirst();
+        channelId = profileSpringRepository.findByNumber(sponsor.number())
+            .orElseThrow()
+            .getContactChannels()
+            .iterator()
+            .next()
+            .getId();
 
         // WHEN
         repository.save(sponsor);
 
         // THEN
         springRepository.flush();
-        channelIds = verificationRepository.findContactChannelIds(sponsor.number());
+        channels = readSpringRepository.findByNumber(sponsor.number())
+            .orElseThrow()
+            .getContactChannels();
 
-        Assertions.assertThat(channelIds)
+        Assertions.assertThat(channels)
             .as("When saving a sponsor with an unchanged contact channel, then its identity is preserved")
             .singleElement()
+            .extracting(ContactChannelEntity::getId)
             .isEqualTo(channelId);
     }
 

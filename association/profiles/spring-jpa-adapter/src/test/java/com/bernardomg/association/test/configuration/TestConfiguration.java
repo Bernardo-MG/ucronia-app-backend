@@ -86,7 +86,6 @@ import com.bernardomg.association.sponsor.domain.repository.SponsorRepository;
         "com.bernardomg.association.fee.adapter.inbound.jpa",
         "com.bernardomg.association.transaction.adapter.inbound.jpa",
         "com.bernardomg.association.profile.adapter.inbound.jpa",
-        "com.bernardomg.association.profile.test.configuration.repository",
         "com.bernardomg.association.sponsor.adapter.inbound.jpa",
         "com.bernardomg.association.guest.adapter.inbound.jpa", "com.bernardomg.association.key.adapter.inbound.jpa",
         "com.bernardomg.security.adapter.inbound.jpa" })

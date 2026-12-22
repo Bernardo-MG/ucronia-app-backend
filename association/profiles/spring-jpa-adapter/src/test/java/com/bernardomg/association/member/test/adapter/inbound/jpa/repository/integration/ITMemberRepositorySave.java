@@ -1,7 +1,7 @@
 
 package com.bernardomg.association.member.test.adapter.inbound.jpa.repository.integration;
 
-import java.util.List;
+import java.util.Collection;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -24,11 +24,11 @@ import com.bernardomg.association.member.test.configuration.data.annotation.Acti
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMemberWithEmail;
 import com.bernardomg.association.member.test.configuration.factory.Members;
 import com.bernardomg.association.member.test.configuration.factory.ReadMemberEntities;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.test.configuration.data.annotation.EmailContactMethod;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
-import com.bernardomg.association.profile.test.configuration.repository.ProfileVerificationRepository;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
@@ -37,16 +37,13 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITMemberRepositorySave {
 
     @Autowired
-    private ProfileSpringRepository       profileSpringRepository;
+    private ProfileSpringRepository    profileSpringRepository;
 
     @Autowired
-    private MemberRepository              repository;
+    private MemberRepository           repository;
 
     @Autowired
-    private ReadMemberSpringRepository    springRepository;
-
-    @Autowired
-    private ProfileVerificationRepository verificationRepository;
+    private ReadMemberSpringRepository springRepository;
 
     @Test
     @PositiveFeeType
@@ -163,26 +160,33 @@ class ITMemberRepositorySave {
     @PositiveFeeType
     @ActiveMemberWithEmail
     void testSave_Existing_RetainsContactChannel() {
-        final Member     member;
-        final Long       channelId;
-        final List<Long> channelIds;
+        final Member                           member;
+        final Long                             channelId;
+        final Collection<ContactChannelEntity> channels;
 
         // GIVEN
         member = Members.withEmail()
             .deactivated();
-        channelId = verificationRepository.findContactChannelIds(member.number())
-            .getFirst();
+        channelId = profileSpringRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getContactChannels()
+            .iterator()
+            .next()
+            .getId();
 
         // WHEN
         repository.save(member);
 
         // THEN
         springRepository.flush();
-        channelIds = verificationRepository.findContactChannelIds(member.number());
+        channels = springRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getContactChannels();
 
-        Assertions.assertThat(channelIds)
+        Assertions.assertThat(channels)
             .as("When deactivating a member, then an unchanged contact channel keeps its identity")
             .singleElement()
+            .extracting(ContactChannelEntity::getId)
             .isEqualTo(channelId);
     }
 
