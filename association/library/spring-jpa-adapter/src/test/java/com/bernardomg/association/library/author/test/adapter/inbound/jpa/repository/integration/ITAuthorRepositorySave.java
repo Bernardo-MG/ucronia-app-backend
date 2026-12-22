@@ -1,8 +1,10 @@
 
 package com.bernardomg.association.library.author.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Instant;
+import java.util.Objects;
+
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +21,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("AuthorRepository - save")
+@DisplayName("JpaAuthorRepository - save")
 class ITAuthorRepositorySave {
 
     @Autowired
@@ -29,47 +31,42 @@ class ITAuthorRepositorySave {
     private AuthorSpringRepository springRepository;
 
     @Test
-    @DisplayName("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-    void testSave_Audit() {
-        final Author created;
-        final Author updated;
+    @DisplayName("When an author is created, then the creation timestamp is returned")
+    void testSave_Created_CreationAudit() {
+        final Author author;
+        final Author saved;
 
         // GIVEN
-        created = repository.findOne(repository.save(new Author(1L, "Audit original"))
-            .number())
-            .orElseThrow();
+        author = Authors.valid();
 
         // WHEN
-        updated = repository.save(new Author(created.number(), "Audit changed"));
+        saved = repository.save(author);
 
         // THEN
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(created.audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isNotNull();
-            softly.assertThat(created.audit()
-                .updatedAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isNotNull();
-            softly.assertThat(updated.audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isEqualTo(created.audit()
-                    .createdAt());
-            softly.assertThat(updated.audit()
-                .updatedAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isAfterOrEqualTo(created.audit()
-                    .updatedAt());
-            softly.assertThat(repository.findOne(created.number())
-                .orElseThrow()
-                .audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isEqualTo(created.audit()
-                    .createdAt());
-        });
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The creation timestamp is recorded")
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When an author is created, then the update timestamp is not set")
+    void testSave_Created_NoUpdateAudit() {
+        final Author author;
+
+        // GIVEN
+        author = Authors.valid();
+
+        // WHEN
+        repository.save(author);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The new author has no update timestamp")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNull();
     }
 
     @Test
@@ -87,8 +84,10 @@ class ITAuthorRepositorySave {
         // THEN
         Assertions.assertThat(springRepository.findAll())
             .as("When the author name is changed, then it is updated")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(AuthorEntities.nameChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(AuthorEntities.nameChange());
     }
 
     @Test
@@ -113,6 +112,78 @@ class ITAuthorRepositorySave {
     }
 
     @Test
+    @DisplayName("When the author name changes, then the original creation timestamp is preserved")
+    @ValidAuthor
+    void testSave_Existing_PreservesCreationAudit_PersistedData() {
+        final Author  author;
+        final Instant createdAt;
+
+        // GIVEN
+        author = Authors.nameChange();
+        createdAt = Objects.requireNonNull(springRepository.findByNumber(author.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
+
+        // WHEN
+        repository.save(author);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The original creation timestamp is preserved")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getCreatedAt())
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the author name changes, then the original creation timestamp is returned")
+    @ValidAuthor
+    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
+        final Author  author;
+        final Author  saved;
+        final Instant createdAt;
+
+        // GIVEN
+        author = Authors.nameChange();
+        createdAt = Objects.requireNonNull(springRepository.findByNumber(author.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
+
+        // WHEN
+        saved = repository.save(author);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The returned creation timestamp is unchanged")
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the author name changes, then the update timestamp is recorded")
+    @ValidAuthor
+    void testSave_Existing_UpdateAudit() {
+        final Author author;
+
+        // GIVEN
+        author = Authors.nameChange();
+
+        // WHEN
+        repository.save(author);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The update timestamp is recorded")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNotNull();
+    }
+
+    @Test
     @DisplayName("When saving, then an author is persisted")
     void testSave_Persisted() {
         final Author author;
@@ -126,8 +197,10 @@ class ITAuthorRepositorySave {
         // THEN
         Assertions.assertThat(springRepository.findAll())
             .as("When saving, then an author is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(AuthorEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(AuthorEntities.valid());
     }
 
     @Test

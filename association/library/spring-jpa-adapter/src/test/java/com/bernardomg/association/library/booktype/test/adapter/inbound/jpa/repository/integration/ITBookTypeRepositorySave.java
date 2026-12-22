@@ -1,9 +1,10 @@
 
 package com.bernardomg.association.library.booktype.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Instant;
+import java.util.Objects;
+
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.SoftAssertions;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("BookTypeRepository - save")
+@DisplayName("JpaBookTypeRepository - save")
 class ITBookTypeRepositorySave {
 
     @Autowired
@@ -30,51 +31,118 @@ class ITBookTypeRepositorySave {
     private BookTypeSpringRepository springRepository;
 
     @Test
-    @DisplayName("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-    void testSave_Audit() {
-        final BookType created;
-        final BookType updated;
+    @DisplayName("When a book type is created, then the creation timestamp is returned")
+    void testSave_Created_CreationAudit() {
+        final BookType bookType;
+        final BookType saved;
 
         // GIVEN
-        created = repository.findOne(repository.save(new BookType(1L, "Audit original"))
-            .number())
-            .orElseThrow();
+        bookType = BookTypes.valid();
 
         // WHEN
-        updated = repository.save(new BookType(created.number(), "Audit changed"));
+        saved = repository.save(bookType);
 
         // THEN
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(created.audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isNotNull();
-            softly.assertThat(created.audit()
-                .updatedAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isNotNull();
-            softly.assertThat(updated.audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isEqualTo(created.audit()
-                    .createdAt());
-            softly.assertThat(updated.audit()
-                .updatedAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isAfterOrEqualTo(created.audit()
-                    .updatedAt());
-            softly.assertThat(repository.findOne(created.number())
-                .orElseThrow()
-                .audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isEqualTo(created.audit()
-                    .createdAt());
-        });
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The creation timestamp is recorded")
+            .isNotNull();
     }
 
     @Test
-    @DisplayName("When the book title is changed, then it is persisted")
+    @DisplayName("When a book type is created, then the update timestamp is not set")
+    void testSave_Created_NoUpdateAudit() {
+        final BookType bookType;
+
+        // GIVEN
+        bookType = BookTypes.valid();
+
+        // WHEN
+        repository.save(bookType);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The new book type has no update timestamp")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNull();
+    }
+
+    @Test
+    @DisplayName("When the book type name changes, then the original creation timestamp is preserved")
+    @ValidBookType
+    void testSave_Existing_PreservesCreationAudit_PersistedData() {
+        final BookType bookType;
+        final Instant  createdAt;
+
+        // GIVEN
+        bookType = BookTypes.nameChange();
+        createdAt = Objects.requireNonNull(springRepository.findByNumber(bookType.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
+
+        // WHEN
+        repository.save(bookType);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The original creation timestamp is preserved")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getCreatedAt())
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the book type name changes, then the original creation timestamp is returned")
+    @ValidBookType
+    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
+        final BookType bookType;
+        final BookType saved;
+        final Instant  createdAt;
+
+        // GIVEN
+        bookType = BookTypes.nameChange();
+        createdAt = Objects.requireNonNull(springRepository.findByNumber(bookType.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
+
+        // WHEN
+        saved = repository.save(bookType);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The returned creation timestamp is unchanged")
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the book type name changes, then the update timestamp is recorded")
+    @ValidBookType
+    void testSave_Existing_UpdateAudit() {
+        final BookType bookType;
+
+        // GIVEN
+        bookType = BookTypes.nameChange();
+
+        // WHEN
+        repository.save(bookType);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The update timestamp is recorded")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When the book type name is changed, then it is persisted")
     @ValidBookType
     void testSave_NameChange_Persisted() {
         final BookType bookType;
@@ -87,15 +155,15 @@ class ITBookTypeRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When the book title is changed, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .containsExactly(BookTypeEntities.nameChange());
+            .as("When the book type name is changed, then it is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(BookTypeEntities.nameChange());
     }
 
     @Test
-    @DisplayName("When the book title is changed, then it is returned")
+    @DisplayName("When the book type name is changed, then it is returned")
     @ValidBookType
     void testSave_NameChange_Returned() {
         final BookType bookType;
@@ -109,7 +177,7 @@ class ITBookTypeRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("When the book title is changed, then it is returned")
+            .as("When the book type name is changed, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(BookTypes.nameChange());
@@ -129,10 +197,10 @@ class ITBookTypeRepositorySave {
         // THEN
         Assertions.assertThat(springRepository.findAll())
             .as("When saving, then a book type is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .containsExactly(BookTypeEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(BookTypeEntities.valid());
     }
 
     @Test

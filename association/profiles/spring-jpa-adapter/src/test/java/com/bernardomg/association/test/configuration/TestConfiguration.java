@@ -27,6 +27,7 @@ package com.bernardomg.association.test.configuration;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.security.authentication.AuthenticationTrustResolver;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
@@ -82,6 +83,7 @@ import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.Sponsor
 import com.bernardomg.association.sponsor.domain.repository.SponsorRepository;
 
 @Configuration
+@EnableJpaAuditing(modifyOnCreate = false)
 @EnableJpaRepositories(basePackages = { "com.bernardomg.association.member.adapter.inbound.jpa",
         "com.bernardomg.association.fee.adapter.inbound.jpa",
         "com.bernardomg.association.transaction.adapter.inbound.jpa",

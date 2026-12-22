@@ -27,6 +27,7 @@ package com.bernardomg.settings.test.configuration;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import com.bernardomg.settings.adapter.inbound.jpa.repository.JpaSettingsRepository;
@@ -34,6 +35,7 @@ import com.bernardomg.settings.adapter.inbound.jpa.repository.SettingsSpringRepo
 import com.bernardomg.settings.domain.repository.SettingRepository;
 
 @Configuration
+@EnableJpaAuditing(modifyOnCreate = false)
 @EnableJpaRepositories(
         basePackages = { "com.bernardomg.settings.adapter.inbound.jpa", "com.bernardomg.security.adapter.inbound.jpa" })
 @EntityScan(

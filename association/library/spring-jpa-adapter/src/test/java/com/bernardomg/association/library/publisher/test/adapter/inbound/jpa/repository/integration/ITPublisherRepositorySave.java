@@ -1,9 +1,10 @@
 
 package com.bernardomg.association.library.publisher.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Instant;
+import java.util.Objects;
+
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.SoftAssertions;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("PublisherRepository - save")
+@DisplayName("JpaPublisherRepository - save")
 class ITPublisherRepositorySave {
 
     @Autowired
@@ -30,47 +31,114 @@ class ITPublisherRepositorySave {
     private PublisherSpringRepository springRepository;
 
     @Test
-    @DisplayName("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-    void testSave_Audit() {
-        final Publisher created;
-        final Publisher updated;
+    @DisplayName("When a publisher is created, then the creation timestamp is returned")
+    void testSave_Created_CreationAudit() {
+        final Publisher publisher;
+        final Publisher saved;
 
         // GIVEN
-        created = repository.findOne(repository.save(new Publisher(1L, "Audit original"))
-            .number())
-            .orElseThrow();
+        publisher = Publishers.valid();
 
         // WHEN
-        updated = repository.save(new Publisher(created.number(), "Audit changed"));
+        saved = repository.save(publisher);
 
         // THEN
-        SoftAssertions.assertSoftly(softly -> {
-            softly.assertThat(created.audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isNotNull();
-            softly.assertThat(created.audit()
-                .updatedAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isNotNull();
-            softly.assertThat(updated.audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isEqualTo(created.audit()
-                    .createdAt());
-            softly.assertThat(updated.audit()
-                .updatedAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isAfterOrEqualTo(created.audit()
-                    .updatedAt());
-            softly.assertThat(repository.findOne(created.number())
-                .orElseThrow()
-                .audit()
-                .createdAt())
-                .as("When an entity is created or updated, then audit timestamps are set and the creation time is preserved")
-                .isEqualTo(created.audit()
-                    .createdAt());
-        });
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The creation timestamp is recorded")
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When a publisher is created, then the update timestamp is not set")
+    void testSave_Created_NoUpdateAudit() {
+        final Publisher publisher;
+
+        // GIVEN
+        publisher = Publishers.valid();
+
+        // WHEN
+        repository.save(publisher);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The new publisher has no update timestamp")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNull();
+    }
+
+    @Test
+    @DisplayName("When the publisher name changes, then the original creation timestamp is preserved")
+    @ValidPublisher
+    void testSave_Existing_PreservesCreationAudit_PersistedData() {
+        final Publisher publisher;
+        final Instant   createdAt;
+
+        // GIVEN
+        publisher = Publishers.nameChange();
+        createdAt = Objects.requireNonNull(springRepository.findByNumber(publisher.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
+
+        // WHEN
+        repository.save(publisher);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The original creation timestamp is preserved")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getCreatedAt())
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the publisher name changes, then the original creation timestamp is returned")
+    @ValidPublisher
+    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
+        final Publisher publisher;
+        final Publisher saved;
+        final Instant   createdAt;
+
+        // GIVEN
+        publisher = Publishers.nameChange();
+        createdAt = Objects.requireNonNull(springRepository.findByNumber(publisher.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt(), "The existing record must have a creation timestamp");
+
+        // WHEN
+        saved = repository.save(publisher);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The returned creation timestamp is unchanged")
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the publisher name changes, then the update timestamp is recorded")
+    @ValidPublisher
+    void testSave_Existing_UpdateAudit() {
+        final Publisher publisher;
+
+        // GIVEN
+        publisher = Publishers.nameChange();
+
+        // WHEN
+        repository.save(publisher);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The update timestamp is recorded")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNotNull();
     }
 
     @Test
@@ -88,14 +156,14 @@ class ITPublisherRepositorySave {
         // THEN
         Assertions.assertThat(springRepository.findAll())
             .as("When the publisher name is changed, then it is updated")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .containsExactly(PublisherEntities.nameChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(PublisherEntities.nameChange());
     }
 
     @Test
-    @DisplayName("When the publisher name is changed, then it is updated")
+    @DisplayName("When the publisher name is changed, then it is returned")
     @ValidPublisher
     void testSave_NameChange_Returned() {
         final Publisher publisher;
@@ -109,14 +177,14 @@ class ITPublisherRepositorySave {
 
         // THEN
         Assertions.assertThat(created)
-            .as("When the publisher name is changed, then it is updated")
+            .as("When the publisher name is changed, then it is returned")
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Publishers.nameChange());
     }
 
     @Test
-    @DisplayName("When saving, then an publisher is persisted")
+    @DisplayName("When saving, then a publisher is persisted")
     void testSave_Persisted() {
         final Publisher publisher;
 
@@ -128,11 +196,11 @@ class ITPublisherRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When saving, then an publisher is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .containsExactly(PublisherEntities.valid());
+            .as("When saving, then a publisher is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(PublisherEntities.valid());
     }
 
     @Test

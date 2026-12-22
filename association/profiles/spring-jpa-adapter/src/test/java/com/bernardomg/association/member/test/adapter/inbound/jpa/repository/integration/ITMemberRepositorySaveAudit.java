@@ -9,8 +9,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.fee.test.configuration.data.annotation.PositiveFeeType;
@@ -23,13 +21,9 @@ import com.bernardomg.association.profile.adapter.inbound.jpa.repository.Profile
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
-@SpringBootTest(classes = { TestApplication.class, ITMemberRepositorySaveAudit.AuditConfiguration.class })
+@SpringBootTest(classes = TestApplication.class)
 @DisplayName("JpaMemberRepository - save")
 class ITMemberRepositorySaveAudit {
-
-    @TestConfiguration
-    @EnableJpaAuditing
-    static class AuditConfiguration {}
 
     @Autowired
     private ProfileSpringRepository profileSpringRepository;
@@ -61,7 +55,6 @@ class ITMemberRepositorySaveAudit {
         repository.save(member);
 
         // THEN
-        springRepository.flush();
         persisted = profileSpringRepository.findByNumber(member.number())
             .orElseThrow()
             .getAudit()
@@ -88,7 +81,6 @@ class ITMemberRepositorySaveAudit {
         repository.save(member);
 
         // THEN
-        springRepository.flush();
         updatedAt = profileSpringRepository.findByNumber(member.number())
             .orElseThrow()
             .getAudit()
@@ -96,6 +88,31 @@ class ITMemberRepositorySaveAudit {
 
         Assertions.assertThat(updatedAt)
             .as("The membership change updates the profile audit timestamp")
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When the member name changes, then the profile update timestamp is recorded")
+    @PositiveFeeType
+    @ActiveMember
+    void testSave_NameChange_UpdatedAudit() {
+        final Member  member;
+        final Instant updatedAt;
+
+        // GIVEN
+        member = Members.firstNameChange();
+
+        // WHEN
+        repository.save(member);
+
+        // THEN
+        updatedAt = profileSpringRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getAudit()
+            .getUpdatedAt();
+
+        Assertions.assertThat(updatedAt)
+            .as("The member name change updates the profile audit timestamp")
             .isNotNull();
     }
 
