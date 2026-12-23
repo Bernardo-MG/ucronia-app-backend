@@ -416,6 +416,8 @@ class ITFeeRepositorySave {
         // THEN
         Assertions.assertThat(created)
             .as("When the component is queried, then the created data is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Fees.paid());
     }
 

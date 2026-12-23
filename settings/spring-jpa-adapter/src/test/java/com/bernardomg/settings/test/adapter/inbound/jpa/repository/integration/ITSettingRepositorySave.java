@@ -93,7 +93,7 @@ class ITSettingRepositorySave {
 
         Assertions.assertThat(settings)
             .as("When no setting exists, then the new setting is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
             .containsExactly(SettingEntities.intValue());
     }
 

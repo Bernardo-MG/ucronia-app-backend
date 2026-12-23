@@ -207,6 +207,8 @@ class ITMemberRepositorySaveAll {
         Assertions.assertThat(saved)
             .as("When there is a valid member, then the created member is returned")
             .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Members.created());
     }
 

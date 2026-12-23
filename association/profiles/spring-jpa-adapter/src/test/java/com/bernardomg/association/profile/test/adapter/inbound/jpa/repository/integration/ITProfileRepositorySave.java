@@ -280,6 +280,8 @@ class ITProfileRepositorySave {
         // THEN
         Assertions.assertThat(saved)
             .as("When there is a valid profile, then the created profile is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Profiles.created());
     }
 
@@ -322,6 +324,8 @@ class ITProfileRepositorySave {
         // THEN
         Assertions.assertThat(saved)
             .as("When there is a profile with a contact method, then the profile is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Profiles.createdWithEmail());
     }
 

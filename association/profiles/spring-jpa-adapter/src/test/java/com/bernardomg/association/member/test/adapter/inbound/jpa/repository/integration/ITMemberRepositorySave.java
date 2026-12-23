@@ -385,7 +385,7 @@ class ITMemberRepositorySave {
         Assertions.assertThat(saved)
             .as("When there is a member, then the created member is returned")
             .usingRecursiveComparison()
-            .ignoringFields("memberNumber")
+            .ignoringFields("memberNumber", "audit")
             .isEqualTo(Members.created());
     }
 

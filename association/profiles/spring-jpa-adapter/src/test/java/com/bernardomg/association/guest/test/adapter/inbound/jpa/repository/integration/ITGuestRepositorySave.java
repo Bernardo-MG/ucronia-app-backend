@@ -238,6 +238,8 @@ class ITGuestRepositorySave {
         // THEN
         Assertions.assertThat(saved)
             .as("When there is a guest, then the created guest is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Guests.created());
     }
 

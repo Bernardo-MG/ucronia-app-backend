@@ -24,8 +24,8 @@
 
 package com.bernardomg.association.library.book.adapter.inbound.jpa.repository;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -321,7 +321,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
                     throw new MissingDonorException(number);
                 });
         } else {
-            donors = List.of();
+            donors = new ArrayList<>();
         }
 
         // Authors

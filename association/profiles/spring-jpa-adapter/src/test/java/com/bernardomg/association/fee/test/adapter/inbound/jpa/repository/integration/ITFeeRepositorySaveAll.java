@@ -327,7 +327,10 @@ class ITFeeRepositorySaveAll {
         // THEN
         Assertions.assertThat(fees)
             .as("When a paid fee, then it is returned")
-            .containsExactly(Fees.paid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paid());
     }
 
 }

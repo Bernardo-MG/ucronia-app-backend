@@ -283,7 +283,7 @@ class ITTransactionRepositorySave {
         Assertions.assertThat(created)
             .as("When the component is queried, then the created data is returned")
             .usingRecursiveComparison()
-            .ignoringFields("index")
+            .ignoringFields("index", "audit")
             .isEqualTo(Transactions.positive());
     }
 

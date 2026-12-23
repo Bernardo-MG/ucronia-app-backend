@@ -263,6 +263,8 @@ class ITSponsorRepositorySave {
         // THEN
         Assertions.assertThat(saved)
             .as("When there is an sponsor, then the created sponsor is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Sponsors.created());
     }
 
