@@ -15,19 +15,20 @@ import org.springframework.boot.test.context.SpringBootTest;
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.fee.domain.exception.MissingFeeTypeException;
 import com.bernardomg.association.fee.test.configuration.data.annotation.PositiveFeeType;
+import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntity;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntityConstants;
-import com.bernardomg.association.member.adapter.inbound.jpa.model.ReadMemberEntity;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.ReadMemberSpringRepository;
+import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
 import com.bernardomg.association.member.domain.model.Member;
 import com.bernardomg.association.member.domain.repository.MemberRepository;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMember;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMemberWithEmail;
+import com.bernardomg.association.member.test.configuration.factory.MemberEntities;
 import com.bernardomg.association.member.test.configuration.factory.Members;
-import com.bernardomg.association.member.test.configuration.factory.ReadMemberEntities;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.test.configuration.data.annotation.EmailContactMethod;
+import com.bernardomg.association.profile.test.configuration.data.annotation.ProfileWithEmail;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.test.annotation.IntegrationTest;
 
@@ -37,13 +38,13 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITMemberRepositorySave {
 
     @Autowired
-    private ProfileSpringRepository    profileSpringRepository;
+    private ProfileSpringRepository profileSpringRepository;
 
     @Autowired
-    private MemberRepository           repository;
+    private MemberRepository        repository;
 
     @Autowired
-    private ReadMemberSpringRepository springRepository;
+    private MemberSpringRepository  springRepository;
 
     @Test
     @PositiveFeeType
@@ -81,8 +82,8 @@ class ITMemberRepositorySave {
     @EmailContactMethod
     @ActiveMember
     void testSave_Existing_AddContactMethod_PersistedData() {
-        final Member                     member;
-        final Iterable<ReadMemberEntity> entities;
+        final Member                 member;
+        final Iterable<MemberEntity> entities;
 
         // GIVEN
         member = Members.withEmail();
@@ -91,7 +92,6 @@ class ITMemberRepositorySave {
         repository.save(member);
 
         // THEN
-        springRepository.flush();
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
@@ -100,7 +100,7 @@ class ITMemberRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
-            .isEqualTo(ReadMemberEntities.withEmail());
+            .isEqualTo(MemberEntities.withEmail());
     }
 
     @Test
@@ -108,8 +108,8 @@ class ITMemberRepositorySave {
     @PositiveFeeType
     @ActiveMember
     void testSave_Existing_NameChange_PersistedData() {
-        final Member                     member;
-        final Iterable<ReadMemberEntity> entities;
+        final Member                 member;
+        final Iterable<MemberEntity> entities;
 
         // GIVEN
         member = Members.firstNameChange();
@@ -126,7 +126,7 @@ class ITMemberRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
-            .isEqualTo(ReadMemberEntities.firstNameChange());
+            .isEqualTo(MemberEntities.firstNameChange());
     }
 
     @Test
@@ -134,8 +134,8 @@ class ITMemberRepositorySave {
     @PositiveFeeType
     @ActiveMemberWithEmail
     void testSave_Existing_RemoveContactMethod_PersistedData() {
-        final Member                     member;
-        final Iterable<ReadMemberEntity> entities;
+        final Member                 member;
+        final Iterable<MemberEntity> entities;
 
         // GIVEN
         member = Members.active();
@@ -144,7 +144,6 @@ class ITMemberRepositorySave {
         repository.save(member);
 
         // THEN
-        springRepository.flush();
         entities = springRepository.findAll();
 
         Assertions.assertThat(entities)
@@ -179,7 +178,6 @@ class ITMemberRepositorySave {
         repository.save(member);
 
         // THEN
-        springRepository.flush();
         channels = springRepository.findByProfileNumber(member.number())
             .orElseThrow()
             .getProfile()
@@ -219,8 +217,8 @@ class ITMemberRepositorySave {
     @PositiveFeeType
     @ValidProfile
     void testSave_ExistingProfile_PersistedData() {
-        final Member                     member;
-        final Iterable<ReadMemberEntity> entities;
+        final Member                 member;
+        final Iterable<MemberEntity> entities;
 
         // GIVEN
         member = Members.active();
@@ -237,7 +235,39 @@ class ITMemberRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
-            .isEqualTo(ReadMemberEntities.active());
+            .isEqualTo(MemberEntities.active());
+    }
+
+    @Test
+    @DisplayName("When a profile with an email becomes a member, then its contact channel identity is retained")
+    @PositiveFeeType
+    @EmailContactMethod
+    @ProfileWithEmail
+    void testSave_ExistingProfile_RetainsContactChannel() {
+        final Member member;
+        final Long   channelId;
+
+        // GIVEN
+        member = Members.withEmail();
+        channelId = profileSpringRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getContactChannels()
+            .iterator()
+            .next()
+            .getId();
+
+        // WHEN
+        repository.save(member);
+
+        // THEN
+        Assertions.assertThat(springRepository.findByProfileNumber(member.number())
+            .orElseThrow()
+            .getProfile()
+            .getContactChannels())
+            .as("The new membership uses the existing profile contact channel")
+            .singleElement()
+            .extracting(ContactChannelEntity::getId)
+            .isEqualTo(channelId);
     }
 
     @Test
@@ -258,8 +288,6 @@ class ITMemberRepositorySave {
         repository.save(member);
 
         // THEN
-        springRepository.flush();
-
         Assertions.assertThat(profileSpringRepository.findAll())
             .as("Only the original profile is persisted")
             .singleElement()
@@ -323,8 +351,8 @@ class ITMemberRepositorySave {
     @DisplayName("When there is a member, then the member is persisted")
     @PositiveFeeType
     void testSave_PersistedData() {
-        final Member                     member;
-        final Iterable<ReadMemberEntity> entities;
+        final Member                 member;
+        final Iterable<MemberEntity> entities;
 
         // GIVEN
         member = Members.active();
@@ -341,7 +369,7 @@ class ITMemberRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
-            .isEqualTo(ReadMemberEntities.active());
+            .isEqualTo(MemberEntities.active());
     }
 
     @Test
@@ -349,8 +377,8 @@ class ITMemberRepositorySave {
     @PositiveFeeType
     @ActiveMember
     void testSave_RemoveType_NoChange() {
-        final Member                     member;
-        final Iterable<ReadMemberEntity> entities;
+        final Member                 member;
+        final Iterable<MemberEntity> entities;
 
         // GIVEN
         member = Members.withoutType();
@@ -367,7 +395,7 @@ class ITMemberRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
-            .isEqualTo(ReadMemberEntities.active());
+            .isEqualTo(MemberEntities.active());
     }
 
     @Test
@@ -420,8 +448,8 @@ class ITMemberRepositorySave {
     @PositiveFeeType
     @EmailContactMethod
     void testSave_WithContactMethod_PersistedData() {
-        final Member                     member;
-        final Iterable<ReadMemberEntity> entities;
+        final Member                 member;
+        final Iterable<MemberEntity> entities;
 
         // GIVEN
         member = Members.withEmail();
@@ -438,7 +466,7 @@ class ITMemberRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
-            .isEqualTo(ReadMemberEntities.withEmail());
+            .isEqualTo(MemberEntities.withEmail());
     }
 
 }

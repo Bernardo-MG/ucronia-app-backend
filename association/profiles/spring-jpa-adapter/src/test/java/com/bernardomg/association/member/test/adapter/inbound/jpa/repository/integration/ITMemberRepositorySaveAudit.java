@@ -88,8 +88,9 @@ class ITMemberRepositorySaveAudit {
         // GIVEN
         member = Members.active()
             .deactivated();
-        createdAt = Objects.requireNonNull(springRepository.findByNumber(member.number())
+        createdAt = Objects.requireNonNull(springRepository.findByProfileNumber(member.number())
             .orElseThrow()
+            .getProfile()
             .getAudit()
             .getCreatedAt(), "The existing member must have a creation timestamp");
 
@@ -119,8 +120,9 @@ class ITMemberRepositorySaveAudit {
         // GIVEN
         member = Members.active()
             .deactivated();
-        createdAt = Objects.requireNonNull(springRepository.findByNumber(member.number())
+        createdAt = Objects.requireNonNull(springRepository.findByProfileNumber(member.number())
             .orElseThrow()
+            .getProfile()
             .getAudit()
             .getCreatedAt(), "The existing member must have a creation timestamp");
 
@@ -138,7 +140,7 @@ class ITMemberRepositorySaveAudit {
     @DisplayName("When only the membership status changes, then the profile update timestamp is recorded")
     @PositiveFeeType
     @ActiveMember
-    @Disabled("Seems like an Hibernate limitation")
+    @Disabled("Membership-only changes do not modify the profile")
     void testSave_MembershipChange_UpdatedAudit() {
         final Member  member;
         final Instant updatedAt;

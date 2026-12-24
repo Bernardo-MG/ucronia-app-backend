@@ -46,40 +46,6 @@ import com.bernardomg.security.domain.audit.model.AuditDetails.AuditUser;
 public final class GuestEntityMapper {
 
     public static final Guest toDomain(final GuestEntity entity) {
-        final Name                       name;
-        final Collection<ContactChannel> contactChannels;
-        final AuditDetails               audit;
-
-        name = new Name(entity.getProfile()
-            .getFirstName(),
-            entity.getProfile()
-                .getLastName(),
-            Optional.ofNullable(entity.getProfile()
-                .getNickname()));
-
-        contactChannels = entity.getProfile()
-            .getContactChannels()
-            .stream()
-            .map(ContactChannelEntityMapper::toDomain)
-            .toList();
-
-        audit = toDomain(entity.getProfile()
-            .getAudit());
-        return new Guest(Optional.ofNullable(entity.getProfile()
-            .getIdentifier()), entity.getProfile()
-                .getNumber(),
-            name, Optional.ofNullable(entity.getProfile()
-                .getBirthDate()),
-            contactChannels, entity.getGames(), Optional.ofNullable(entity.getProfile()
-                .getAddress()),
-            Optional.ofNullable(entity.getProfile()
-                .getComments()),
-            entity.getProfile()
-                .getTypes(),
-            audit);
-    }
-
-    public static final Guest toDomain(final ReadGuestEntity entity) {
         final ProfileEntity              profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
@@ -110,30 +76,7 @@ public final class GuestEntityMapper {
 
         entity = new GuestEntity();
         entity.setProfile(profile);
-        profile.setFirstName(data.name()
-            .firstName());
-        profile.setLastName(data.name()
-            .lastName());
-        profile.setNickname(data.name()
-            .nickname()
-            .orElse(null));
-        profile.setIdentifier(data.identifier()
-            .orElse(null));
-        profile.setBirthDate(data.birthDate()
-            .orElse(null));
-        profile.setAddress(data.address()
-            .orElse(null));
-        profile.setComments(data.comments()
-            .orElse(null));
-
-        profile.setContactChannels(ContactChannelEntityMapper.updateContactChannels(profile.getContactChannels(),
-            data.contactChannels(), contactMethods));
-
-        profile.setTypes(new HashSet<>(data.types()));
-
-        entity.setGames(new ArrayList<>(data.games()));
-
-        return entity;
+        return toEntity(entity, data, contactMethods);
     }
 
     public static final GuestEntity toEntity(final GuestEntity entity, final Guest data,

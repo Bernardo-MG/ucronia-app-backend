@@ -18,7 +18,6 @@ import com.bernardomg.association.profile.test.configuration.data.annotation.Ema
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntity;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntityConstants;
-import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.ReadSponsorSpringRepository;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.SponsorSpringRepository;
 import com.bernardomg.association.sponsor.domain.model.Sponsor;
 import com.bernardomg.association.sponsor.domain.repository.SponsorRepository;
@@ -34,16 +33,13 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITSponsorRepositorySave {
 
     @Autowired
-    private ProfileSpringRepository     profileSpringRepository;
+    private ProfileSpringRepository profileSpringRepository;
 
     @Autowired
-    private ReadSponsorSpringRepository readSpringRepository;
+    private SponsorRepository       repository;
 
     @Autowired
-    private SponsorRepository           repository;
-
-    @Autowired
-    private SponsorSpringRepository     springRepository;
+    private SponsorSpringRepository springRepository;
 
     @Test
     @DisplayName("When a sponsor exists and a contact method is added, then the sponsor is persisted")
@@ -163,8 +159,7 @@ class ITSponsorRepositorySave {
         repository.save(sponsor);
 
         // THEN
-        springRepository.flush();
-        channels = readSpringRepository.findByProfileNumber(sponsor.number())
+        channels = springRepository.findByProfileNumber(sponsor.number())
             .orElseThrow()
             .getProfile()
             .getContactChannels();

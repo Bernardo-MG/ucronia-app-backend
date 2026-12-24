@@ -24,15 +24,85 @@
 
 package com.bernardomg.association.profile.adapter.inbound.jpa.model;
 
+import java.io.Serializable;
+import java.util.Objects;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
 @Entity(name = "ContactChannel")
 @Table(schema = "directory", name = "contact_channels")
-public class ContactChannelEntity extends BaseContactChannelEntity {
+public class ContactChannelEntity implements Serializable {
 
+    /**
+     * Serialization ID.
+     */
     @Transient
-    private static final long serialVersionUID = -3239435918896603554L;
+    private static final long   serialVersionUID = -3239435918896603554L;
+
+    @ManyToOne
+    @JoinColumn(name = "contact_method_id", nullable = false)
+    private ContactMethodEntity contactMethod;
+
+    @Column(name = "detail", nullable = false)
+    private String              detail;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false, unique = true)
+    private Long                id;
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof final ContactChannelEntity other)) {
+            return false;
+        }
+        return Objects.equals(id, other.id);
+    }
+
+    public ContactMethodEntity getContactMethod() {
+        return contactMethod;
+    }
+
+    public String getDetail() {
+        return detail;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    public void setContactMethod(final ContactMethodEntity contactMethod) {
+        this.contactMethod = contactMethod;
+    }
+
+    public void setDetail(final String code) {
+        detail = code;
+    }
+
+    public void setId(final Long id) {
+        this.id = id;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + " [id=" + id + ", contactMethod=" + contactMethod + ", detail=" + detail
+                + "]";
+    }
 
 }

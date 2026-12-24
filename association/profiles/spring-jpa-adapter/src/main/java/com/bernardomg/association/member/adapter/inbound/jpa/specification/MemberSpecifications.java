@@ -30,16 +30,16 @@ import java.util.function.BinaryOperator;
 
 import org.springframework.data.jpa.domain.Specification;
 
-import com.bernardomg.association.member.adapter.inbound.jpa.model.ReadMemberEntity;
+import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntity;
 import com.bernardomg.association.member.domain.filter.MemberFilter;
 
-public final class ReadMemberSpecifications {
+public final class MemberSpecifications {
 
     private static final String ACTIVE_FIELD = "active";
 
-    public static Optional<Specification<ReadMemberEntity>> filter(final MemberFilter filter) {
-        final Optional<Specification<ReadMemberEntity>> nameSpec;
-        final Optional<Specification<ReadMemberEntity>> statusSpec;
+    public static Optional<Specification<MemberEntity>> filter(final MemberFilter filter) {
+        final Optional<Specification<MemberEntity>> nameSpec;
+        final Optional<Specification<MemberEntity>> statusSpec;
 
         if (filter.name()
             .isEmpty()) {
@@ -59,7 +59,7 @@ public final class ReadMemberSpecifications {
             .stream()
             .filter(Optional::isPresent)
             .map(Optional::get)
-            .reduce((BinaryOperator<Specification<ReadMemberEntity>>) Specification::and);
+            .reduce((BinaryOperator<Specification<MemberEntity>>) Specification::and);
     }
 
     /**
@@ -67,7 +67,7 @@ public final class ReadMemberSpecifications {
      *
      * @return active specification
      */
-    private static Specification<ReadMemberEntity> active() {
+    private static Specification<MemberEntity> active() {
         return (root, query, cb) -> cb.isTrue(root.get(ACTIVE_FIELD));
     }
 
@@ -76,7 +76,7 @@ public final class ReadMemberSpecifications {
      *
      * @return inactive specification
      */
-    private static Specification<ReadMemberEntity> inactive() {
+    private static Specification<MemberEntity> inactive() {
         return (root, query, cb) -> cb.isFalse(root.get(ACTIVE_FIELD));
     }
 
@@ -87,7 +87,7 @@ public final class ReadMemberSpecifications {
      *            pattern to match
      * @return name specification
      */
-    private static Specification<ReadMemberEntity> name(final String pattern) {
+    private static Specification<MemberEntity> name(final String pattern) {
         final String likePattern;
 
         likePattern = "%" + pattern.toLowerCase() + "%";
@@ -100,7 +100,7 @@ public final class ReadMemberSpecifications {
                 .get("nickname")), likePattern));
     }
 
-    private ReadMemberSpecifications() {
+    private MemberSpecifications() {
         super();
     }
 

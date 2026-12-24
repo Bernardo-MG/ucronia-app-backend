@@ -14,7 +14,7 @@ import com.bernardomg.association.key.adapter.inbound.jpa.repository.KeyAssignme
 import com.bernardomg.association.key.domain.repository.KeyAssignmentRepository;
 import com.bernardomg.association.key.test.configuration.factory.KeyAssignments;
 import com.bernardomg.association.key.test.configuration.factory.KeyConstants;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.ReadMemberSpringRepository;
+import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
 import com.bernardomg.association.member.domain.repository.MemberRepository;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMember;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMemberWithKey;
@@ -41,7 +41,7 @@ class ITMemberRepositoryDelete {
     private MemberRepository              repository;
 
     @Autowired
-    private ReadMemberSpringRepository    springRepository;
+    private MemberSpringRepository        springRepository;
 
     @Test
     @DisplayName("When deleting a member, then it is deleted")

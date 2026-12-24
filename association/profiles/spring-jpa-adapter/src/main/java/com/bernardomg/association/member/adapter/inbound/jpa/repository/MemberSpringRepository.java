@@ -26,19 +26,79 @@ package com.bernardomg.association.member.adapter.inbound.jpa.repository;
 
 import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntity;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MembershipEvolutionMonthEntity;
 
-public interface MemberSpringRepository extends JpaRepository<MemberEntity, Long> {
+public interface MemberSpringRepository
+        extends JpaRepository<MemberEntity, Long>, JpaSpecificationExecutor<MemberEntity> {
 
-    public Optional<MemberEntity> findByNumber(final Long number);
+    @Modifying
+    @Query("""
+            DELETE FROM Profile p
+            WHERE p.number = :number
+              AND p.id IN (SELECT m.id FROM Member m)
+            """)
+    public void deleteByNumber(@Param("number") final Long number);
+
+    @Query("""
+            SELECT CASE WHEN COUNT(m) > 0 THEN TRUE ELSE FALSE END AS exists
+            FROM Member m
+            WHERE m.profile.number != :number
+              AND m.profile.identifier = :identifier
+            """)
+    public boolean existsByIdentifierForAnother(@Param("number") final Long number,
+            @Param("identifier") final String identifier);
+
+    public boolean existsByProfileIdentifier(final String identifier);
+
+    public boolean existsByProfileNumber(final Long number);
+
+    @Query("""
+            select m.active
+            from Member m
+            where m.profile.number = :number
+            """)
+    public Boolean findActiveByNumber(@Param("number") Long number);
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public List<MemberEntity> findAll();
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<MemberEntity> findAll(final Pageable pageable);
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<MemberEntity> findAll(final Specification<MemberEntity> spec, final Pageable pageable);
+
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Collection<MemberEntity> findAllByRenewTrue();
+
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    @Query("""
+            SELECT m
+            FROM Member m
+            WHERE m.active != m.renew
+            """)
+    public Collection<MemberEntity> findAllWithRenewalMismatch();
+
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Optional<MemberEntity> findByProfileNumber(final Long number);
 
     @Query("""
             SELECT new com.bernardomg.association.member.adapter.inbound.jpa.model.MembershipEvolutionMonthEntity(

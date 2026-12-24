@@ -30,13 +30,13 @@ import java.util.function.BinaryOperator;
 
 import org.springframework.data.jpa.domain.Specification;
 
-import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.ReadSponsorEntity;
+import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntity;
 import com.bernardomg.association.sponsor.domain.filter.SponsorFilter;
 
 public final class SponsorSpecifications {
 
-    public static Optional<Specification<ReadSponsorEntity>> filter(final SponsorFilter filter) {
-        final Optional<Specification<ReadSponsorEntity>> nameSpec;
+    public static Optional<Specification<SponsorEntity>> filter(final SponsorFilter filter) {
+        final Optional<Specification<SponsorEntity>> nameSpec;
 
         if (filter.name()
             .isEmpty()) {
@@ -50,7 +50,7 @@ public final class SponsorSpecifications {
             .stream()
             .filter(Optional::isPresent)
             .map(Optional::get)
-            .reduce((BinaryOperator<Specification<ReadSponsorEntity>>) Specification::and);
+            .reduce((BinaryOperator<Specification<SponsorEntity>>) Specification::and);
     }
 
     /**
@@ -60,7 +60,7 @@ public final class SponsorSpecifications {
      *            pattern to match
      * @return name specification
      */
-    private static Specification<ReadSponsorEntity> name(final String pattern) {
+    private static Specification<SponsorEntity> name(final String pattern) {
         final String likePattern = "%" + pattern.toLowerCase() + "%";
 
         return (root, query, cb) -> cb.or(cb.like(cb.lower(root.get("profile")

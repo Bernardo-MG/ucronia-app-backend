@@ -40,7 +40,6 @@ import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaMembe
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaPublicMemberRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.PublicMemberSpringRepository;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.ReadMemberSpringRepository;
 import com.bernardomg.association.member.adapter.outbound.rest.security.PublicMemberStatusAuthorizer;
 import com.bernardomg.association.member.domain.repository.MemberContactMethodRepository;
 import com.bernardomg.association.member.domain.repository.MemberCountRepository;
@@ -104,12 +103,11 @@ public class AssociationMemberAutoConfiguration {
     }
 
     @Bean("MemberRepository")
-    public MemberRepository getMemberRepository(final ReadMemberSpringRepository readMemberSpringRepository,
-            final MemberSpringRepository memberSpringRepository,
+    public MemberRepository getMemberRepository(final MemberSpringRepository memberSpringRepository,
             final ContactMethodSpringRepository memberContactMethodSpringRepository,
             final FeeTypeSpringRepository feeTypeSpringRepository,
             final ProfileSpringRepository profileSpringRepository) {
-        return new JpaMemberRepository(readMemberSpringRepository, memberSpringRepository,
+        return new JpaMemberRepository(memberSpringRepository,
             memberContactMethodSpringRepository, feeTypeSpringRepository, profileSpringRepository);
     }
 

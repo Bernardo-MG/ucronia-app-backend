@@ -10,7 +10,6 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntityMapper;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactMethodEntity;
@@ -41,21 +40,21 @@ class TestContactChannelEntityMapperUpdateContactChannels {
     }
 
     @Test
-    @DisplayName("When a member contact channel is requested, then a member contact channel entity is created")
-    void testUpdateContactChannels_MemberChannel() {
-        final ContactMethodEntity                    method;
-        final Collection<MemberContactChannelEntity> result;
+    @DisplayName("When a contact channel is requested, then a contact channel entity is created")
+    void testUpdateContactChannels_Created() {
+        final ContactMethodEntity              method;
+        final Collection<ContactChannelEntity> result;
 
         // GIVEN
         method = ContactMethodEntities.email();
 
         // WHEN
         result = ContactChannelEntityMapper.updateContactChannels(new ArrayList<>(),
-            List.of(ContactChannels.withEmail()), List.of(method), MemberContactChannelEntity::new);
+            List.of(ContactChannels.withEmail()), List.of(method));
 
         // THEN
         Assertions.assertThat(result)
-            .as("The new member channel contains the requested contact information")
+            .as("The new contact channel contains the requested contact information")
             .singleElement()
             .extracting(ContactChannelEntityMapper::toDomain)
             .isEqualTo(ContactChannels.withEmail());

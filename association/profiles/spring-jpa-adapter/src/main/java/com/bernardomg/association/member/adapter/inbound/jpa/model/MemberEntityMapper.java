@@ -46,33 +46,6 @@ public final class MemberEntityMapper {
 
     public static final Member toDomain(final MemberEntity entity) {
         final FeeType                    feeType;
-        final Name                       name;
-        final Collection<ContactChannel> contactChannels;
-        final AuditDetails               audit;
-
-        feeType = new FeeType(entity.getFeeType()
-            .getNumber(),
-            entity.getFeeType()
-                .getName(),
-            entity.getFeeType()
-                .getAmount());
-
-        name = new Name(entity.getFirstName(), entity.getLastName(), Optional.ofNullable(entity.getNickname()));
-
-        contactChannels = entity.getContactChannels()
-            .stream()
-            .map(ContactChannelEntityMapper::toDomain)
-            .toList();
-
-        audit = toDomain(entity.getAudit());
-        return new Member(Optional.ofNullable(entity.getIdentifier()), entity.getNumber(), entity.getMemberNumber(),
-            name, Optional.ofNullable(entity.getBirthDate()), contactChannels, Optional.ofNullable(entity.getAddress()),
-            Optional.ofNullable(entity.getComments()), entity.getActive(), entity.getRenew(), feeType,
-            entity.getTypes(), audit);
-    }
-
-    public static final Member toDomain(final ReadMemberEntity entity) {
-        final FeeType                    feeType;
         final ProfileEntity              profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
@@ -104,24 +77,27 @@ public final class MemberEntityMapper {
     public static final MemberEntity toEntity(final MemberEntity entity, final Member data,
             final Collection<ContactMethodEntity> contactMethods) {
 
-        entity.setFirstName(data.name()
+        final ProfileEntity profile;
+
+        profile = entity.getProfile();
+        profile.setFirstName(data.name()
             .firstName());
-        entity.setLastName(data.name()
+        profile.setLastName(data.name()
             .lastName());
-        entity.setNickname(data.name()
+        profile.setNickname(data.name()
             .nickname()
             .orElse(null));
-        entity.setIdentifier(data.identifier()
+        profile.setIdentifier(data.identifier()
             .orElse(null));
-        entity.setBirthDate(data.birthDate()
+        profile.setBirthDate(data.birthDate()
             .orElse(null));
-        entity.setAddress(data.address()
+        profile.setAddress(data.address()
             .orElse(null));
-        entity.setComments(data.comments()
+        profile.setComments(data.comments()
             .orElse(null));
 
-        entity.setContactChannels(ContactChannelEntityMapper.updateContactChannels(entity.getContactChannels(),
-            data.contactChannels(), contactMethods, MemberContactChannelEntity::new));
+        profile.setContactChannels(ContactChannelEntityMapper.updateContactChannels(profile.getContactChannels(),
+            data.contactChannels(), contactMethods));
 
         entity.setActive(data.active());
         entity.setRenew(data.renew());

@@ -14,7 +14,6 @@ import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntity;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntityConstants;
 import com.bernardomg.association.guest.adapter.inbound.jpa.repository.GuestSpringRepository;
-import com.bernardomg.association.guest.adapter.inbound.jpa.repository.ReadGuestSpringRepository;
 import com.bernardomg.association.guest.domain.model.Guest;
 import com.bernardomg.association.guest.domain.repository.GuestRepository;
 import com.bernardomg.association.guest.test.configuration.data.annotation.GuestWithEmail;
@@ -34,16 +33,13 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITGuestRepositorySave {
 
     @Autowired
-    private ProfileSpringRepository   profileSpringRepository;
+    private ProfileSpringRepository profileSpringRepository;
 
     @Autowired
-    private ReadGuestSpringRepository readSpringRepository;
+    private GuestRepository         repository;
 
     @Autowired
-    private GuestRepository           repository;
-
-    @Autowired
-    private GuestSpringRepository     springRepository;
+    private GuestSpringRepository   springRepository;
 
     @Test
     @DisplayName("When a guest exists and a contact method is added, then the guest is persisted")
@@ -138,8 +134,7 @@ class ITGuestRepositorySave {
         repository.save(guest);
 
         // THEN
-        springRepository.flush();
-        channels = readSpringRepository.findByProfileNumber(guest.number())
+        channels = springRepository.findByProfileNumber(guest.number())
             .orElseThrow()
             .getProfile()
             .getContactChannels();
