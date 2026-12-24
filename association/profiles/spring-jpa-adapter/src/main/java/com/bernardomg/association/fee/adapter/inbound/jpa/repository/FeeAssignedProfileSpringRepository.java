@@ -31,7 +31,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeAssignedProfileEntity;
-import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeProfileEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 
 public interface FeeAssignedProfileSpringRepository extends JpaRepository<FeeAssignedProfileEntity, Long> {
 
@@ -40,6 +40,6 @@ public interface FeeAssignedProfileSpringRepository extends JpaRepository<FeeAss
             FROM FeeAssignedProfile u
             WHERE u.username = :username
             """)
-    Optional<FeeProfileEntity> findByUserUsername(@Param("username") final String username);
+    Optional<ProfileEntity> findByUserUsername(@Param("username") final String username);
 
 }

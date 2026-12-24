@@ -31,10 +31,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeProfileEntity;
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeProfileEntityMapper;
 import com.bernardomg.association.fee.domain.model.FeeProfile;
 import com.bernardomg.association.fee.domain.repository.FeeProfileRepository;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 
 @Transactional
 public final class JpaFeeProfileRepository implements FeeProfileRepository {
@@ -54,17 +54,13 @@ public final class JpaFeeProfileRepository implements FeeProfileRepository {
 
     @Override
     public final Optional<FeeProfile> findByUsername(final String username) {
-        final Optional<FeeProfileEntity> feeProfile;
-        final Optional<FeeProfile>       profile;
+        final Optional<ProfileEntity> feeProfile;
+        final Optional<FeeProfile>    profile;
 
         log.trace("Finding profile for username {}", username);
 
         feeProfile = feeProfileSpringRepository.findByUserUsername(username);
-        if (feeProfile.isPresent() && (feeProfile.get() != null)) {
-            profile = Optional.of(FeeProfileEntityMapper.toDomain(feeProfile.get()));
-        } else {
-            profile = Optional.empty();
-        }
+        profile = feeProfile.map(FeeProfileEntityMapper::toDomain);
 
         log.trace("Found profile for username {}: {}", username, profile);
 
