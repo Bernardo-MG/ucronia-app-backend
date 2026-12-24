@@ -18,7 +18,6 @@ import com.bernardomg.association.library.author.domain.exception.MissingAuthorE
 import com.bernardomg.association.library.author.test.configuration.data.annotation.ValidAuthor;
 import com.bernardomg.association.library.author.test.configuration.factory.AuthorConstants;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.DonorEntity;
-import com.bernardomg.association.library.book.adapter.inbound.jpa.repository.BookSpringRepository;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.repository.FictionBookSpringRepository;
 import com.bernardomg.association.library.book.domain.exception.MissingDonorException;
 import com.bernardomg.association.library.book.domain.model.FictionBook;
@@ -39,9 +38,6 @@ import com.bernardomg.test.annotation.IntegrationTest;
 @SpringBootTest(classes = TestApplication.class)
 @DisplayName("JpaFictionBookRepository - save")
 class ITFictionBookRepositorySave {
-
-    @Autowired
-    private BookSpringRepository        bookSpringRepository;
 
     @Autowired
     private FictionBookRepository       repository;
@@ -493,7 +489,7 @@ class ITFictionBookRepositorySave {
         repository.save(second);
 
         // THEN
-        Assertions.assertThat(bookSpringRepository.findAll())
+        Assertions.assertThat(springRepository.findAll())
             .as("Both persisted books retain the shared relationships")
             .extracting(entity -> entity.getAuthors()
                 .stream()

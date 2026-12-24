@@ -24,8 +24,6 @@
 
 package com.bernardomg.association.library.book.adapter.inbound.jpa.model;
 
-import java.io.Serializable;
-
 import com.bernardomg.association.library.booktype.adapter.inbound.jpa.model.BookTypeEntity;
 import com.bernardomg.association.library.gamesystem.adapter.inbound.jpa.model.GameSystemEntity;
 
@@ -37,7 +35,7 @@ import jakarta.persistence.Transient;
 
 @Entity(name = "GameBook")
 @DiscriminatorValue("game")
-public class GameBookEntity extends RootBookEntity implements Serializable {
+public class GameBookEntity extends BookEntity {
 
     /**
      * Serialization ID.
