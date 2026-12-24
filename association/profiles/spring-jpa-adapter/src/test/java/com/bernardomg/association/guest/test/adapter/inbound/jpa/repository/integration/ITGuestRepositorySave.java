@@ -139,8 +139,9 @@ class ITGuestRepositorySave {
 
         // THEN
         springRepository.flush();
-        channels = readSpringRepository.findByNumber(guest.number())
+        channels = readSpringRepository.findByProfileNumber(guest.number())
             .orElseThrow()
+            .getProfile()
             .getContactChannels();
 
         Assertions.assertThat(channels)

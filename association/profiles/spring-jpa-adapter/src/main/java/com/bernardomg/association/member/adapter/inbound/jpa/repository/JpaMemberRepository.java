@@ -109,7 +109,7 @@ public final class JpaMemberRepository implements MemberRepository {
 
         log.debug("Checking if member profile {} exists", number);
 
-        exists = readMemberSpringRepository.existsByNumber(number);
+        exists = readMemberSpringRepository.existsByProfileNumber(number);
 
         log.debug("Member profile {} exists: {}", number, exists);
 
@@ -122,7 +122,7 @@ public final class JpaMemberRepository implements MemberRepository {
 
         log.debug("Checking if member profile identifier {} exists", identifier);
 
-        exists = readMemberSpringRepository.existsByIdentifier(identifier);
+        exists = readMemberSpringRepository.existsByProfileIdentifier(identifier);
 
         log.debug("Member profile identifier {} exists: {}", identifier, exists);
 
@@ -222,7 +222,7 @@ public final class JpaMemberRepository implements MemberRepository {
 
         log.trace("Finding member profile with number {}", number);
 
-        member = readMemberSpringRepository.findByNumber(number)
+        member = readMemberSpringRepository.findByProfileNumber(number)
             .map(MemberEntityMapper::toDomain);
 
         log.trace("Found member profile with number {}: {}", number, member);
@@ -284,14 +284,17 @@ public final class JpaMemberRepository implements MemberRepository {
 
         properties = sorting.properties()
             .stream()
-            // Fix name
             .map(prop -> {
-                if (prop.name()
-                    .startsWith("name.")) {
-                    return new Property(prop.name()
-                        .replaceFirst("name\\.", ""), prop.direction());
-                }
-                return prop;
+                final String name;
+
+                name = prop.name()
+                    .replaceFirst("^name\\.", "");
+                return switch (name.split("\\.", 2)[0]) {
+                    case "address", "audit", "birthDate", "comments", "contactChannels", "firstName", "identifier",
+                            "lastName", "nickname", "number", "types" ->
+                        new Property("profile." + name, prop.direction());
+                    default -> prop;
+                };
             })
             .toList();
 

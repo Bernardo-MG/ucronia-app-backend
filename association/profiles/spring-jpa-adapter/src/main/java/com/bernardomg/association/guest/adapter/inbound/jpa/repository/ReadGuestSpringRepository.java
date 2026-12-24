@@ -24,8 +24,13 @@
 
 package com.bernardomg.association.guest.adapter.inbound.jpa.repository;
 
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -39,25 +44,39 @@ public interface ReadGuestSpringRepository
 
     @Modifying
     @Query("""
-            DELETE FROM ReadGuest g
-            WHERE g.number = :number
+            DELETE FROM Profile p
+            WHERE p.number = :number
+              AND p.id IN (SELECT g.id FROM ReadGuest g)
             """)
     public void deleteByNumber(@Param("number") final Long number);
 
-    public boolean existsByIdentifier(final String identifier);
+    public boolean existsByProfileIdentifier(final String identifier);
 
     @Query("""
             SELECT CASE WHEN COUNT(g) > 0 THEN TRUE ELSE FALSE END AS exists
             FROM ReadGuest g
-            WHERE g.number != :number
-              AND g.identifier = :identifier
+            WHERE g.profile.number != :number
+              AND g.profile.identifier = :identifier
             """)
     public boolean existsByIdentifierForAnother(@Param("number") final Long number,
             @Param("identifier") final String identifier);
 
-    public boolean existsByNumber(final Long number);
+    public boolean existsByProfileNumber(final Long number);
 
-    public Optional<ReadGuestEntity> findByNumber(final Long number);
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public List<ReadGuestEntity> findAll();
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<ReadGuestEntity> findAll(final Pageable pageable);
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<ReadGuestEntity> findAll(final Specification<ReadGuestEntity> spec, final Pageable pageable);
+
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Optional<ReadGuestEntity> findByProfileNumber(final Long number);
 
     @Query("SELECT COALESCE(MAX(p.number), 0) + 1 FROM Profile p")
     public Long findNextNumber();

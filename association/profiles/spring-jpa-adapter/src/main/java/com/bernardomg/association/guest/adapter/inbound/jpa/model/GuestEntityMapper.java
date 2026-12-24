@@ -80,21 +80,24 @@ public final class GuestEntityMapper {
     }
 
     public static final Guest toDomain(final ReadGuestEntity entity) {
+        final ProfileEntity             profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
         final AuditDetails               audit;
 
-        name = new Name(entity.getFirstName(), entity.getLastName(), Optional.ofNullable(entity.getNickname()));
+        profile = entity.getProfile();
 
-        contactChannels = entity.getContactChannels()
+        name = new Name(profile.getFirstName(), profile.getLastName(), Optional.ofNullable(profile.getNickname()));
+
+        contactChannels = profile.getContactChannels()
             .stream()
             .map(ContactChannelEntityMapper::toDomain)
             .toList();
 
-        audit = toDomain(entity.getAudit());
-        return new Guest(Optional.ofNullable(entity.getIdentifier()), entity.getNumber(), name,
-            Optional.ofNullable(entity.getBirthDate()), contactChannels, entity.getGames(),
-            Optional.ofNullable(entity.getAddress()), Optional.ofNullable(entity.getComments()), entity.getTypes(),
+        audit = toDomain(profile.getAudit());
+        return new Guest(Optional.ofNullable(profile.getIdentifier()), profile.getNumber(), name,
+            Optional.ofNullable(profile.getBirthDate()), contactChannels, entity.getGames(),
+            Optional.ofNullable(profile.getAddress()), Optional.ofNullable(profile.getComments()), profile.getTypes(),
             audit);
     }
 

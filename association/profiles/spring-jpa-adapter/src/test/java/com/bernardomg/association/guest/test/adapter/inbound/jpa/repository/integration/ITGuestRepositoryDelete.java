@@ -18,7 +18,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("GuestRepository - delete")
+@DisplayName("JpaGuestRepository - delete")
 class ITGuestRepositoryDelete {
 
     @Autowired
@@ -79,6 +79,19 @@ class ITGuestRepositoryDelete {
         Assertions.assertThat(profileSpringRepository.count())
             .as("When deleting a guest, then the profile is deleted")
             .isZero();
+    }
+
+    @Test
+    @DisplayName("When a profile has no guest role, then deleting a guest preserves the profile")
+    @ValidProfile
+    void testDelete_NoGuestRole_ProfilePreserved() {
+        // WHEN
+        repository.delete(ProfileConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(profileSpringRepository.findByNumber(ProfileConstants.NUMBER))
+            .as("The profile without the guest role is preserved")
+            .isPresent();
     }
 
 }

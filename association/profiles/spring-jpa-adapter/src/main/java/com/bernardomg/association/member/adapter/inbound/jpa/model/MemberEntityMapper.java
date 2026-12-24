@@ -31,6 +31,7 @@ import com.bernardomg.association.member.domain.model.Member;
 import com.bernardomg.association.member.domain.model.Member.FeeType;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntityMapper;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactMethodEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.domain.model.ContactChannel;
 import com.bernardomg.association.profile.domain.model.Name;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
@@ -72,6 +73,7 @@ public final class MemberEntityMapper {
 
     public static final Member toDomain(final ReadMemberEntity entity) {
         final FeeType                    feeType;
+        final ProfileEntity             profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
         final AuditDetails               audit;
@@ -83,18 +85,20 @@ public final class MemberEntityMapper {
             entity.getFeeType()
                 .getAmount());
 
-        name = new Name(entity.getFirstName(), entity.getLastName(), Optional.ofNullable(entity.getNickname()));
+        profile = entity.getProfile();
 
-        contactChannels = entity.getContactChannels()
+        name = new Name(profile.getFirstName(), profile.getLastName(), Optional.ofNullable(profile.getNickname()));
+
+        contactChannels = profile.getContactChannels()
             .stream()
             .map(ContactChannelEntityMapper::toDomain)
             .toList();
 
-        audit = toDomain(entity.getAudit());
-        return new Member(Optional.ofNullable(entity.getIdentifier()), entity.getNumber(), entity.getMemberNumber(),
-            name, Optional.ofNullable(entity.getBirthDate()), contactChannels, Optional.ofNullable(entity.getAddress()),
-            Optional.ofNullable(entity.getComments()), entity.getActive(), entity.getRenew(), feeType,
-            entity.getTypes(), audit);
+        audit = toDomain(profile.getAudit());
+        return new Member(Optional.ofNullable(profile.getIdentifier()), profile.getNumber(), entity.getMemberNumber(),
+            name, Optional.ofNullable(profile.getBirthDate()), contactChannels, Optional.ofNullable(profile.getAddress()),
+            Optional.ofNullable(profile.getComments()), entity.getActive(), entity.getRenew(), feeType,
+            profile.getTypes(), audit);
     }
 
     public static final MemberEntity toEntity(final MemberEntity entity, final Member data,

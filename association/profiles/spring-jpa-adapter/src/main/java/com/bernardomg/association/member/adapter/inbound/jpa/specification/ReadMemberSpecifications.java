@@ -92,8 +92,11 @@ public final class ReadMemberSpecifications {
 
         likePattern = "%" + pattern.toLowerCase() + "%";
         return (root, query, cb) -> cb.or(
-            cb.like(cb.lower(cb.concat(root.get("firstName"), cb.concat(" ", root.get("lastName")))), likePattern),
-            cb.like(cb.lower(root.get("nickname")), likePattern));
+            cb.like(cb.lower(cb.concat(root.get("profile")
+                .get("firstName"), cb.concat(" ", root.get("profile")
+                .get("lastName")))), likePattern),
+            cb.like(cb.lower(root.get("profile")
+                .get("nickname")), likePattern));
     }
 
     private ReadMemberSpecifications() {

@@ -25,7 +25,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("MemberRepository - delete")
+@DisplayName("JpaMemberRepository - delete")
 class ITMemberRepositoryDelete {
 
     @Autowired
@@ -113,6 +113,19 @@ class ITMemberRepositoryDelete {
         Assertions.assertThat(springRepository.count())
             .as("When there is a profile with no member role, then nothing is deleted")
             .isZero();
+    }
+
+    @Test
+    @DisplayName("When a profile has no member role, then deleting a member preserves the profile")
+    @ValidProfile
+    void testDelete_NoMemberRole_ProfilePreserved() {
+        // WHEN
+        repository.delete(MemberConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(profileSpringRepository.findByNumber(MemberConstants.NUMBER))
+            .as("The profile without the member role is preserved")
+            .isPresent();
     }
 
 }

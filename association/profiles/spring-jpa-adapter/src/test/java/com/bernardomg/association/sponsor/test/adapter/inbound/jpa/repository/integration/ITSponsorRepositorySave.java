@@ -164,8 +164,9 @@ class ITSponsorRepositorySave {
 
         // THEN
         springRepository.flush();
-        channels = readSpringRepository.findByNumber(sponsor.number())
+        channels = readSpringRepository.findByProfileNumber(sponsor.number())
             .orElseThrow()
+            .getProfile()
             .getContactChannels();
 
         Assertions.assertThat(channels)

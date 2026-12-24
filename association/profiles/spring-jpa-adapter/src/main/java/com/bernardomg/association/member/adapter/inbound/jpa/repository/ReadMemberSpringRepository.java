@@ -25,8 +25,13 @@
 package com.bernardomg.association.member.adapter.inbound.jpa.repository;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -40,38 +45,48 @@ public interface ReadMemberSpringRepository
 
     @Modifying
     @Query("""
-            DELETE FROM ReadMember m
-            WHERE m.number = :number
+            DELETE FROM Profile p
+            WHERE p.number = :number
+              AND p.id IN (SELECT m.id FROM ReadMember m)
             """)
     public void deleteByNumber(@Param("number") final Long number);
 
-    public boolean existsByIdentifier(final String identifier);
+    public boolean existsByProfileIdentifier(final String identifier);
 
     @Query("""
             SELECT CASE WHEN COUNT(m) > 0 THEN TRUE ELSE FALSE END AS exists
             FROM ReadMember m
-            WHERE m.number != :number
-              AND m.identifier = :identifier
+            WHERE m.profile.number != :number
+              AND m.profile.identifier = :identifier
             """)
     public boolean existsByIdentifierForAnother(@Param("number") final Long number,
             @Param("identifier") final String identifier);
 
-    @Query("""
-            SELECT CASE WHEN COUNT(m) > 0 THEN TRUE ELSE FALSE END AS exists
-            FROM ReadMember m
-            WHERE m.number = :number
-            """)
-    public boolean existsByNumber(@Param("number") final Long number);
+    public boolean existsByProfileNumber(final Long number);
 
     @Query("""
             select m.active
             from ReadMember m
-            where m.number = :number
+            where m.profile.number = :number
             """)
     public Boolean findActiveByNumber(@Param("number") Long number);
 
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public List<ReadMemberEntity> findAll();
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<ReadMemberEntity> findAll(final Pageable pageable);
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<ReadMemberEntity> findAll(final Specification<ReadMemberEntity> spec, final Pageable pageable);
+
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
     public Collection<ReadMemberEntity> findAllByRenewTrue();
 
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
     @Query("""
             SELECT m
             FROM ReadMember m
@@ -79,11 +94,7 @@ public interface ReadMemberSpringRepository
             """)
     public Collection<ReadMemberEntity> findAllWithRenewalMismatch();
 
-    @Query("""
-            SELECT m
-            FROM ReadMember m
-            WHERE m.number = :number
-            """)
-    public Optional<ReadMemberEntity> findByNumber(@Param("number") final Long number);
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Optional<ReadMemberEntity> findByProfileNumber(final Long number);
 
 }

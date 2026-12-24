@@ -81,7 +81,8 @@ class ITMemberRepositorySaveAll {
         Assertions.assertThat(entities)
             .as("The new contact channel is persisted")
             .singleElement()
-            .extracting(ReadMemberEntity::getContactChannels)
+            .extracting(entity -> entity.getProfile()
+                .getContactChannels())
             .asInstanceOf(InstanceOfAssertFactories.collection(ContactChannelEntity.class))
             .singleElement()
             .extracting(ContactChannelEntity::getDetail)
@@ -109,8 +110,8 @@ class ITMemberRepositorySaveAll {
             .as("When changing the member name, then the member is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "audit")
+            .ignoringFields("id", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.audit")
             .isEqualTo(ReadMemberEntities.firstNameChange());
     }
 
@@ -134,7 +135,8 @@ class ITMemberRepositorySaveAll {
         Assertions.assertThat(entities)
             .as("The member no longer has contact channels")
             .singleElement()
-            .extracting(ReadMemberEntity::getContactChannels)
+            .extracting(entity -> entity.getProfile()
+                .getContactChannels())
             .asInstanceOf(InstanceOfAssertFactories.COLLECTION)
             .isEmpty();
     }
@@ -159,9 +161,9 @@ class ITMemberRepositorySaveAll {
             .as("When there is a valid member, then the member is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "number", "memberNumber", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
-                "audit")
+            .ignoringFields("id", "memberNumber", "profile.id", "profile.number",
+                "profile.contactChannels.id",
+                "profile.audit")
             .isEqualTo(ReadMemberEntities.active());
     }
 
@@ -186,8 +188,8 @@ class ITMemberRepositorySaveAll {
             .as("When the type is removed, then the member is not changed")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile", "audit")
+            .ignoringFields("id", "profile.id", "profile.number", "profile.contactChannels.id",
+                "profile.audit")
             .isEqualTo(ReadMemberEntities.active());
     }
 

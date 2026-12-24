@@ -98,7 +98,7 @@ public final class JpaGuestRepository implements GuestRepository {
 
         log.debug("Checking if guest {} exists", number);
 
-        exists = readGuestSpringRepository.existsByNumber(number);
+        exists = readGuestSpringRepository.existsByProfileNumber(number);
 
         log.debug("Guest {} exists: {}", number, exists);
 
@@ -111,7 +111,7 @@ public final class JpaGuestRepository implements GuestRepository {
 
         log.debug("Checking if guest identifier {} exists", identifier);
 
-        exists = readGuestSpringRepository.existsByIdentifier(identifier);
+        exists = readGuestSpringRepository.existsByProfileIdentifier(identifier);
 
         log.debug("Guest identifier {} exists: {}", identifier, exists);
 
@@ -164,7 +164,7 @@ public final class JpaGuestRepository implements GuestRepository {
 
         log.trace("Finding guest with number {}", number);
 
-        guest = readGuestSpringRepository.findByNumber(number)
+        guest = readGuestSpringRepository.findByProfileNumber(number)
             .map(GuestEntityMapper::toDomain);
 
         log.trace("Found guest with number {}: {}", number, guest);
@@ -214,14 +214,17 @@ public final class JpaGuestRepository implements GuestRepository {
 
         properties = sorting.properties()
             .stream()
-            // Fix name
             .map(prop -> {
-                if (prop.name()
-                    .startsWith("name.")) {
-                    return new Property(prop.name()
-                        .replaceFirst("name\\.", ""), prop.direction());
-                }
-                return prop;
+                final String name;
+
+                name = prop.name()
+                    .replaceFirst("^name\\.", "");
+                return switch (name.split("\\.", 2)[0]) {
+                    case "address", "audit", "birthDate", "comments", "contactChannels", "firstName", "identifier",
+                            "lastName", "nickname", "number", "types" ->
+                        new Property("profile." + name, prop.direction());
+                    default -> prop;
+                };
             })
             .toList();
 

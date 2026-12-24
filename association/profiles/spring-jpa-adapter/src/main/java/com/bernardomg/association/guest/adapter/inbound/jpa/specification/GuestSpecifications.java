@@ -63,9 +63,13 @@ public final class GuestSpecifications {
     private static Specification<ReadGuestEntity> name(final String pattern) {
         final String likePattern = "%" + pattern.toLowerCase() + "%";
 
-        return (root, query, cb) -> cb.or(cb.like(cb.lower(root.get("firstName")), likePattern),
-            cb.like(cb.lower(root.get("lastName")), likePattern),
-            cb.like(cb.lower(cb.concat(root.get("firstName"), cb.concat(" ", root.get("lastName")))), likePattern));
+        return (root, query, cb) -> cb.or(cb.like(cb.lower(root.get("profile")
+                .get("firstName")), likePattern),
+            cb.like(cb.lower(root.get("profile")
+                .get("lastName")), likePattern),
+            cb.like(cb.lower(cb.concat(root.get("profile")
+                .get("firstName"), cb.concat(" ", root.get("profile")
+                .get("lastName")))), likePattern));
     }
 
     private GuestSpecifications() {
