@@ -12,10 +12,16 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
+import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
 
+import jakarta.persistence.AssociationOverride;
+import jakarta.persistence.AssociationOverrides;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -41,6 +47,25 @@ public class ReadSponsorEntity implements Serializable {
 
     @Column(name = "address", table = "profiles")
     private String                           address;
+
+    @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name = "createdAt",
+                column = @Column(name = "created_at", table = "profiles", insertable = false, updatable = false)),
+        @AttributeOverride(name = "createdById",
+                column = @Column(name = "created_by", table = "profiles", insertable = false, updatable = false)),
+        @AttributeOverride(name = "updatedAt",
+                column = @Column(name = "updated_at", table = "profiles", insertable = false, updatable = false)),
+        @AttributeOverride(name = "updatedById",
+                column = @Column(name = "updated_by", table = "profiles", insertable = false, updatable = false))
+    })
+    @AssociationOverrides({
+        @AssociationOverride(name = "createdBy", joinColumns = @JoinColumn(name = "created_by",
+                referencedColumnName = "id", table = "profiles", insertable = false, updatable = false)),
+        @AssociationOverride(name = "updatedBy", joinColumns = @JoinColumn(name = "updated_by",
+                referencedColumnName = "id", table = "profiles", insertable = false, updatable = false))
+    })
+    private AuditMetadata                    audit            = new AuditMetadata();
 
     @Column(name = "birth_date", table = "profiles")
     private Instant                          birthDate;
@@ -96,6 +121,10 @@ public class ReadSponsorEntity implements Serializable {
         return address;
     }
 
+    public AuditMetadata getAudit() {
+        return audit;
+    }
+
     public Instant getBirthDate() {
         return birthDate;
     }
@@ -147,6 +176,10 @@ public class ReadSponsorEntity implements Serializable {
 
     public void setAddress(final String address) {
         this.address = address;
+    }
+
+    public void setAudit(final AuditMetadata audit) {
+        this.audit = audit;
     }
 
     public void setBirthDate(final Instant birthDate) {

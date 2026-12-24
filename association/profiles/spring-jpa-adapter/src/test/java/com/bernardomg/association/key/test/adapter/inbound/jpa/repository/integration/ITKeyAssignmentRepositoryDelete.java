@@ -23,7 +23,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("KeyAssignmentRepository - delete")
+@DisplayName("JpaKeyAssignmentRepository - delete")
 class ITKeyAssignmentRepositoryDelete {
 
     @Autowired
@@ -65,6 +65,8 @@ class ITKeyAssignmentRepositoryDelete {
             .orElseThrow();
         Assertions.assertThat(member)
             .as("When an assignment is removed, then the member is retained")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Members.active());
     }
 

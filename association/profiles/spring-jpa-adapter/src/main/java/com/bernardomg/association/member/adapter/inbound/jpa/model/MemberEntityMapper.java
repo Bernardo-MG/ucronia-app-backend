@@ -90,7 +90,7 @@ public final class MemberEntityMapper {
             .map(ContactChannelEntityMapper::toDomain)
             .toList();
 
-        audit = new AuditDetails();
+        audit = toDomain(entity.getAudit());
         return new Member(Optional.ofNullable(entity.getIdentifier()), entity.getNumber(), entity.getMemberNumber(),
             name, Optional.ofNullable(entity.getBirthDate()), contactChannels, Optional.ofNullable(entity.getAddress()),
             Optional.ofNullable(entity.getComments()), entity.getActive(), entity.getRenew(), feeType,

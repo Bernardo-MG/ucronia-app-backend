@@ -24,7 +24,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("SponsorRepository - findAll")
+@DisplayName("JpaSponsorRepository - findAll")
 class ITSponsorRepositoryFindAllQueryAll {
 
     @Autowired
@@ -52,7 +52,10 @@ class ITSponsorRepositoryFindAllQueryAll {
             .as("When there is a sponsor, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.valid());
     }
 
     @Test
@@ -101,7 +104,10 @@ class ITSponsorRepositoryFindAllQueryAll {
             .as("When there is a sponsor with a contact methdo, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.withEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.withEmail());
     }
 
     @Test

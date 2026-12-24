@@ -57,7 +57,7 @@ public final class SponsorEntityMapper {
             .map(ContactChannelEntityMapper::toDomain)
             .toList();
 
-        audit = new AuditDetails();
+        audit = toDomain(entity.getAudit());
         return new Sponsor(Optional.ofNullable(entity.getIdentifier()), entity.getNumber(), name,
             Optional.ofNullable(entity.getBirthDate()), contactChannels, entity.getYears(),
             Optional.ofNullable(entity.getAddress()), Optional.ofNullable(entity.getComments()), entity.getTypes(),

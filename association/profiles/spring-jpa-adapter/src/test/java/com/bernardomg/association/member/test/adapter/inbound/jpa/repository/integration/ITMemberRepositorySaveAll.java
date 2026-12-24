@@ -110,7 +110,7 @@ class ITMemberRepositorySaveAll {
             .singleElement()
             .usingRecursiveComparison()
             .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile")
+                "profile.contactChannels.profileId", "profile.contactChannels.profile", "audit")
             .isEqualTo(ReadMemberEntities.firstNameChange());
     }
 
@@ -160,7 +160,8 @@ class ITMemberRepositorySaveAll {
             .singleElement()
             .usingRecursiveComparison()
             .ignoringFields("id", "number", "memberNumber", "profile.id", "profile.number",
-                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile")
+                "profile.contactChannels.id", "profile.contactChannels.profileId", "profile.contactChannels.profile",
+                "audit")
             .isEqualTo(ReadMemberEntities.active());
     }
 
@@ -186,7 +187,7 @@ class ITMemberRepositorySaveAll {
             .singleElement()
             .usingRecursiveComparison()
             .ignoringFields("id", "number", "profile.id", "profile.number", "profile.contactChannels.id",
-                "profile.contactChannels.profileId", "profile.contactChannels.profile")
+                "profile.contactChannels.profileId", "profile.contactChannels.profile", "audit")
             .isEqualTo(ReadMemberEntities.active());
     }
 

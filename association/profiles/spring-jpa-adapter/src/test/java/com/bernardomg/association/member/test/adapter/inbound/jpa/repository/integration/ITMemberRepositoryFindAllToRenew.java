@@ -23,7 +23,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("MemberRepository - findAllToRenew")
+@DisplayName("JpaMemberRepository - findAllToRenew")
 class ITMemberRepositoryFindAllToRenew {
 
     @Autowired
@@ -89,7 +89,10 @@ class ITMemberRepositoryFindAllToRenew {
         // THEN
         Assertions.assertThat(members)
             .as("When there is an active membership to renew, then it is returned")
-            .containsExactly(Members.active());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.active());
     }
 
     @Test
@@ -105,7 +108,10 @@ class ITMemberRepositoryFindAllToRenew {
         // THEN
         Assertions.assertThat(members)
             .as("When there is an inactive membership to renew, then it is returned")
-            .containsExactly(Members.inactiveToRenew());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.inactiveToRenew());
     }
 
 }

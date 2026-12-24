@@ -22,7 +22,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("MemberRepository - findOne")
+@DisplayName("JpaMemberRepository - findOne")
 class ITMemberRepositoryFindOne {
 
     @Autowired
@@ -41,7 +41,10 @@ class ITMemberRepositoryFindOne {
         // THEN
         Assertions.assertThat(member)
             .as("When there is a member, then it is returned")
-            .contains(Members.active());
+            .get()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.active());
     }
 
     @Test
@@ -86,7 +89,10 @@ class ITMemberRepositoryFindOne {
         // THEN
         Assertions.assertThat(member)
             .as("When there is a member with contact method, then it is returned")
-            .contains(Members.withEmail());
+            .get()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.withEmail());
     }
 
 }

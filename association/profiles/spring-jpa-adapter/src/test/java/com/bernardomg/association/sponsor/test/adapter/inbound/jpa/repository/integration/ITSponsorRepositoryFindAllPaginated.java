@@ -23,7 +23,7 @@ import com.bernardomg.test.pagination.AbstractPaginationIT;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("SponsorRepository - findAll")
+@DisplayName("JpaSponsorRepository - findAll")
 @MultipleSponsors
 class ITSponsorRepositoryFindAllPaginated extends AbstractPaginationIT<Sponsor> {
 
@@ -60,7 +60,10 @@ class ITSponsorRepositoryFindAllPaginated extends AbstractPaginationIT<Sponsor> 
             .as("When requesting pagination for the first page, then it returns the first page")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.forNumber(1));
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.forNumber(1));
     }
 
     @Test
@@ -84,7 +87,10 @@ class ITSponsorRepositoryFindAllPaginated extends AbstractPaginationIT<Sponsor> 
             .as("When requesting pagination for the second page, then it returns the second page")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.forNumber(2));
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.forNumber(2));
     }
 
 }
