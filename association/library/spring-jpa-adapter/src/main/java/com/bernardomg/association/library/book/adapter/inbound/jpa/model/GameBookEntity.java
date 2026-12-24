@@ -32,7 +32,7 @@ import com.bernardomg.association.library.gamesystem.adapter.inbound.jpa.model.G
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Transient;
 
 @Entity(name = "GameBook")
@@ -45,11 +45,11 @@ public class GameBookEntity extends RootBookEntity implements Serializable {
     @Transient
     private static final long serialVersionUID = 1328776989450853491L;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "book_type_id", referencedColumnName = "id")
     private BookTypeEntity    bookType;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "game_system_id", referencedColumnName = "id")
     private GameSystemEntity  gameSystem;
 

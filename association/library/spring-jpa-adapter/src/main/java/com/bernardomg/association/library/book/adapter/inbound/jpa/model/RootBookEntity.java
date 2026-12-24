@@ -46,7 +46,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity(name = "RootBook")
@@ -59,7 +59,7 @@ public abstract class RootBookEntity {
     @Embedded
     private AuditMetadata               audit = new AuditMetadata();
 
-    @OneToMany
+    @ManyToMany
     @JoinTable(schema = "inventory", name = "book_authors",
             joinColumns = { @JoinColumn(name = "book_id", referencedColumnName = "id") },
             inverseJoinColumns = { @JoinColumn(name = "author_id", referencedColumnName = "id") })
@@ -68,7 +68,7 @@ public abstract class RootBookEntity {
     @Column(name = "donation_date")
     private Instant                     donationDate;
 
-    @OneToMany
+    @ManyToMany
     @JoinTable(schema = "inventory", name = "book_donors",
             joinColumns = { @JoinColumn(name = "book_id", referencedColumnName = "id") },
             inverseJoinColumns = { @JoinColumn(name = "donor_id", referencedColumnName = "id") })
@@ -91,7 +91,7 @@ public abstract class RootBookEntity {
     @Column(name = "publish_date")
     private Instant                     publishDate;
 
-    @OneToMany
+    @ManyToMany
     @JoinTable(schema = "inventory", name = "book_publishers",
             joinColumns = { @JoinColumn(name = "book_id", referencedColumnName = "id") },
             inverseJoinColumns = { @JoinColumn(name = "publisher_id", referencedColumnName = "id") })

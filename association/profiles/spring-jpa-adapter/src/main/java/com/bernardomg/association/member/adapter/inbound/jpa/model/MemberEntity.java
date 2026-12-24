@@ -23,8 +23,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.SecondaryTable;
 import jakarta.persistence.Table;
@@ -62,7 +62,7 @@ public class MemberEntity implements Serializable {
     @JoinColumn(name = "profile_id", nullable = false)
     private Collection<MemberContactChannelEntity> contactChannels;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "fee_type_id", table = "members", referencedColumnName = "id")
     private FeeTypeEntity                          feeType;
 

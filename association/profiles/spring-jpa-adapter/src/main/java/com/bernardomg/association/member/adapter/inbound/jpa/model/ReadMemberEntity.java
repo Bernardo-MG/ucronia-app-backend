@@ -14,6 +14,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -31,7 +32,7 @@ public class ReadMemberEntity implements Serializable {
     @Column(name = "active", nullable = false)
     private Boolean           active;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "fee_type_id", referencedColumnName = "id")
     private FeeTypeEntity     feeType;
 

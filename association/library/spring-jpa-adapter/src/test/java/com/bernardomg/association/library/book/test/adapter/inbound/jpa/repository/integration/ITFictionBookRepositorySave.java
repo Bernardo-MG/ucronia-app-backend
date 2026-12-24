@@ -1,27 +1,37 @@
 
 package com.bernardomg.association.library.book.test.adapter.inbound.jpa.repository.integration;
 
+import java.util.List;
+
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.library.TestApplication;
+import com.bernardomg.association.library.author.adapter.inbound.jpa.model.AuthorEntity;
 import com.bernardomg.association.library.author.domain.exception.MissingAuthorException;
 import com.bernardomg.association.library.author.test.configuration.data.annotation.ValidAuthor;
+import com.bernardomg.association.library.author.test.configuration.factory.AuthorConstants;
+import com.bernardomg.association.library.book.adapter.inbound.jpa.model.DonorEntity;
+import com.bernardomg.association.library.book.adapter.inbound.jpa.repository.BookSpringRepository;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.repository.FictionBookSpringRepository;
 import com.bernardomg.association.library.book.domain.exception.MissingDonorException;
 import com.bernardomg.association.library.book.domain.model.FictionBook;
 import com.bernardomg.association.library.book.domain.repository.FictionBookRepository;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.FullFictionBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.MinimalFictionBook;
+import com.bernardomg.association.library.book.test.configuration.factory.DonorConstants;
 import com.bernardomg.association.library.book.test.configuration.factory.FictionBookEntities;
 import com.bernardomg.association.library.book.test.configuration.factory.FictionBooks;
+import com.bernardomg.association.library.publisher.adapter.inbound.jpa.model.PublisherEntity;
 import com.bernardomg.association.library.publisher.domain.exception.MissingPublisherException;
 import com.bernardomg.association.library.publisher.test.configuration.data.annotation.ValidPublisher;
+import com.bernardomg.association.library.publisher.test.configuration.factory.PublisherConstants;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.test.annotation.IntegrationTest;
 
@@ -29,6 +39,9 @@ import com.bernardomg.test.annotation.IntegrationTest;
 @SpringBootTest(classes = TestApplication.class)
 @DisplayName("JpaFictionBookRepository - save")
 class ITFictionBookRepositorySave {
+
+    @Autowired
+    private BookSpringRepository        bookSpringRepository;
 
     @Autowired
     private FictionBookRepository       repository;
@@ -457,6 +470,44 @@ class ITFictionBookRepositorySave {
         Assertions.assertThatThrownBy(action)
             .as("The missing publisher is reported")
             .isInstanceOf(MissingPublisherException.class);
+    }
+
+    @Test
+    @DisplayName("When two fiction books share relationships, then both retain the relationships")
+    @ValidProfile
+    @ValidAuthor
+    @ValidPublisher
+    void testSave_SharedRelationships() {
+        final FictionBook first;
+        final FictionBook second;
+        final Tuple       relationships;
+
+        // GIVEN
+        first = FictionBooks.toCreate();
+        second = FictionBooks.toCreateIsbn13();
+        relationships = Assertions.tuple(List.of(AuthorConstants.NUMBER), List.of(DonorConstants.NUMBER),
+            List.of(PublisherConstants.NUMBER));
+
+        // WHEN
+        repository.save(first);
+        repository.save(second);
+
+        // THEN
+        Assertions.assertThat(bookSpringRepository.findAll())
+            .as("Both persisted books retain the shared relationships")
+            .extracting(entity -> entity.getAuthors()
+                .stream()
+                .map(AuthorEntity::getNumber)
+                .toList(),
+                entity -> entity.getDonors()
+                    .stream()
+                    .map(DonorEntity::getNumber)
+                    .toList(),
+                entity -> entity.getPublishers()
+                    .stream()
+                    .map(PublisherEntity::getNumber)
+                    .toList())
+            .containsExactly(relationships, relationships);
     }
 
 }

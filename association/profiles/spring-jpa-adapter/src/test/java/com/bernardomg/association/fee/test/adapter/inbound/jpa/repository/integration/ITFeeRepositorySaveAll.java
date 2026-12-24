@@ -2,6 +2,7 @@
 package com.bernardomg.association.fee.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Instant;
+import java.time.Month;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
@@ -9,6 +10,7 @@ import java.util.List;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +27,11 @@ import com.bernardomg.association.fee.domain.repository.FeeRepository;
 import com.bernardomg.association.fee.test.configuration.data.annotation.NotPaidFee;
 import com.bernardomg.association.fee.test.configuration.data.annotation.PaidFee;
 import com.bernardomg.association.fee.test.configuration.data.annotation.PositiveFeeType;
+import com.bernardomg.association.fee.test.configuration.factory.FeeConstants;
 import com.bernardomg.association.fee.test.configuration.factory.FeeEntities;
 import com.bernardomg.association.fee.test.configuration.factory.FeeTransactionEntities;
 import com.bernardomg.association.fee.test.configuration.factory.Fees;
+import com.bernardomg.association.fee.test.configuration.factory.TransactionConstants;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMember;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.association.transaction.test.configuration.data.annotation.FeeTransaction;
@@ -331,6 +335,34 @@ class ITFeeRepositorySaveAll {
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Fees.paid());
+    }
+
+    @Test
+    @DisplayName("When fees share a fee type and a transaction, then both retain the relationships")
+    @PositiveFeeType
+    @ValidProfile
+    @FeeTransaction
+    void testSaveAll_SharedFeeTypeAndTransaction() {
+        final Fee   first;
+        final Fee   second;
+        final Tuple relationships;
+
+        // GIVEN
+        first = Fees.paidForMonth(Month.JANUARY.getValue(), TransactionConstants.INDEX);
+        second = Fees.paidForMonth(Month.FEBRUARY.getValue(), TransactionConstants.INDEX);
+        relationships = Assertions.tuple(FeeConstants.FEE_TYPE_NUMBER, TransactionConstants.INDEX);
+
+        // WHEN
+        repository.saveAll(List.of(first, second));
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("Both persisted fees reference the same fee type and transaction")
+            .extracting(entity -> entity.getFeeType()
+                .getNumber(),
+                entity -> entity.getTransaction()
+                    .getIndex())
+            .containsExactly(relationships, relationships);
     }
 
 }

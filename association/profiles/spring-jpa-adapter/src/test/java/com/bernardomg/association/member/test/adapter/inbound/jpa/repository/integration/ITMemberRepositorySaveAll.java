@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.fee.test.configuration.data.annotation.PositiveFeeType;
+import com.bernardomg.association.fee.test.configuration.factory.FeeConstants;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntityConstants;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.ReadMemberEntity;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.ReadMemberSpringRepository;
@@ -234,6 +235,28 @@ class ITMemberRepositorySaveAll {
             .extracting(ProfileEntity::getTypes)
             .asInstanceOf(InstanceOfAssertFactories.SET)
             .containsExactly(MemberEntityConstants.PROFILE_TYPE);
+    }
+
+    @Test
+    @DisplayName("When two members with the same fee type are saved, then both retain the fee type")
+    @PositiveFeeType
+    void testSaveAll_SharedFeeType() {
+        final Member first;
+        final Member second;
+
+        // GIVEN
+        first = Members.active();
+        second = Members.alternativeActive();
+
+        // WHEN
+        repository.saveAll(List.of(first, second));
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("Both persisted members reference the same fee type")
+            .extracting(entity -> entity.getFeeType()
+                .getNumber())
+            .containsExactly(FeeConstants.FEE_TYPE_NUMBER, FeeConstants.FEE_TYPE_NUMBER);
     }
 
     @Test

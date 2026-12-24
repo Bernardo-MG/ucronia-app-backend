@@ -41,7 +41,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
@@ -59,7 +58,7 @@ public class FeeEntity implements Serializable {
     @Embedded
     private AuditMetadata        audit            = new AuditMetadata();
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "fee_type_id", referencedColumnName = "id")
     private FeeTypeEntity        feeType;
 
@@ -78,7 +77,7 @@ public class FeeEntity implements Serializable {
     @Column(name = "paid")
     private Boolean              paid;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "transaction_id", referencedColumnName = "id")
     private FeeTransactionEntity transaction;
 
