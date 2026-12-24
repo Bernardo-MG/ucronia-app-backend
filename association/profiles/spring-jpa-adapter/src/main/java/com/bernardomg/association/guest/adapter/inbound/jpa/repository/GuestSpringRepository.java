@@ -24,22 +24,57 @@
 
 package com.bernardomg.association.guest.adapter.inbound.jpa.repository;
 
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntity;
 
-public interface GuestSpringRepository extends JpaRepository<GuestEntity, Long> {
+public interface GuestSpringRepository extends JpaRepository<GuestEntity, Long>, JpaSpecificationExecutor<GuestEntity> {
+
+    @Modifying
+    @Query("""
+            DELETE FROM Profile p
+            WHERE p.number = :number
+              AND p.id IN (SELECT g.id FROM Guest g)
+            """)
+    public void deleteByNumber(@Param("number") final Long number);
 
     @Query("""
-            SELECT g
+            SELECT CASE WHEN COUNT(g) > 0 THEN TRUE ELSE FALSE END AS exists
             FROM Guest g
-              JOIN g.profile p
-            WHERE p.number = :number
+            WHERE g.profile.number != :number
+              AND g.profile.identifier = :identifier
             """)
-    public Optional<GuestEntity> findByNumber(@Param("number") final Long number);
+    public boolean existsByIdentifierForAnother(@Param("number") final Long number,
+            @Param("identifier") final String identifier);
+
+    public boolean existsByProfileIdentifier(final String identifier);
+
+    public boolean existsByProfileNumber(final Long number);
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public List<GuestEntity> findAll();
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<GuestEntity> findAll(final Pageable pageable);
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<GuestEntity> findAll(final Specification<GuestEntity> spec, final Pageable pageable);
+
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Optional<GuestEntity> findByProfileNumber(final Long number);
 
 }

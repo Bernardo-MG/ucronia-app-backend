@@ -33,7 +33,6 @@ import com.bernardomg.association.profile.adapter.inbound.jpa.repository.Profile
 import com.bernardomg.association.profile.domain.repository.ContactMethodRepository;
 import com.bernardomg.association.profile.domain.repository.ProfileRepository;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.JpaSponsorRepository;
-import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.ReadSponsorSpringRepository;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.SponsorSpringRepository;
 import com.bernardomg.association.sponsor.domain.repository.SponsorRepository;
 import com.bernardomg.association.sponsor.usecase.service.DefaultProfileSponsorshipService;
@@ -54,10 +53,9 @@ public class AssociationSponsorAutoConfiguration {
 
     @Bean("sponsorRepository")
     public SponsorRepository getSponsorRepository(final SponsorSpringRepository sponsorSpringRepository,
-            final ReadSponsorSpringRepository readSponsorSpringRepository,
             final ContactMethodSpringRepository contactMethodSpringRepository,
             final ProfileSpringRepository profileSpringRepository) {
-        return new JpaSponsorRepository(sponsorSpringRepository, readSponsorSpringRepository,
+        return new JpaSponsorRepository(sponsorSpringRepository,
             contactMethodSpringRepository, profileSpringRepository);
     }
 

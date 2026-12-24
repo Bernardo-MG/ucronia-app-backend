@@ -89,14 +89,11 @@ public final class JpaFeeTransactionRepository implements FeeTransactionReposito
 
         log.debug("Saving transaction {}", transaction);
 
-        entity = FeeTransactionEntityMapper.toEntity(transaction);
-
         existing = transactionSpringRepository.findByIndex(transaction.index());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = FeeTransactionEntityMapper.toEntity(existing.get(), transaction);
+        } else {
+            entity = FeeTransactionEntityMapper.toEntity(transaction);
         }
 
         created = transactionSpringRepository.save(entity);

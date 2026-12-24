@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bernardomg.asset.adapter.inbound.jpa.model.AssetEntity;
 import com.bernardomg.asset.adapter.inbound.jpa.model.AssetEntityMapper;
 import com.bernardomg.asset.adapter.inbound.jpa.model.AssetFolderEntity;
+import com.bernardomg.asset.domain.exception.AssetFolderNotExistingException;
+import com.bernardomg.asset.domain.exception.AssetNotExistingException;
 import com.bernardomg.asset.domain.model.Asset;
 import com.bernardomg.asset.domain.model.AssetType;
 import com.bernardomg.asset.domain.repository.AssetRepository;
@@ -212,12 +214,12 @@ public final class JpaAssetRepository implements AssetRepository {
         final AssetFolderEntity folderEntity;
 
         entity = repository.findByNumber(number)
-            .orElseThrow();
+            .orElseThrow(() -> new AssetNotExistingException(number));
         if (folderNumber == null) {
             folderEntity = null;
         } else {
             folderEntity = folderRepository.findByNumber(folderNumber)
-                .orElseThrow();
+                .orElseThrow(() -> new AssetFolderNotExistingException(folderNumber));
         }
         entity.setFolder(folderEntity);
         return AssetEntityMapper.toDomain(repository.save(entity));
@@ -234,11 +236,14 @@ public final class JpaAssetRepository implements AssetRepository {
 
         log.debug("Saving asset {}", asset);
 
+        folder = asset.folderNumber()
+            .map(folderNumber -> folderRepository.findByNumber(folderNumber)
+                .orElseThrow(() -> new AssetFolderNotExistingException(folderNumber)))
+            .orElse(null);
+
         existing = repository.findByTypeAndNumber(type, asset.number());
         if (existing.isPresent()) {
-            entity = AssetEntityMapper.toEntity(asset);
-            entity.setId(existing.get()
-                .getId());
+            entity = AssetEntityMapper.toEntity(existing.get(), asset);
         } else {
             number = repository.findNextNumber();
             toCreate = new Asset(type, number, asset.name(), asset.description(), asset.key(), asset.mediaType(),
@@ -247,15 +252,7 @@ public final class JpaAssetRepository implements AssetRepository {
         }
         entity.setType(type);
 
-        if (asset.folderNumber()
-            .isEmpty()) {
-            entity.setFolder(null);
-        } else {
-            folder = folderRepository.findByNumber(asset.folderNumber()
-                .get())
-                .orElseThrow();
-            entity.setFolder(folder);
-        }
+        entity.setFolder(folder);
 
         saved = AssetEntityMapper.toDomain(repository.save(entity));
 

@@ -24,22 +24,58 @@
 
 package com.bernardomg.association.sponsor.adapter.inbound.jpa.repository;
 
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntity;
 
-public interface SponsorSpringRepository extends JpaRepository<SponsorEntity, Long> {
+public interface SponsorSpringRepository
+        extends JpaRepository<SponsorEntity, Long>, JpaSpecificationExecutor<SponsorEntity> {
+
+    @Modifying
+    @Query("""
+            DELETE FROM Profile p
+            WHERE p.number = :number
+              AND p.id IN (SELECT g.id FROM Sponsor g)
+            """)
+    public void deleteByNumber(@Param("number") final Long number);
 
     @Query("""
-            SELECT s
-            FROM Sponsor s
-              JOIN s.profile p
-            WHERE p.number = :number
+            SELECT CASE WHEN COUNT(g) > 0 THEN TRUE ELSE FALSE END AS exists
+            FROM Sponsor g
+            WHERE g.profile.number != :number
+              AND g.profile.identifier = :identifier
             """)
-    public Optional<SponsorEntity> findByNumber(@Param("number") final Long number);
+    public boolean existsByIdentifierForAnother(@Param("number") final Long number,
+            @Param("identifier") final String identifier);
+
+    public boolean existsByProfileIdentifier(final String identifier);
+
+    public boolean existsByProfileNumber(final Long number);
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public List<SponsorEntity> findAll();
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<SponsorEntity> findAll(final Pageable pageable);
+
+    @Override
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Page<SponsorEntity> findAll(final Specification<SponsorEntity> spec, final Pageable pageable);
+
+    @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
+    public Optional<SponsorEntity> findByProfileNumber(final Long number);
 
 }

@@ -169,16 +169,13 @@ public final class JpaProfileRepository implements ProfileRepository {
         log.debug("Saving profile {}", profile);
 
         contactMethods = getContactMethods(profile);
-        entity = ProfileEntityMapper.toEntity(profile, contactMethods);
 
         existing = profileSpringRepository.findByNumber(profile.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
             // Can't change types manually
-            entity.setTypes(existing.get()
-                .getTypes());
+            entity = ProfileEntityMapper.toEntity(existing.get(), profile, contactMethods);
         } else {
+            entity = ProfileEntityMapper.toEntity(profile, contactMethods);
             number = profileSpringRepository.findNextNumber();
             entity.setNumber(number);
         }

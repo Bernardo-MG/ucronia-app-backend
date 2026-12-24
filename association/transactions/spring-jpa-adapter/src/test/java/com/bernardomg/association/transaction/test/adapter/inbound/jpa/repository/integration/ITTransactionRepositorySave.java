@@ -28,7 +28,7 @@ import com.bernardomg.test.configuration.argument.DecimalArgumentsProvider;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("TransactionRepository - save")
+@DisplayName("JpaTransactionRepository - save")
 class ITTransactionRepositorySave {
 
     @Autowired
@@ -139,8 +139,10 @@ class ITTransactionRepositorySave {
 
         Assertions.assertThat(transactions)
             .as("When the transaction value is changed, then it is updated")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(TransactionEntities.decimal());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(TransactionEntities.decimal());
     }
 
     @Test
@@ -159,6 +161,8 @@ class ITTransactionRepositorySave {
         // THEN
         Assertions.assertThat(created)
             .as("When the transaction value is changed, then it is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Transactions.positive());
     }
 
@@ -201,8 +205,10 @@ class ITTransactionRepositorySave {
 
         Assertions.assertThat(transactions)
             .as("When valid data is saved, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "index", "audit")
-            .containsExactly(TransactionEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "index", "audit")
+            .isEqualTo(TransactionEntities.valid());
     }
 
     @Test
@@ -221,7 +227,7 @@ class ITTransactionRepositorySave {
         Assertions.assertThat(created)
             .as("When the component is queried, then the created data is returned")
             .usingRecursiveComparison()
-            .ignoringFields("index")
+            .ignoringFields("index", "audit")
             .isEqualTo(Transactions.positive());
     }
 

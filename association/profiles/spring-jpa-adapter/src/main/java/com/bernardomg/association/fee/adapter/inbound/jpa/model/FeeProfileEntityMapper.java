@@ -27,6 +27,7 @@ package com.bernardomg.association.fee.adapter.inbound.jpa.model;
 import java.util.Optional;
 
 import com.bernardomg.association.fee.domain.model.FeeProfile;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.domain.model.Name;
 
 /**
@@ -34,7 +35,7 @@ import com.bernardomg.association.profile.domain.model.Name;
  */
 public final class FeeProfileEntityMapper {
 
-    public static final FeeProfile toDomain(final FeeProfileEntity entity) {
+    public static final FeeProfile toDomain(final ProfileEntity entity) {
         final Name name;
 
         name = new Name(entity.getFirstName(), entity.getLastName(), Optional.ofNullable(entity.getNickname()));

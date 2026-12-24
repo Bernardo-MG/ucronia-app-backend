@@ -146,15 +146,11 @@ public final class JpaAuthorRepository implements AuthorRepository {
 
         log.debug("Saving author {}", author);
 
-        entity = AuthorEntityMapper.toEntity(author);
-
         existing = authorSpringRepository.findByNumber(author.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = AuthorEntityMapper.toEntity(existing.get(), author);
         } else {
+            entity = AuthorEntityMapper.toEntity(author);
             number = authorSpringRepository.findNextNumber();
             entity.setNumber(number);
         }

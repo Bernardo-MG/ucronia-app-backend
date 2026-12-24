@@ -61,11 +61,17 @@ public final class ProfileEntityMapper {
 
     public static final ProfileEntity toEntity(final Profile data,
             final Collection<ContactMethodEntity> contactMethods) {
-        final ProfileEntity                    entity;
-        final Collection<ContactChannelEntity> contactChannels;
+        final ProfileEntity entity;
 
         entity = new ProfileEntity();
         entity.setNumber(data.number());
+        entity.setTypes(new HashSet<>(data.types()));
+
+        return toEntity(entity, data, contactMethods);
+    }
+
+    public static final ProfileEntity toEntity(final ProfileEntity entity, final Profile data,
+            final Collection<ContactMethodEntity> contactMethods) {
         entity.setFirstName(data.name()
             .firstName());
         entity.setLastName(data.name()
@@ -82,20 +88,8 @@ public final class ProfileEntityMapper {
         entity.setComments(data.comments()
             .orElse(null));
 
-        contactChannels = data.contactChannels()
-            .stream()
-            .map(c -> toEntity(c, contactMethods))
-            .toList();
-        if (entity.getContactChannels() != null) {
-            entity.getContactChannels()
-                .clear();
-            entity.getContactChannels()
-                .addAll(contactChannels);
-        } else {
-            entity.setContactChannels(contactChannels);
-        }
-
-        entity.setTypes(new HashSet<>(data.types()));
+        entity.setContactChannels(ContactChannelEntityMapper.updateContactChannels(entity.getContactChannels(),
+            data.contactChannels(), contactMethods));
 
         return entity;
     }
@@ -123,24 +117,6 @@ public final class ProfileEntityMapper {
         }
 
         return auditDetails;
-    }
-
-    private static final ContactChannelEntity toEntity(final ContactChannel data,
-            final Collection<ContactMethodEntity> contactMethods) {
-        final ContactChannelEntity          entity;
-        final Optional<ContactMethodEntity> contactMethod;
-
-        contactMethod = contactMethods.stream()
-            .filter(m -> m.getNumber()
-                .equals(data.contactMethod()
-                    .number()))
-            .findFirst();
-
-        entity = new ContactChannelEntity();
-        entity.setContactMethod(contactMethod.get());
-        entity.setDetail(data.detail());
-
-        return entity;
     }
 
     private ProfileEntityMapper() {

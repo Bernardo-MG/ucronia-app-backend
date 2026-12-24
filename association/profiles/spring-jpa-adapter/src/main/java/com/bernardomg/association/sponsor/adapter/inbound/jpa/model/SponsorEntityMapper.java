@@ -28,13 +28,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
-import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntityMapper;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactMethodEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.domain.model.ContactChannel;
-import com.bernardomg.association.profile.domain.model.ContactMethod;
 import com.bernardomg.association.profile.domain.model.Name;
 import com.bernardomg.association.sponsor.domain.model.Sponsor;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
@@ -47,109 +45,44 @@ import com.bernardomg.security.domain.audit.model.AuditDetails.AuditUser;
  */
 public final class SponsorEntityMapper {
 
-    public static final Sponsor toDomain(final ReadSponsorEntity entity) {
-        final Name                       name;
-        final Collection<ContactChannel> contactChannels;
-        final AuditDetails               audit;
-
-        name = new Name(entity.getFirstName(), entity.getLastName(), Optional.ofNullable(entity.getNickname()));
-
-        contactChannels = entity.getContactChannels()
-            .stream()
-            .map(SponsorEntityMapper::toDomain)
-            .toList();
-
-        audit = new AuditDetails();
-        return new Sponsor(Optional.ofNullable(entity.getIdentifier()), entity.getNumber(), name,
-            Optional.ofNullable(entity.getBirthDate()), contactChannels, entity.getYears(),
-            Optional.ofNullable(entity.getAddress()), Optional.ofNullable(entity.getComments()), entity.getTypes(),
-            audit);
-    }
-
     public static final Sponsor toDomain(final SponsorEntity entity) {
+        final ProfileEntity              profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
         final AuditDetails               audit;
 
-        name = new Name(entity.getProfile()
-            .getFirstName(),
-            entity.getProfile()
-                .getLastName(),
-            Optional.ofNullable(entity.getProfile()
-                .getNickname()));
+        profile = entity.getProfile();
 
-        contactChannels = entity.getProfile()
-            .getContactChannels()
+        name = new Name(profile.getFirstName(), profile.getLastName(), Optional.ofNullable(profile.getNickname()));
+
+        contactChannels = profile.getContactChannels()
             .stream()
-            .map(SponsorEntityMapper::toDomain)
+            .map(ContactChannelEntityMapper::toDomain)
             .toList();
 
-        audit = toDomain(entity.getProfile()
-            .getAudit());
-        return new Sponsor(Optional.ofNullable(entity.getProfile()
-            .getIdentifier()), entity.getProfile()
-                .getNumber(),
-            name, Optional.ofNullable(entity.getProfile()
-                .getBirthDate()),
-            contactChannels, entity.getYears(), Optional.ofNullable(entity.getProfile()
-                .getAddress()),
-            Optional.ofNullable(entity.getProfile()
-                .getComments()),
-            entity.getProfile()
-                .getTypes(),
+        audit = toDomain(profile.getAudit());
+        return new Sponsor(Optional.ofNullable(profile.getIdentifier()), profile.getNumber(), name,
+            Optional.ofNullable(profile.getBirthDate()), contactChannels, entity.getYears(),
+            Optional.ofNullable(profile.getAddress()), Optional.ofNullable(profile.getComments()), profile.getTypes(),
             audit);
     }
 
     public static final SponsorEntity toEntity(final Sponsor data,
             final Collection<ContactMethodEntity> contactMethods) {
-        final SponsorEntity                    entity;
-        final ProfileEntity                    profile;
-        final Collection<ContactChannelEntity> contactChannels;
+        final SponsorEntity entity;
+        final ProfileEntity profile;
 
         profile = new ProfileEntity();
         profile.setNumber(data.number());
-        profile.setFirstName(data.name()
-            .firstName());
-        profile.setLastName(data.name()
-            .lastName());
-        profile.setNickname(data.name()
-            .nickname()
-            .orElse(null));
-        profile.setIdentifier(data.identifier()
-            .orElse(null));
-        profile.setBirthDate(data.birthDate()
-            .orElse(null));
-        profile.setAddress(data.address()
-            .orElse(null));
-        profile.setComments(data.comments()
-            .orElse(null));
-
-        contactChannels = data.contactChannels()
-            .stream()
-            .map(c -> toEntity1(c, contactMethods))
-            .toList();
-        if (profile.getContactChannels() != null) {
-            profile.getContactChannels()
-                .clear();
-            profile.getContactChannels()
-                .addAll(contactChannels);
-        } else {
-            profile.setContactChannels(contactChannels);
-        }
-
-        profile.setTypes(new HashSet<>(data.types()));
 
         entity = new SponsorEntity();
         entity.setProfile(profile);
-        entity.setYears(new ArrayList<>(data.years()));
-
-        return entity;
+        return toEntity(entity, data, contactMethods);
     }
 
     public static final SponsorEntity toEntity(final SponsorEntity entity, final Sponsor data,
             final Collection<ContactMethodEntity> contactMethods) {
-        final ProfileEntity                    profile;
-        final Collection<ContactChannelEntity> contactChannels;
+        final ProfileEntity profile;
 
         profile = entity.getProfile();
         profile.setFirstName(data.name()
@@ -168,18 +101,8 @@ public final class SponsorEntityMapper {
         profile.setComments(data.comments()
             .orElse(null));
 
-        contactChannels = data.contactChannels()
-            .stream()
-            .map(c -> toEntity1(c, contactMethods))
-            .collect(Collectors.toCollection(ArrayList::new));
-        if (profile.getContactChannels() != null) {
-            profile.getContactChannels()
-                .clear();
-            profile.getContactChannels()
-                .addAll(contactChannels);
-        } else {
-            profile.setContactChannels(contactChannels);
-        }
+        profile.setContactChannels(ContactChannelEntityMapper.updateContactChannels(profile.getContactChannels(),
+            data.contactChannels(), contactMethods));
 
         profile.setTypes(new HashSet<>(data.types()));
 
@@ -211,35 +134,6 @@ public final class SponsorEntityMapper {
         }
 
         return auditDetails;
-    }
-
-    private static final ContactChannel toDomain(final ContactChannelEntity entity) {
-        final ContactMethod method;
-
-        method = toDomain(entity.getContactMethod());
-        return new ContactChannel(method, entity.getDetail());
-    }
-
-    private static final ContactMethod toDomain(final ContactMethodEntity entity) {
-        return new ContactMethod(entity.getNumber(), entity.getName());
-    }
-
-    private static final ContactChannelEntity toEntity1(final ContactChannel data,
-            final Collection<ContactMethodEntity> contactMethods) {
-        final ContactChannelEntity          entity;
-        final Optional<ContactMethodEntity> contactMethod;
-
-        contactMethod = contactMethods.stream()
-            .filter(m -> m.getNumber()
-                .equals(data.contactMethod()
-                    .number()))
-            .findFirst();
-
-        entity = new ContactChannelEntity();
-        entity.setContactMethod(contactMethod.get());
-        entity.setDetail(data.detail());
-
-        return entity;
     }
 
     private SponsorEntityMapper() {

@@ -24,7 +24,7 @@ import com.bernardomg.test.pagination.AbstractPaginationIT;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("GuestRepository - findAll")
+@DisplayName("JpaGuestRepository - findAll")
 @MultipleGuests
 class ITGuestRepositoryFindAllPaginated extends AbstractPaginationIT<Guest> {
 
@@ -61,7 +61,10 @@ class ITGuestRepositoryFindAllPaginated extends AbstractPaginationIT<Guest> {
             .as("When requesting pagination for the first page, then it returns the first page")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Guests.forNumber(1));
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.forNumber(1));
     }
 
     @Test
@@ -85,7 +88,10 @@ class ITGuestRepositoryFindAllPaginated extends AbstractPaginationIT<Guest> {
             .as("When requesting pagination for the second page, then it returns the second page")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Guests.forNumber(2));
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.forNumber(2));
     }
 
 }

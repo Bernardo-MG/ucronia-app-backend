@@ -42,7 +42,6 @@ import com.bernardomg.association.profile.adapter.inbound.jpa.repository.Contact
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.domain.model.ContactChannel;
 import com.bernardomg.association.profile.domain.model.ContactMethod;
-import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.ReadSponsorEntity;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntity;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntityConstants;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.model.SponsorEntityMapper;
@@ -68,20 +67,15 @@ public final class JpaSponsorRepository implements SponsorRepository {
 
     private final ProfileSpringRepository       profileSpringRepository;
 
-    private final ReadSponsorSpringRepository   readSponsorSpringRepository;
-
     private final SponsorSpringRepository       sponsorSpringRepository;
 
     public JpaSponsorRepository(final SponsorSpringRepository sponsorSpringRepo,
-            final ReadSponsorSpringRepository readSponsorSpringRepo,
             final ContactMethodSpringRepository contactMethodSpringRepo,
             final ProfileSpringRepository profileSpringRepo) {
         super();
 
         sponsorSpringRepository = Objects.requireNonNull(sponsorSpringRepo);
-        readSponsorSpringRepository = Objects.requireNonNull(readSponsorSpringRepo);
         contactMethodSpringRepository = Objects.requireNonNull(contactMethodSpringRepo);
-        // TODO: remove profile repository
         profileSpringRepository = Objects.requireNonNull(profileSpringRepo);
     }
 
@@ -89,7 +83,7 @@ public final class JpaSponsorRepository implements SponsorRepository {
     public final void delete(final long number) {
         log.debug("Deleting sponsor {}", number);
 
-        readSponsorSpringRepository.deleteByNumber(number);
+        sponsorSpringRepository.deleteByNumber(number);
 
         log.debug("Deleted sponsor {}", number);
     }
@@ -100,7 +94,7 @@ public final class JpaSponsorRepository implements SponsorRepository {
 
         log.debug("Checking if sponsor {} exists", number);
 
-        exists = readSponsorSpringRepository.existsByNumber(number);
+        exists = sponsorSpringRepository.existsByProfileNumber(number);
 
         log.debug("Sponsor {} exists: {}", number, exists);
 
@@ -113,7 +107,7 @@ public final class JpaSponsorRepository implements SponsorRepository {
 
         log.debug("Checking if sponsor identifier {} exists", identifier);
 
-        exists = readSponsorSpringRepository.existsByIdentifier(identifier);
+        exists = sponsorSpringRepository.existsByProfileIdentifier(identifier);
 
         log.debug("Sponsor identifier {} exists: {}", identifier, exists);
 
@@ -126,7 +120,7 @@ public final class JpaSponsorRepository implements SponsorRepository {
 
         log.debug("Checking if identifier {} exists for a sponsor distinct from {}", identifier, number);
 
-        exists = readSponsorSpringRepository.existsByIdentifierForAnother(number, identifier);
+        exists = sponsorSpringRepository.existsByIdentifierForAnother(number, identifier);
 
         log.debug("Identifier {} exists for a sponsor distinct from {}: {}", identifier, number, exists);
 
@@ -137,7 +131,7 @@ public final class JpaSponsorRepository implements SponsorRepository {
     public final Page<Sponsor> findAll(final SponsorFilter filter, final Pagination pagination, final Sorting sorting) {
         final org.springframework.data.domain.Page<Sponsor> read;
         final Pageable                                      pageable;
-        final Optional<Specification<ReadSponsorEntity>>    spec;
+        final Optional<Specification<SponsorEntity>>        spec;
         final Sorting                                       fixedSorting;
 
         fixedSorting = fixSorting(sorting);
@@ -147,10 +141,10 @@ public final class JpaSponsorRepository implements SponsorRepository {
         pageable = SpringPagination.toPageable(pagination, fixedSorting);
         spec = SponsorSpecifications.filter(filter);
         if (spec.isEmpty()) {
-            read = readSponsorSpringRepository.findAll(pageable)
+            read = sponsorSpringRepository.findAll(pageable)
                 .map(SponsorEntityMapper::toDomain);
         } else {
-            read = readSponsorSpringRepository.findAll(spec.get(), pageable)
+            read = sponsorSpringRepository.findAll(spec.get(), pageable)
                 .map(SponsorEntityMapper::toDomain);
         }
 
@@ -166,7 +160,7 @@ public final class JpaSponsorRepository implements SponsorRepository {
 
         log.trace("Finding sponsor with number {}", number);
 
-        sponsor = readSponsorSpringRepository.findByNumber(number)
+        sponsor = sponsorSpringRepository.findByProfileNumber(number)
             .map(SponsorEntityMapper::toDomain);
 
         log.trace("Found sponsor with number {}: {}", number, sponsor);
@@ -185,7 +179,7 @@ public final class JpaSponsorRepository implements SponsorRepository {
 
         log.debug("Saving sponsor {}", sponsor);
 
-        existing = sponsorSpringRepository.findByNumber(sponsor.number());
+        existing = sponsorSpringRepository.findByProfileNumber(sponsor.number());
         contactMethods = getContactMethods(sponsor);
         if (existing.isPresent()) {
             entity = SponsorEntityMapper.toEntity(existing.get(), sponsor, contactMethods);
@@ -196,7 +190,7 @@ public final class JpaSponsorRepository implements SponsorRepository {
             if (profile.isPresent()) {
                 entity.setProfile(profile.get());
             } else {
-                number = readSponsorSpringRepository.findNextNumber();
+                number = profileSpringRepository.findNextNumber();
                 entity.getProfile()
                     .setNumber(number);
             }
@@ -216,14 +210,16 @@ public final class JpaSponsorRepository implements SponsorRepository {
 
         properties = sorting.properties()
             .stream()
-            // Fix name
             .map(prop -> {
-                if (prop.name()
-                    .startsWith("name.")) {
-                    return new Property(prop.name()
-                        .replaceFirst("name\\.", ""), prop.direction());
-                }
-                return prop;
+                final String name;
+
+                name = prop.name()
+                    .replaceFirst("^name\\.", "");
+                return switch (name.split("\\.", 2)[0]) {
+                    case "address", "audit", "birthDate", "comments", "contactChannels", "firstName", "identifier", "lastName", "nickname", "number", "types" -> new Property(
+                        "profile." + name, prop.direction());
+                    default -> prop;
+                };
             })
             .toList();
 

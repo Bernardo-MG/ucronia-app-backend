@@ -39,6 +39,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 
 import com.bernardomg.association.fee.domain.event.FeeEventFactory;
 import com.bernardomg.association.fee.domain.exception.MissingFeeException;
+import com.bernardomg.association.fee.domain.exception.MissingFeeTransactionException;
 import com.bernardomg.association.fee.domain.exception.MissingFeeTypeException;
 import com.bernardomg.association.fee.domain.filter.FeeFilter;
 import com.bernardomg.association.fee.domain.model.Fee;
@@ -315,7 +316,9 @@ public final class DefaultFeeService implements FeeService {
                 existingPayment = transactionRepository.findOne(existing.transaction()
                     .get()
                     .index())
-                    .get();
+                    .orElseThrow(() -> new MissingFeeTransactionException(existing.transaction()
+                        .get()
+                        .index()));
                 updatedPayment = new FeeTransaction(existingPayment.index(), fee.transaction()
                     .get()
                     .date(), existingPayment.amount(), existingPayment.description());
@@ -360,7 +363,7 @@ public final class DefaultFeeService implements FeeService {
                 .date();
             changed = !existingDate.equals(receivedDate);
         } else {
-            changed = true;
+            changed = false;
         }
 
         return changed;
@@ -368,26 +371,11 @@ public final class DefaultFeeService implements FeeService {
 
     private final Fee copyToUpdate(final Fee fee, final Fee existing) {
         final Optional<Fee.Transaction> transaction;
-        final Fee.Transaction           existingTransaction;
 
-        if (existing.transaction()
-            .isPresent()) {
-            existingTransaction = existing.transaction()
-                .get();
-            transaction = Optional.of(new Fee.Transaction(existingTransaction.index(), fee.transaction()
-                .get()
-                .date()));
-        } else if (fee.transaction()
-            .isPresent()) {
-            transaction = Optional.of(new Fee.Transaction(fee.transaction()
-                .get()
-                .index(),
-                fee.transaction()
-                    .get()
-                    .date()));
-        } else {
-            transaction = Optional.empty();
-        }
+        transaction = fee.transaction()
+            .map(payment -> new Fee.Transaction(existing.transaction()
+                .map(Fee.Transaction::index)
+                .orElse(payment.index()), payment.date()));
 
         return new Fee(fee.month(), fee.paid(), fee.member(), existing.feeType(), transaction);
     }

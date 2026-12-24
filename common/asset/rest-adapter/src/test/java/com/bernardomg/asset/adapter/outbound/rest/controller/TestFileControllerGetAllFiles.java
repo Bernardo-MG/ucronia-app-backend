@@ -21,8 +21,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
-import com.bernardomg.asset.domain.model.Asset;
 import com.bernardomg.asset.adapter.outbound.rest.security.AssetReadAuthorizer;
+import com.bernardomg.asset.domain.model.Asset;
 import com.bernardomg.asset.test.configuration.factory.AssetConstants;
 import com.bernardomg.asset.test.configuration.factory.Assets;
 import com.bernardomg.asset.usecase.service.AssetService;
@@ -34,16 +34,16 @@ import com.bernardomg.pagination.domain.Sorting;
 @DisplayName("FileController - getAllFiles")
 class TestFileControllerGetAllFiles {
 
-    @InjectMocks
-    private FileController controller;
-
-    private MockMvc                     mockMvc;
-
     @Mock
     private AssetReadAuthorizer authorizer;
 
+    @InjectMocks
+    private FileController      controller;
+
+    private MockMvc             mockMvc;
+
     @Mock
-    private AssetService                service;
+    private AssetService        service;
 
     @BeforeEach
     void setUp() {
@@ -53,8 +53,7 @@ class TestFileControllerGetAllFiles {
         validator.setMessageInterpolator(new ParameterMessageInterpolator());
         validator.afterPropertiesSet();
 
-        mockMvc = MockMvcBuilders
-            .standaloneSetup(controller)
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
             .setValidator(validator)
             .build();
     }

@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -32,15 +31,15 @@ import com.bernardomg.asset.usecase.service.AssetContentService;
 class TestAssetContentController {
 
     @Mock
-    private AssetReadAuthorizer authorizer;
+    private AssetReadAuthorizer    authorizer;
 
     @InjectMocks
     private AssetContentController controller;
 
-    private MockMvc             mockMvc;
+    private MockMvc                mockMvc;
 
     @Mock
-    private AssetContentService service;
+    private AssetContentService    service;
 
     @BeforeEach
     void setUp() {

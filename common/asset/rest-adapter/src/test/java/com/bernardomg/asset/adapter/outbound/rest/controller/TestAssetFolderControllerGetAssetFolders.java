@@ -29,16 +29,16 @@ import com.bernardomg.asset.usecase.service.AssetFolderService;
 @DisplayName("AssetFolderController - getAssetFolders")
 class TestAssetFolderControllerGetAssetFolders {
 
+    @Mock
+    private AssetReadAuthorizer   authorizer;
+
     @InjectMocks
     private AssetFolderController controller;
 
-    private MockMvc                     mockMvc;
+    private MockMvc               mockMvc;
 
     @Mock
-    private AssetReadAuthorizer authorizer;
-
-    @Mock
-    private AssetFolderService          service;
+    private AssetFolderService    service;
 
     @BeforeEach
     void setUp() {
@@ -48,8 +48,7 @@ class TestAssetFolderControllerGetAssetFolders {
         validator.setMessageInterpolator(new ParameterMessageInterpolator());
         validator.afterPropertiesSet();
 
-        mockMvc = MockMvcBuilders
-            .standaloneSetup(controller)
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
             .setValidator(validator)
             .build();
     }

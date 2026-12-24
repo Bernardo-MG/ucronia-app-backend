@@ -61,11 +61,12 @@ class ITTransactionRepositoryFindAllWithFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When a transaction has a value around zero, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Transactions.forAmount(amount));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction with a value around zero is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forAmount(amount));
     }
 
     @ParameterizedTest(name = "Amount: {0}")
@@ -89,11 +90,12 @@ class ITTransactionRepositoryFindAllWithFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When a transaction has a decimal value, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Transactions.forAmount(amount));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction with a decimal value is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forAmount(amount));
     }
 
     @Test

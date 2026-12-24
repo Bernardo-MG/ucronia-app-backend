@@ -5,6 +5,7 @@ import java.util.Collection;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.security.user.adapter.inbound.jpa.model.UserAssignedProfileEntity;
 import com.bernardomg.association.security.user.adapter.inbound.jpa.repository.UserAssignedProfileSpringRepository;
+import com.bernardomg.association.security.user.domain.exception.MissingUserProfileException;
 import com.bernardomg.association.security.user.domain.model.UserProfile;
 import com.bernardomg.association.security.user.domain.repository.UserProfileRepository;
 import com.bernardomg.association.security.user.test.TestApplication;
@@ -22,11 +24,12 @@ import com.bernardomg.association.security.user.test.configuration.data.annotati
 import com.bernardomg.association.security.user.test.configuration.factory.UserConstants;
 import com.bernardomg.association.security.user.test.configuration.factory.UserProfileConstants;
 import com.bernardomg.association.security.user.test.configuration.factory.UserProfiles;
+import com.bernardomg.security.domain.user.exception.MissingUsernameException;
 import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("UserProfileRepository - assignProfile")
+@DisplayName("JpaUserProfileRepository - assignProfile")
 class ITUserProfileRepositorySave {
 
     @Autowired
@@ -87,65 +90,33 @@ class ITUserProfileRepositorySave {
     }
 
     @Test
-    @DisplayName("When the profile is missing, then nothing is persisted")
+    @DisplayName("When the profile is missing, then assignment fails")
     @ValidUser
-    void testAssignProfile_MissingProfile_PersistedData() {
-        final Collection<UserAssignedProfileEntity> profiles;
+    void testAssignProfile_MissingProfile() {
+        final ThrowingCallable action;
 
         // WHEN
-        repository.assignProfile(UserConstants.USERNAME, UserProfileConstants.NUMBER);
+        action = () -> repository.assignProfile(UserConstants.USERNAME, UserProfileConstants.NUMBER);
 
         // THEN
-        profiles = userProfileSpringRepository.findAll();
-        Assertions.assertThat(profiles)
-            .as("When the profile is missing, then nothing is persisted")
-            .isEmpty();
+        Assertions.assertThatThrownBy(action)
+            .as("The missing profile is reported")
+            .isInstanceOf(MissingUserProfileException.class);
     }
 
     @Test
-    @DisplayName("When the profile is missing, then nothing is returned")
-    @ValidUser
-    void testAssignProfile_MissingProfile_ReturnedData() {
-        final UserProfile profile;
-
-        // WHEN
-        profile = repository.assignProfile(UserConstants.USERNAME, UserProfileConstants.NUMBER);
-
-        // THEN
-        Assertions.assertThat(profile)
-            .as("When the profile is missing, then nothing is returned")
-            .isNull();
-    }
-
-    @Test
-    @DisplayName("When the user is missing, then nothing is persisted")
+    @DisplayName("When the user is missing, then assignment fails")
     @ValidProfile
-    void testAssignProfile_MissingUser_PersistedData() {
-        final Collection<UserAssignedProfileEntity> profiles;
+    void testAssignProfile_MissingUser() {
+        final ThrowingCallable action;
 
         // WHEN
-        repository.assignProfile(UserConstants.USERNAME, UserProfileConstants.NUMBER);
+        action = () -> repository.assignProfile(UserConstants.USERNAME, UserProfileConstants.NUMBER);
 
         // THEN
-        profiles = userProfileSpringRepository.findAll();
-        Assertions.assertThat(profiles)
-            .as("When the user is missing, then nothing is persisted")
-            .isEmpty();
-    }
-
-    @Test
-    @DisplayName("When the user is missing, then nothing is returned")
-    @ValidProfile
-    void testAssignProfile_MissingUser_ReturnedData() {
-        final UserProfile profile;
-
-        // WHEN
-        profile = repository.assignProfile(UserConstants.USERNAME, UserProfileConstants.NUMBER);
-
-        // THEN
-        Assertions.assertThat(profile)
-            .as("When the user is missing, then nothing is returned")
-            .isNull();
+        Assertions.assertThatThrownBy(action)
+            .as("The missing user is reported")
+            .isInstanceOf(MissingUsernameException.class);
     }
 
     @Test

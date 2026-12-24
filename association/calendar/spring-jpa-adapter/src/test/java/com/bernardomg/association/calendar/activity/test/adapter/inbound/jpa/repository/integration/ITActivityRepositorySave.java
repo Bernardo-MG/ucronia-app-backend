@@ -1,6 +1,8 @@
 
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
+import java.util.Collection;
+
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.SingleDayActivity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarDateEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.test.factory.CalendarInfoEntities;
@@ -19,7 +22,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("ActivityRepository - save")
+@DisplayName("JpaActivityRepository - save")
 class ITActivityRepositorySave {
 
     @Autowired
@@ -45,8 +48,10 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When there is an activity with multiple days, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
-            .containsExactly(CalendarInfoEntities.publishedWithMultipleDays());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "types.id", "audit")
+            .isEqualTo(CalendarInfoEntities.publishedWithMultipleDays());
     }
 
     @Test
@@ -65,7 +70,7 @@ class ITActivityRepositorySave {
         Assertions.assertThat(created)
             .as("When there is an activity with multiple days, then it is returned")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(activity);
     }
 
@@ -86,8 +91,10 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When there is a valid activity, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
-            .containsExactly(CalendarInfoEntities.published());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "types.id", "audit")
+            .isEqualTo(CalendarInfoEntities.published());
     }
 
     @Test
@@ -106,7 +113,7 @@ class ITActivityRepositorySave {
         Assertions.assertThat(created)
             .as("When there is a valid activity, then it is returned")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(Activities.singleDay());
     }
 
@@ -128,8 +135,46 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When changing the title, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
-            .containsExactly(CalendarInfoEntities.titleChangePublished());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "types.id", "audit")
+            .isEqualTo(CalendarInfoEntities.titleChangePublished());
+    }
+
+    @Test
+    @DisplayName("When updating the activity title, then an unchanged date keeps its identity")
+    @SingleDayActivity
+    void testSave_TitleChange_RetainsDate() {
+        final Activity                       activity;
+        final CalendarInfoEntity             existing;
+        final Long                           dateId;
+        final CalendarInfoEntity             saved;
+        final Collection<CalendarDateEntity> dates;
+
+        // GIVEN
+        activity = Activities.titleChange();
+        existing = springRepository.findAll()
+            .iterator()
+            .next();
+        dateId = existing.getCalendarDates()
+            .iterator()
+            .next()
+            .getId();
+
+        // WHEN
+        repository.save(activity);
+
+        // THEN
+        saved = springRepository.findAll()
+            .iterator()
+            .next();
+        dates = saved.getCalendarDates();
+
+        Assertions.assertThat(dates)
+            .as("When updating the activity title, then an unchanged date keeps its identity")
+            .singleElement()
+            .extracting(CalendarDateEntity::getId)
+            .isEqualTo(dateId);
     }
 
     @Test
@@ -149,7 +194,7 @@ class ITActivityRepositorySave {
         Assertions.assertThat(created)
             .as("When changing the title, then the data is returned")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(Activities.titleChange());
     }
 

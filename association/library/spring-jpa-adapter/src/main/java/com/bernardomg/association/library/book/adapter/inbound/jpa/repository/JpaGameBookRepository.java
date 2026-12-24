@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -39,11 +41,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.library.author.adapter.inbound.jpa.model.AuthorEntity;
 import com.bernardomg.association.library.author.adapter.inbound.jpa.repository.AuthorSpringRepository;
+import com.bernardomg.association.library.author.domain.exception.MissingAuthorException;
 import com.bernardomg.association.library.author.domain.model.Author;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.DonorEntity;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.GameBookEntity;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.GameBookEntityMapper;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.specification.GameBookSpecifications;
+import com.bernardomg.association.library.book.domain.exception.MissingDonorException;
 import com.bernardomg.association.library.book.domain.filter.BookFilter;
 import com.bernardomg.association.library.book.domain.model.BookLendingInfo;
 import com.bernardomg.association.library.book.domain.model.Donor;
@@ -52,13 +56,16 @@ import com.bernardomg.association.library.book.domain.model.Title;
 import com.bernardomg.association.library.book.domain.repository.GameBookRepository;
 import com.bernardomg.association.library.booktype.adapter.inbound.jpa.model.BookTypeEntity;
 import com.bernardomg.association.library.booktype.adapter.inbound.jpa.repository.BookTypeSpringRepository;
+import com.bernardomg.association.library.booktype.domain.exception.MissingBookTypeException;
 import com.bernardomg.association.library.gamesystem.adapter.inbound.jpa.model.GameSystemEntity;
 import com.bernardomg.association.library.gamesystem.adapter.inbound.jpa.repository.GameSystemSpringRepository;
+import com.bernardomg.association.library.gamesystem.domain.exception.MissingGameSystemException;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.BookLendingEntity;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.BookLendingEntityMapper;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.repository.BookLendingSpringRepository;
 import com.bernardomg.association.library.publisher.adapter.inbound.jpa.model.PublisherEntity;
 import com.bernardomg.association.library.publisher.adapter.inbound.jpa.repository.PublisherSpringRepository;
+import com.bernardomg.association.library.publisher.domain.exception.MissingPublisherException;
 import com.bernardomg.association.library.publisher.domain.model.Publisher;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
@@ -223,15 +230,11 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
         log.debug("Saving book {}", book);
 
-        entity = toEntity(book);
-
         existing = bookSpringRepository.findByNumber(book.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = toEntity(existing.get(), book);
         } else {
+            entity = toEntity(new GameBookEntity(), book);
             number = bookSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
@@ -283,7 +286,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
             BookLendingEntityMapper.toDomain(entity.getAudit()));
     }
 
-    private final GameBookEntity toEntity(final GameBook domain) {
+    private final GameBookEntity toEntity(final GameBookEntity entity, final GameBook domain) {
         final Collection<Long>            authorNumbers;
         final Collection<Long>            publisherNumbers;
         final Collection<Long>            donorNumbers;
@@ -292,27 +295,19 @@ public final class JpaGameBookRepository implements GameBookRepository {
         final Optional<GameSystemEntity>  gameSystem;
         final Collection<DonorEntity>     donors;
         final Collection<AuthorEntity>    authors;
-        final GameBookEntity              entity;
+        final Set<Long>                   existingAuthorNumbers;
+        final Set<Long>                   existingDonorNumbers;
+        final Set<Long>                   existingPublisherNumbers;
 
         // Book type
-        if (domain.bookType()
-            .isPresent()) {
-            bookType = bookTypeSpringRepository.findByNumber(domain.bookType()
-                .get()
-                .number());
-        } else {
-            bookType = Optional.empty();
-        }
+        bookType = domain.bookType()
+            .map(value -> bookTypeSpringRepository.findByNumber(value.number())
+                .orElseThrow(() -> new MissingBookTypeException(value.number())));
 
         // Game system
-        if (domain.gameSystem()
-            .isPresent()) {
-            gameSystem = gameSystemSpringRepository.findByNumber(domain.gameSystem()
-                .get()
-                .number());
-        } else {
-            gameSystem = Optional.empty();
-        }
+        gameSystem = domain.gameSystem()
+            .map(value -> gameSystemSpringRepository.findByNumber(value.number())
+                .orElseThrow(() -> new MissingGameSystemException(value.number())));
 
         // Publishers
         publisherNumbers = domain.publishers()
@@ -320,6 +315,15 @@ public final class JpaGameBookRepository implements GameBookRepository {
             .map(Publisher::number)
             .collect(Collectors.toCollection(ArrayList::new));
         publishers = publisherSpringRepository.findAllByNumberIn(publisherNumbers);
+        existingPublisherNumbers = publishers.stream()
+            .map(PublisherEntity::getNumber)
+            .collect(Collectors.toSet());
+        publisherNumbers.stream()
+            .filter(Predicate.not(existingPublisherNumbers::contains))
+            .findFirst()
+            .ifPresent(number -> {
+                throw new MissingPublisherException(number);
+            });
 
         // Donors
         if (domain.donation()
@@ -331,6 +335,15 @@ public final class JpaGameBookRepository implements GameBookRepository {
                 .map(Donor::number)
                 .collect(Collectors.toCollection(ArrayList::new));
             donors = donorSpringRepository.findAllByNumberIn(donorNumbers);
+            existingDonorNumbers = donors.stream()
+                .map(DonorEntity::getNumber)
+                .collect(Collectors.toSet());
+            donorNumbers.stream()
+                .filter(Predicate.not(existingDonorNumbers::contains))
+                .findFirst()
+                .ifPresent(number -> {
+                    throw new MissingDonorException(number);
+                });
         } else {
             donors = new ArrayList<>();
         }
@@ -341,9 +354,16 @@ public final class JpaGameBookRepository implements GameBookRepository {
             .map(Author::number)
             .toList();
         authors = authorSpringRepository.findAllByNumberIn(authorNumbers);
+        existingAuthorNumbers = authors.stream()
+            .map(AuthorEntity::getNumber)
+            .collect(Collectors.toSet());
+        authorNumbers.stream()
+            .filter(Predicate.not(existingAuthorNumbers::contains))
+            .findFirst()
+            .ifPresent(number -> {
+                throw new MissingAuthorException(number);
+            });
 
-        entity = new GameBookEntity();
-        entity.setNumber(domain.number());
         entity.setIsbn(domain.isbn());
         entity.setSupertitle(domain.title()
             .supertitle());
@@ -360,6 +380,8 @@ public final class JpaGameBookRepository implements GameBookRepository {
                 .get()
                 .date()
                 .orElse(null));
+        } else {
+            entity.setDonationDate(null);
         }
         entity.setBookType(bookType.orElse(null));
         entity.setGameSystem(gameSystem.orElse(null));

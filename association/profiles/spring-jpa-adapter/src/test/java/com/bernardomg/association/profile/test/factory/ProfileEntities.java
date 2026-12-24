@@ -4,6 +4,7 @@ package com.bernardomg.association.profile.test.factory;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
@@ -29,6 +30,24 @@ public final class ProfileEntities {
         return entity;
     }
 
+    public static final ProfileEntity alternativeMember() {
+        final ProfileEntity entity;
+
+        entity = new ProfileEntity();
+        entity.setId(2L);
+        entity.setNumber(ProfileConstants.ALTERNATIVE_NUMBER);
+        entity.setFirstName(ProfileConstants.FIRST_NAME);
+        entity.setLastName(ProfileConstants.LAST_NAME);
+        entity.setBirthDate(ProfileConstants.BIRTH_DATE);
+        entity.setIdentifier("6789");
+        entity.setContactChannels(new ArrayList<>());
+        entity.setAddress(ProfileConstants.ADDRESS);
+        entity.setComments(ProfileConstants.COMMENTS);
+        entity.setTypes(Set.of(ProfileConstants.TYPE_MEMBER));
+
+        return entity;
+    }
+
     public static final ProfileEntity firstNameChange() {
         final ProfileEntity entity;
 
@@ -43,6 +62,24 @@ public final class ProfileEntities {
         entity.setAddress(ProfileConstants.ADDRESS);
         entity.setComments(ProfileConstants.COMMENTS);
         entity.setTypes(new HashSet<>());
+
+        return entity;
+    }
+
+    public static final ProfileEntity member() {
+        final ProfileEntity entity;
+
+        entity = new ProfileEntity();
+        entity.setId(1L);
+        entity.setNumber(ProfileConstants.NUMBER);
+        entity.setFirstName(ProfileConstants.FIRST_NAME);
+        entity.setLastName(ProfileConstants.LAST_NAME);
+        entity.setBirthDate(ProfileConstants.BIRTH_DATE);
+        entity.setIdentifier(ProfileConstants.IDENTIFIER);
+        entity.setContactChannels(new ArrayList<>(List.of()));
+        entity.setAddress(ProfileConstants.ADDRESS);
+        entity.setComments(ProfileConstants.COMMENTS);
+        entity.setTypes(Set.of(ProfileConstants.TYPE_MEMBER));
 
         return entity;
     }

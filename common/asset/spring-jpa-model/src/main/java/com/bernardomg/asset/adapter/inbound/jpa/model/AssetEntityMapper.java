@@ -30,8 +30,21 @@ public final class AssetEntityMapper {
         final AssetEntity entity;
 
         entity = new AssetEntity();
-        entity.setType(asset.type());
         entity.setNumber(asset.number());
+        entity.setType(asset.type());
+        entity.setName(asset.name());
+        entity.setDescription(asset.description());
+        entity.setKey(asset.key());
+        entity.setMediaType(asset.mediaType());
+        entity.setSize(asset.size());
+        entity.setPublicAccess(asset.publicAccess());
+
+        return entity;
+    }
+
+    public static AssetEntity toEntity(final AssetEntity entity, final Asset asset) {
+
+        entity.setType(asset.type());
         entity.setName(asset.name());
         entity.setDescription(asset.description());
         entity.setKey(asset.key());

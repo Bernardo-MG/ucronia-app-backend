@@ -2,6 +2,7 @@
 package com.bernardomg.association.library.lending.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,11 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.library.TestApplication;
+import com.bernardomg.association.library.book.domain.exception.MissingBookException;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.FullFictionBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.FullGameBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.MinimalFictionBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.MinimalGameBook;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.repository.BookLendingSpringRepository;
+import com.bernardomg.association.library.lending.domain.exception.MissingBorrowerException;
 import com.bernardomg.association.library.lending.domain.model.BookLending;
 import com.bernardomg.association.library.lending.domain.repository.BookLendingRepository;
 import com.bernardomg.association.library.lending.test.configuration.data.annotation.LentBookLending;
@@ -24,7 +27,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("BookLendingRepository - save")
+@DisplayName("JpaBookLendingRepository - save")
 class ITBookLendingRepositorySave {
 
     @Autowired
@@ -34,21 +37,22 @@ class ITBookLendingRepositorySave {
     private BookLendingSpringRepository springRepository;
 
     @Test
-    @DisplayName("When saving a lending for a fiction book and the profile doesn't exist, then nothing is persisted")
+    @DisplayName("When the borrower of a fiction book is missing, then saving fails")
     @MinimalFictionBook
     void testSave_FictionBook_NoMember() {
-        final BookLending lending;
+        final BookLending      lending;
+        final ThrowingCallable action;
 
         // GIVEN
         lending = BookLendings.lent();
 
         // WHEN
-        repository.save(lending);
+        action = () -> repository.save(lending);
 
         // THEN
-        Assertions.assertThat(springRepository.count())
-            .as("When saving a lending for a fiction book and the profile doesn't exist, then nothing is persisted")
-            .isZero();
+        Assertions.assertThatThrownBy(action)
+            .as("The missing borrower is reported")
+            .isInstanceOf(MissingBorrowerException.class);
     }
 
     @Test
@@ -119,21 +123,22 @@ class ITBookLendingRepositorySave {
     }
 
     @Test
-    @DisplayName("When saving a lending for a game book and the profile doesn't exist, then nothing is persisted")
+    @DisplayName("When the borrower of a game book is missing, then saving fails")
     @MinimalGameBook
     void testSave_GameBook_NoMember() {
-        final BookLending lending;
+        final BookLending      lending;
+        final ThrowingCallable action;
 
         // GIVEN
         lending = BookLendings.lent();
 
         // WHEN
-        repository.save(lending);
+        action = () -> repository.save(lending);
 
         // THEN
-        Assertions.assertThat(springRepository.count())
-            .as("When saving a lending for a game book and the profile doesn't exist, then nothing is persisted")
-            .isZero();
+        Assertions.assertThatThrownBy(action)
+            .as("The missing borrower is reported")
+            .isInstanceOf(MissingBorrowerException.class);
     }
 
     @Test
@@ -204,21 +209,22 @@ class ITBookLendingRepositorySave {
     }
 
     @Test
-    @DisplayName("When saving a lending for a book which doesn't exist, then nothing is persisted")
+    @DisplayName("When the lent book is missing, then saving fails")
     @ValidProfile
     void testSave_NoBook() {
-        final BookLending lending;
+        final BookLending      lending;
+        final ThrowingCallable action;
 
         // GIVEN
         lending = BookLendings.lent();
 
         // WHEN
-        repository.save(lending);
+        action = () -> repository.save(lending);
 
         // THEN
-        Assertions.assertThat(springRepository.count())
-            .as("When saving a lending for a book which doesn't exist, then nothing is persisted")
-            .isZero();
+        Assertions.assertThatThrownBy(action)
+            .as("The missing book is reported")
+            .isInstanceOf(MissingBookException.class);
     }
 
 }

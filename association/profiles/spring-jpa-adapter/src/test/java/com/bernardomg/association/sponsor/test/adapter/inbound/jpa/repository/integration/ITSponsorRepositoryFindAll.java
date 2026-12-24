@@ -26,14 +26,14 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("SponsorRepository - findAll")
+@DisplayName("JpaSponsorRepository - findAll")
 class ITSponsorRepositoryFindAll {
 
     @Autowired
     private SponsorRepository repository;
 
     @Test
-    @DisplayName("When there is an sponsor, then it is returned")
+    @DisplayName("When there is a sponsor, then it is returned")
     @ValidSponsor
     void testFindAll() {
         final Page<Sponsor> sponsors;
@@ -51,10 +51,13 @@ class ITSponsorRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(sponsors)
-            .as("When there is an sponsor, then it is returned")
+            .as("When there is a sponsor, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.valid());
     }
 
     @Test
@@ -107,7 +110,7 @@ class ITSponsorRepositoryFindAll {
     }
 
     @Test
-    @DisplayName("When there is an sponsor with contact method, then it is returned")
+    @DisplayName("When there is a sponsor with contact method, then it is returned")
     @SponsorWithEmail
     void testFindAll_WithContactMethod() {
         final Page<Sponsor> sponsors;
@@ -125,10 +128,13 @@ class ITSponsorRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(sponsors)
-            .as("When there is an sponsor with contact method, then it is returned")
+            .as("When there is a sponsor with contact method, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.withEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.withEmail());
     }
 
 }

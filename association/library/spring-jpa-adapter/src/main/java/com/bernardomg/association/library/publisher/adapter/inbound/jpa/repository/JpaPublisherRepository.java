@@ -146,15 +146,11 @@ public final class JpaPublisherRepository implements PublisherRepository {
 
         log.debug("Saving publisher {}", publisher);
 
-        entity = PublisherEntityMapper.toEntity(publisher);
-
         existing = publisherSpringRepository.findByNumber(publisher.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = PublisherEntityMapper.toEntity(existing.get(), publisher);
         } else {
+            entity = PublisherEntityMapper.toEntity(publisher);
             number = publisherSpringRepository.findNextNumber();
             entity.setNumber(number);
         }

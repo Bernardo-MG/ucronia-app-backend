@@ -27,16 +27,16 @@ import com.bernardomg.asset.usecase.service.AssetService;
 @DisplayName("ImageController - getImage")
 class TestImageControllerGetImage {
 
-    @InjectMocks
-    private ImageController controller;
-
-    private MockMvc                     mockMvc;
-
     @Mock
     private AssetReadAuthorizer authorizer;
 
+    @InjectMocks
+    private ImageController     controller;
+
+    private MockMvc             mockMvc;
+
     @Mock
-    private AssetService                service;
+    private AssetService        service;
 
     @BeforeEach
     void setUp() {
@@ -46,8 +46,7 @@ class TestImageControllerGetImage {
         validator.setMessageInterpolator(new ParameterMessageInterpolator());
         validator.afterPropertiesSet();
 
-        mockMvc = MockMvcBuilders
-            .standaloneSetup(controller)
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
             .setValidator(validator)
             .build();
     }

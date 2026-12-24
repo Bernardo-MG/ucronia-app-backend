@@ -28,6 +28,8 @@ import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.bernardomg.asset.domain.exception.AssetAlreadyExistsException;
 import com.bernardomg.asset.domain.exception.AssetNotExistingException;
@@ -186,18 +188,22 @@ public final class DefaultAssetService implements AssetService {
 
         contentPolicy.validate(content.size(), content.mediaType());
 
+        if (TransactionSynchronizationManager.isActualTransactionActive()
+                && !TransactionSynchronizationManager.isSynchronizationActive()) {
+            throw new IllegalStateException("Asset updates require transaction synchronization");
+        }
+
         key = contentKeyGenerator.generate(namespace);
         contentRepository.save(key, content);
         try {
             toUpdate = new Asset(type, asset.number(), asset.name(), asset.description(), key, content.mediaType(),
                 content.size(), asset.publicAccess(), existing.folderNumber(), existing.audit());
             updated = assetRepository.save(type, toUpdate);
+            deleteReplacedContent(existing.key(), key);
         } catch (final RuntimeException ex) {
             deleteContent(key);
             throw ex;
         }
-        deleteContent(existing.key());
-
         log.debug("Updated asset {}", updated);
 
         return updated;
@@ -235,6 +241,25 @@ public final class DefaultAssetService implements AssetService {
             contentRepository.delete(key);
         } catch (final RuntimeException ex) {
             log.warn("Failed to delete content {}", key, ex);
+        }
+    }
+
+    private final void deleteReplacedContent(final String previousKey, final String replacementKey) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+
+                @Override
+                public void afterCompletion(final int status) {
+                    if (status == STATUS_COMMITTED) {
+                        deleteContent(previousKey);
+                    } else if (status == STATUS_ROLLED_BACK) {
+                        deleteContent(replacementKey);
+                    }
+                }
+
+            });
+        } else {
+            deleteContent(previousKey);
         }
     }
 

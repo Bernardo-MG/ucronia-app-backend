@@ -25,7 +25,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("MemberRepository - findAll")
+@DisplayName("JpaMemberRepository - findAll")
 class ITMemberRepositoryFindAllFilterName {
 
     @Autowired
@@ -54,7 +54,10 @@ class ITMemberRepositoryFindAllFilterName {
             .as("When there is an active member, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Members.active());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.active());
     }
 
     @Test
@@ -104,7 +107,10 @@ class ITMemberRepositoryFindAllFilterName {
             .as("When there is a member with a contact method, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Members.withEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.withEmail());
     }
 
     @Test

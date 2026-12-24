@@ -24,7 +24,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("GuestRepository - findAll")
+@DisplayName("JpaGuestRepository - findAll")
 class ITGuestRepositoryFindAllQueryAll {
 
     @Autowired
@@ -52,7 +52,10 @@ class ITGuestRepositoryFindAllQueryAll {
             .as("When there is a guest, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Guests.withGames());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.withGames());
     }
 
     @Test

@@ -175,13 +175,11 @@ public final class JpaActivityRepository implements ActivityRepository {
 
         log.debug("Saving activity {}", activity);
 
-        entity = ActivityEntityMapper.toEntity(activity);
-
         existing = calendarInfoSpringRepository.findByNumber(activity.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
+            entity = ActivityEntityMapper.toEntity(existing.get(), activity);
         } else {
+            entity = ActivityEntityMapper.toEntity(activity);
             number = calendarInfoSpringRepository.findNextNumber();
             entity.setNumber(number);
         }

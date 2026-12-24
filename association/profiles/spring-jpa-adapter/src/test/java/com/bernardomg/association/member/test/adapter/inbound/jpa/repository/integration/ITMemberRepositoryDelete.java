@@ -14,7 +14,7 @@ import com.bernardomg.association.key.adapter.inbound.jpa.repository.KeyAssignme
 import com.bernardomg.association.key.domain.repository.KeyAssignmentRepository;
 import com.bernardomg.association.key.test.configuration.factory.KeyAssignments;
 import com.bernardomg.association.key.test.configuration.factory.KeyConstants;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.ReadMemberSpringRepository;
+import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
 import com.bernardomg.association.member.domain.repository.MemberRepository;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMember;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMemberWithKey;
@@ -25,7 +25,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("MemberRepository - delete")
+@DisplayName("JpaMemberRepository - delete")
 class ITMemberRepositoryDelete {
 
     @Autowired
@@ -41,7 +41,7 @@ class ITMemberRepositoryDelete {
     private MemberRepository              repository;
 
     @Autowired
-    private ReadMemberSpringRepository    springRepository;
+    private MemberSpringRepository        springRepository;
 
     @Test
     @DisplayName("When deleting a member, then it is deleted")
@@ -100,6 +100,19 @@ class ITMemberRepositoryDelete {
         Assertions.assertThat(springRepository.count())
             .as("When there is no data, then nothing is deleted")
             .isZero();
+    }
+
+    @Test
+    @DisplayName("When a profile has no member role, then deleting a member preserves the profile")
+    @ValidProfile
+    void testDelete_NoMemberRole_ProfilePreserved() {
+        // WHEN
+        repository.delete(MemberConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(profileSpringRepository.findByNumber(MemberConstants.NUMBER))
+            .as("The profile without the member role is preserved")
+            .isPresent();
     }
 
     @Test

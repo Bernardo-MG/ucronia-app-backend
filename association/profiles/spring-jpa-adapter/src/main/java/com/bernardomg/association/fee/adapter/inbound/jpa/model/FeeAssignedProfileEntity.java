@@ -4,6 +4,8 @@ package com.bernardomg.association.fee.adapter.inbound.jpa.model;
 import java.io.Serializable;
 import java.util.Objects;
 
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -35,7 +37,7 @@ public class FeeAssignedProfileEntity implements Serializable {
     @JoinTable(schema = "security", name = "user_profiles",
             joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "profile_id", referencedColumnName = "id"))
-    private FeeProfileEntity  profile;
+    private ProfileEntity     profile;
 
     @Column(name = "username", nullable = false, unique = true, length = 60)
     private String            username;
@@ -55,7 +57,7 @@ public class FeeAssignedProfileEntity implements Serializable {
         return id;
     }
 
-    public FeeProfileEntity getProfile() {
+    public ProfileEntity getProfile() {
         return profile;
     }
 
@@ -65,14 +67,14 @@ public class FeeAssignedProfileEntity implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, profile, username);
+        return Objects.hash(id);
     }
 
     public void setId(final Long id) {
         this.id = id;
     }
 
-    public void setProfile(final FeeProfileEntity profile) {
+    public void setProfile(final ProfileEntity profile) {
         this.profile = profile;
     }
 

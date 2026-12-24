@@ -4,7 +4,6 @@ package com.bernardomg.association.fee.test.adapter.inbound.jpa.repository.integ
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.NoSuchElementException;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -18,6 +17,8 @@ import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeEntity;
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTransactionEntity;
 import com.bernardomg.association.fee.adapter.inbound.jpa.repository.FeeSpringRepository;
 import com.bernardomg.association.fee.adapter.inbound.jpa.repository.FeeTransactionSpringRepository;
+import com.bernardomg.association.fee.domain.exception.MissingFeeTransactionException;
+import com.bernardomg.association.fee.domain.exception.MissingFeeTypeException;
 import com.bernardomg.association.fee.domain.model.Fee;
 import com.bernardomg.association.fee.domain.repository.FeeRepository;
 import com.bernardomg.association.fee.test.configuration.data.annotation.NotPaidFee;
@@ -26,6 +27,7 @@ import com.bernardomg.association.fee.test.configuration.data.annotation.Positiv
 import com.bernardomg.association.fee.test.configuration.factory.FeeEntities;
 import com.bernardomg.association.fee.test.configuration.factory.FeeTransactionEntities;
 import com.bernardomg.association.fee.test.configuration.factory.Fees;
+import com.bernardomg.association.member.domain.exception.MissingMemberException;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMember;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.association.transaction.test.configuration.data.annotation.FeeTransaction;
@@ -33,7 +35,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("FeeRepository - save")
+@DisplayName("JpaFeeRepository - save")
 class ITFeeRepositorySave {
 
     @Autowired
@@ -44,6 +46,74 @@ class ITFeeRepositorySave {
 
     @Autowired
     private FeeTransactionSpringRepository transactionSpringRepository;
+
+    @Test
+    @DisplayName("When updating a paid fee with a missing transaction, then saving fails")
+    @PositiveFeeType
+    @ActiveMember
+    @PaidFee
+    void testSave_Existing_MissingTransaction() {
+        final Fee              fee;
+        final ThrowingCallable action;
+
+        // GIVEN
+        fee = Fees.alternativeTransaction();
+
+        // WHEN
+        action = () -> repository.save(fee);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("When updating a paid fee with a missing transaction, then saving fails")
+            .isInstanceOf(MissingFeeTransactionException.class);
+    }
+
+    @Test
+    @DisplayName("When a fee transaction association is removed, then the transaction itself is retained")
+    @PositiveFeeType
+    @ActiveMember
+    @PaidFee
+    void testSave_Existing_RemovesOnlyAssociation() {
+        final Fee fee;
+
+        // GIVEN
+        fee = Fees.paidNoTransaction();
+
+        // WHEN
+        repository.save(fee);
+
+        // THEN
+        springRepository.flush();
+        Assertions.assertThat(transactionSpringRepository.findAll())
+            .as("The original transaction is retained")
+            .singleElement();
+    }
+
+    @Test
+    @DisplayName("When updating a paid fee without a transaction, then its existing transaction is removed")
+    @PositiveFeeType
+    @ActiveMember
+    @PaidFee
+    void testSave_Existing_RemovesTransaction() {
+        final Fee                 fee;
+        final Iterable<FeeEntity> fees;
+
+        // GIVEN
+        fee = Fees.paidNoTransaction();
+
+        // WHEN
+        repository.save(fee);
+
+        // THEN
+        springRepository.flush();
+        fees = springRepository.findAll();
+
+        Assertions.assertThat(fees)
+            .as("When updating a paid fee without a transaction, then its existing transaction is removed")
+            .singleElement()
+            .extracting(FeeEntity::getTransaction)
+            .isNull();
+    }
 
     @Test
     @DisplayName("When valid data is saved, then the data is persisted")
@@ -64,10 +134,11 @@ class ITFeeRepositorySave {
 
         Assertions.assertThat(fees)
             .as("When valid data is saved, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.notPaid());
+            .isEqualTo(FeeEntities.notPaid());
     }
 
     @Test
@@ -117,10 +188,11 @@ class ITFeeRepositorySave {
         // TODO: check the transaction date changes
         Assertions.assertThat(fees)
             .as("When changing a fee date, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.paidAtDate(date));
+            .isEqualTo(FeeEntities.paidAtDate(date));
     }
 
     @Test
@@ -199,7 +271,7 @@ class ITFeeRepositorySave {
         // THEN
         Assertions.assertThatThrownBy(action)
             .as("When the fee type doesn't exist, then an exception is thrown")
-            .isInstanceOf(NoSuchElementException.class);
+            .isInstanceOf(MissingFeeTypeException.class);
     }
 
     @Test
@@ -219,32 +291,27 @@ class ITFeeRepositorySave {
         // THEN
         Assertions.assertThatThrownBy(action)
             .as("When the member doesn't exist, then an exception is thrown")
-            .isInstanceOf(NoSuchElementException.class);
+            .isInstanceOf(MissingMemberException.class);
     }
 
     @Test
-    @DisplayName("When the transaction doesn't exist, then the transaction is ignored")
+    @DisplayName("When the transaction does not exist, then saving fails")
     @PositiveFeeType
     @ActiveMember
     void testSave_Paid_MissingTransaction() {
-        final Iterable<FeeEntity> fees;
-        final Fee                 fee;
+        final Fee              fee;
+        final ThrowingCallable action;
 
         // GIVEN
         fee = Fees.paid();
 
         // WHEN
-        repository.save(fee);
+        action = () -> repository.save(fee);
 
         // THEN
-        fees = springRepository.findAll();
-
-        Assertions.assertThat(fees)
-            .as("When the transaction doesn't exist, then the transaction is ignored")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
-                "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.paidNoTransaction());
+        Assertions.assertThatThrownBy(action)
+            .as("When the transaction does not exist, then saving fails")
+            .isInstanceOf(MissingFeeTransactionException.class);
     }
 
     @Test
@@ -267,10 +334,11 @@ class ITFeeRepositorySave {
 
         Assertions.assertThat(fees)
             .as("When valid data is saved, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.paid());
+            .isEqualTo(FeeEntities.paid());
     }
 
     @Test
@@ -324,8 +392,10 @@ class ITFeeRepositorySave {
 
         Assertions.assertThat(transactions)
             .as("When a fee is saved, then its transaction is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(FeeTransactionEntities.februaryFee());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(FeeTransactionEntities.februaryFee());
     }
 
     @Test
@@ -346,6 +416,8 @@ class ITFeeRepositorySave {
         // THEN
         Assertions.assertThat(created)
             .as("When the component is queried, then the created data is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Fees.paid());
     }
 
@@ -369,10 +441,11 @@ class ITFeeRepositorySave {
 
         Assertions.assertThat(fees)
             .as("When the fee is paid without a transaction, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.paidNoTransaction());
+            .isEqualTo(FeeEntities.paidNoTransaction());
     }
 
     @Test
@@ -396,10 +469,11 @@ class ITFeeRepositorySave {
 
         Assertions.assertThat(fees)
             .as("When updating from unpaid to paid, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.paid());
+            .isEqualTo(FeeEntities.paid());
     }
 
 }

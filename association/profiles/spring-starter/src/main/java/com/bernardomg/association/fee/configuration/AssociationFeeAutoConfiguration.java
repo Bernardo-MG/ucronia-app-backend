@@ -61,8 +61,8 @@ import com.bernardomg.association.fee.usecase.service.FeeTypeService;
 import com.bernardomg.association.fee.usecase.service.MyFeesService;
 import com.bernardomg.association.fee.usecase.session.SpringUserSessionProvider;
 import com.bernardomg.association.fee.usecase.session.UserSessionProvider;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
 import com.bernardomg.association.member.domain.repository.MemberRepository;
+import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.event.emitter.EventEmitter;
 
 @AutoConfiguration
@@ -84,9 +84,10 @@ public class AssociationFeeAutoConfiguration {
 
     @Bean("feeRepository")
     public FeeRepository getFeeRepository(final FeeSpringRepository feeSpringRepository,
-            final MemberSpringRepository memberSpringRepository, final FeeTypeSpringRepository feeTypeSpringRepository,
+            final ProfileSpringRepository profileSpringRepository,
+            final FeeTypeSpringRepository feeTypeSpringRepository,
             final FeeTransactionSpringRepository feeTransactionSpringRepository) {
-        return new JpaFeeRepository(feeSpringRepository, memberSpringRepository, feeTypeSpringRepository,
+        return new JpaFeeRepository(feeSpringRepository, profileSpringRepository, feeTypeSpringRepository,
             feeTransactionSpringRepository);
     }
 

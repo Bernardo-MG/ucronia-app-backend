@@ -27,6 +27,7 @@ package com.bernardomg.association.test.configuration;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.security.authentication.AuthenticationTrustResolver;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
@@ -49,7 +50,6 @@ import com.bernardomg.association.fee.domain.repository.FeeTypeRepository;
 import com.bernardomg.association.fee.domain.repository.MyFeeRepository;
 import com.bernardomg.association.guest.adapter.inbound.jpa.repository.GuestSpringRepository;
 import com.bernardomg.association.guest.adapter.inbound.jpa.repository.JpaGuestRepository;
-import com.bernardomg.association.guest.adapter.inbound.jpa.repository.ReadGuestSpringRepository;
 import com.bernardomg.association.guest.domain.repository.GuestRepository;
 import com.bernardomg.association.key.adapter.inbound.jpa.repository.JpaKeyAssignmentRepository;
 import com.bernardomg.association.key.adapter.inbound.jpa.repository.JpaKeyRepository;
@@ -62,10 +62,8 @@ import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaMembe
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaMemberRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaMembershipEvolutionRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.JpaPublicMemberRepository;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberContactMethodSpringRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
 import com.bernardomg.association.member.adapter.inbound.jpa.repository.PublicMemberSpringRepository;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.ReadMemberSpringRepository;
 import com.bernardomg.association.member.domain.repository.MemberContactMethodRepository;
 import com.bernardomg.association.member.domain.repository.MemberCountRepository;
 import com.bernardomg.association.member.domain.repository.MemberRepository;
@@ -78,11 +76,11 @@ import com.bernardomg.association.profile.adapter.inbound.jpa.repository.Profile
 import com.bernardomg.association.profile.domain.repository.ContactMethodRepository;
 import com.bernardomg.association.profile.domain.repository.ProfileRepository;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.JpaSponsorRepository;
-import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.ReadSponsorSpringRepository;
 import com.bernardomg.association.sponsor.adapter.inbound.jpa.repository.SponsorSpringRepository;
 import com.bernardomg.association.sponsor.domain.repository.SponsorRepository;
 
 @Configuration
+@EnableJpaAuditing(modifyOnCreate = false)
 @EnableJpaRepositories(basePackages = { "com.bernardomg.association.member.adapter.inbound.jpa",
         "com.bernardomg.association.fee.adapter.inbound.jpa",
         "com.bernardomg.association.transaction.adapter.inbound.jpa",
@@ -118,9 +116,10 @@ public class TestConfiguration {
 
     @Bean("feeRepository")
     public FeeRepository getFeeRepository(final FeeSpringRepository feeSpringRepository,
-            final MemberSpringRepository memberSpringRepository, final FeeTypeSpringRepository feeTypeSpringRepository,
+            final ProfileSpringRepository profileSpringRepository,
+            final FeeTypeSpringRepository feeTypeSpringRepository,
             final FeeTransactionSpringRepository transactionSpringRepository) {
-        return new JpaFeeRepository(feeSpringRepository, memberSpringRepository, feeTypeSpringRepository,
+        return new JpaFeeRepository(feeSpringRepository, profileSpringRepository, feeTypeSpringRepository,
             transactionSpringRepository);
     }
 
@@ -142,11 +141,9 @@ public class TestConfiguration {
 
     @Bean("guestRepository")
     public GuestRepository getGuestRepository(final GuestSpringRepository guestSpringRepository,
-            final ReadGuestSpringRepository readGuestSpringRepository,
             final ProfileSpringRepository profileSpringRepository,
             final ContactMethodSpringRepository contactMethodSpringRepository) {
-        return new JpaGuestRepository(guestSpringRepository, readGuestSpringRepository, profileSpringRepository,
-            contactMethodSpringRepository);
+        return new JpaGuestRepository(guestSpringRepository, profileSpringRepository, contactMethodSpringRepository);
     }
 
     @Bean("keyAssignmentRepository")
@@ -164,7 +161,7 @@ public class TestConfiguration {
 
     @Bean("memberContactMethodRepository")
     public MemberContactMethodRepository
-            getMemberContactMethodRepository(final MemberContactMethodSpringRepository contactMethodSpringRepository) {
+            getMemberContactMethodRepository(final ContactMethodSpringRepository contactMethodSpringRepository) {
         return new JpaMemberContactMethodRepository(contactMethodSpringRepository);
     }
 
@@ -174,13 +171,12 @@ public class TestConfiguration {
     }
 
     @Bean("MemberRepository")
-    public MemberRepository getMemberRepository(final ReadMemberSpringRepository readMemberSpringRepository,
-            final MemberSpringRepository memberSpringRepository,
-            final MemberContactMethodSpringRepository memberContactMethodSpringRepository,
+    public MemberRepository getMemberRepository(final MemberSpringRepository memberSpringRepository,
+            final ContactMethodSpringRepository memberContactMethodSpringRepository,
             final FeeTypeSpringRepository feeTypeSpringRepository,
             final ProfileSpringRepository profileSpringRepository) {
-        return new JpaMemberRepository(readMemberSpringRepository, memberSpringRepository,
-            memberContactMethodSpringRepository, feeTypeSpringRepository, profileSpringRepository);
+        return new JpaMemberRepository(memberSpringRepository, memberContactMethodSpringRepository,
+            feeTypeSpringRepository, profileSpringRepository);
     }
 
     @Bean("membershipEvolutionRepository")
@@ -207,11 +203,10 @@ public class TestConfiguration {
 
     @Bean("sponsorRepository")
     public SponsorRepository getSponsorRepository(final SponsorSpringRepository sponsorSpringRepository,
-            final ReadSponsorSpringRepository readSponsorSpringRepository,
             final ContactMethodSpringRepository contactMethodSpringRepository,
             final ProfileSpringRepository profileSpringRepository) {
-        return new JpaSponsorRepository(sponsorSpringRepository, readSponsorSpringRepository,
-            contactMethodSpringRepository, profileSpringRepository);
+        return new JpaSponsorRepository(sponsorSpringRepository, contactMethodSpringRepository,
+            profileSpringRepository);
     }
 
 }
