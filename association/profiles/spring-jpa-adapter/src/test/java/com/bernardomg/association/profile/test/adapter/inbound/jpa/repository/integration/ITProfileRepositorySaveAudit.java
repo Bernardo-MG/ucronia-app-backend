@@ -31,6 +31,45 @@ class ITProfileRepositorySaveAudit {
     private ProfileSpringRepository springRepository;
 
     @Test
+    @DisplayName("When a profile is created, then the creation timestamp is returned")
+    void testSave_Created_CreationAudit() {
+        final Profile profile;
+        final Profile saved;
+
+        // GIVEN
+        profile = Profiles.valid();
+
+        // WHEN
+        saved = repository.save(profile);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The creation timestamp is returned")
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When a profile is created, then the update timestamp is not set")
+    void testSave_Created_NoUpdateAudit() {
+        final Profile profile;
+
+        // GIVEN
+        profile = Profiles.valid();
+
+        // WHEN
+        repository.save(profile);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The new profile has no update timestamp")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNull();
+    }
+
+    @Test
     @DisplayName("When the profile first name changes, then the original creation timestamp is preserved in the database")
     @ValidProfile
     void testSave_Existing_PreservesCreationAudit_PersistedData() {
@@ -86,6 +125,27 @@ class ITProfileRepositorySaveAudit {
             .createdAt())
             .as("When the profile first name changes, then the original creation timestamp is returned")
             .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the profile first name changes, then the update timestamp is recorded")
+    @ValidProfile
+    void testSave_Existing_UpdateAudit() {
+        final Profile profile;
+
+        // GIVEN
+        profile = Profiles.firstNameChange();
+
+        // WHEN
+        repository.save(profile);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The update timestamp is recorded")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNotNull();
     }
 
 }

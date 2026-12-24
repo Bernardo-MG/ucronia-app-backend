@@ -31,6 +31,45 @@ class ITActivityRepositorySaveAudit {
     private CalendarInfoSpringRepository springRepository;
 
     @Test
+    @DisplayName("When an activity is created, then the creation timestamp is returned")
+    void testSave_Created_CreationAudit() {
+        final Activity activity;
+        final Activity saved;
+
+        // GIVEN
+        activity = Activities.singleDay();
+
+        // WHEN
+        saved = repository.save(activity);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The creation timestamp is returned")
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When an activity is created, then the update timestamp is not set")
+    void testSave_Created_NoUpdateAudit() {
+        final Activity activity;
+
+        // GIVEN
+        activity = Activities.singleDay();
+
+        // WHEN
+        repository.save(activity);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The new activity has no update timestamp")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNull();
+    }
+
+    @Test
     @DisplayName("When the activity title changes, then the original creation timestamp is preserved in the database")
     @SingleDayActivity
     void testSave_Existing_PreservesCreationAudit_PersistedData() {
@@ -86,6 +125,27 @@ class ITActivityRepositorySaveAudit {
             .createdAt())
             .as("When the activity title changes, then the original creation timestamp is returned")
             .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the activity title changes, then the update timestamp is recorded")
+    @SingleDayActivity
+    void testSave_Existing_UpdateAudit() {
+        final Activity activity;
+
+        // GIVEN
+        activity = Activities.titleChange();
+
+        // WHEN
+        repository.save(activity);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The update timestamp is recorded")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNotNull();
     }
 
 }

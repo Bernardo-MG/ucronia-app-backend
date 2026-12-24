@@ -33,6 +33,45 @@ class ITAssetRepositorySaveAudit {
     private AssetSpringRepository springRepository;
 
     @Test
+    @DisplayName("When an asset is created, then the creation timestamp is returned")
+    void testSave_Created_CreationAudit() {
+        final Asset file;
+        final Asset saved;
+
+        // GIVEN
+        file = Assets.publicAccess();
+
+        // WHEN
+        saved = repository.save(FILE, file);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The creation timestamp is returned")
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When an asset is created, then the update timestamp is not set")
+    void testSave_Created_NoUpdateAudit() {
+        final Asset file;
+
+        // GIVEN
+        file = Assets.publicAccess();
+
+        // WHEN
+        repository.save(FILE, file);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The new asset has no update timestamp")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNull();
+    }
+
+    @Test
     @DisplayName("When the asset name changes, then the original creation timestamp is preserved in the database")
     @PublicFile
     void testSave_Existing_PreservesCreationAudit_PersistedData() {
@@ -88,6 +127,27 @@ class ITAssetRepositorySaveAudit {
             .createdAt())
             .as("When the asset name changes, then the original creation timestamp is returned")
             .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the asset name changes, then the update timestamp is recorded")
+    @PublicFile
+    void testSave_Existing_UpdateAudit() {
+        final Asset file;
+
+        // GIVEN
+        file = Assets.nameChange();
+
+        // WHEN
+        repository.save(FILE, file);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The update timestamp is recorded")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNotNull();
     }
 
 }

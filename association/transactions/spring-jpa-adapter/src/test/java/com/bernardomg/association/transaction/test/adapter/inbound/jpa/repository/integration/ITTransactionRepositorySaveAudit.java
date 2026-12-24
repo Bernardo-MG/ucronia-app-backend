@@ -32,6 +32,45 @@ class ITTransactionRepositorySaveAudit {
     private TransactionSpringRepository springRepository;
 
     @Test
+    @DisplayName("When a transaction is created, then the creation timestamp is returned")
+    void testSave_Created_CreationAudit() {
+        final Transaction transaction;
+        final Transaction saved;
+
+        // GIVEN
+        transaction = Transactions.positive();
+
+        // WHEN
+        saved = repository.save(transaction);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The creation timestamp is returned")
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When a transaction is created, then the update timestamp is not set")
+    void testSave_Created_NoUpdateAudit() {
+        final Transaction transaction;
+
+        // GIVEN
+        transaction = Transactions.positive();
+
+        // WHEN
+        repository.save(transaction);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The new transaction has no update timestamp")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNull();
+    }
+
+    @Test
     @DisplayName("When the transaction amount changes, then the original creation timestamp is preserved in the database")
     @PositiveTransaction
     void testSave_Existing_PreservesCreationAudit_PersistedData() {
@@ -87,6 +126,27 @@ class ITTransactionRepositorySaveAudit {
             .createdAt())
             .as("When the transaction amount changes, then the original creation timestamp is returned")
             .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When the transaction amount changes, then the update timestamp is recorded")
+    @PositiveTransaction
+    void testSave_Existing_UpdateAudit() {
+        final Transaction transaction;
+
+        // GIVEN
+        transaction = Transactions.decimal();
+
+        // WHEN
+        repository.save(transaction);
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("The update timestamp is recorded")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNotNull();
     }
 
 }

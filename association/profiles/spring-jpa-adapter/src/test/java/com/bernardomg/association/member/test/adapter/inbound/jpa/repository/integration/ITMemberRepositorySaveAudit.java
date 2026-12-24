@@ -36,6 +36,47 @@ class ITMemberRepositorySaveAudit {
     private MemberSpringRepository  springRepository;
 
     @Test
+    @DisplayName("When a member is created, then the creation timestamp is returned")
+    @PositiveFeeType
+    void testSave_Created_CreationAudit() {
+        final Member member;
+        final Member saved;
+
+        // GIVEN
+        member = Members.active();
+
+        // WHEN
+        saved = repository.save(member);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The creation timestamp is returned")
+            .isNotNull();
+    }
+
+    @Test
+    @DisplayName("When a member is created, then the profile update timestamp is not set")
+    @PositiveFeeType
+    void testSave_Created_NoUpdateAudit() {
+        final Member member;
+
+        // GIVEN
+        member = Members.active();
+
+        // WHEN
+        repository.save(member);
+
+        // THEN
+        Assertions.assertThat(profileSpringRepository.findAll())
+            .as("The new member profile has no update timestamp")
+            .singleElement()
+            .extracting(entity -> entity.getAudit()
+                .getUpdatedAt())
+            .isNull();
+    }
+
+    @Test
     @DisplayName("When only the membership status changes, then the original creation timestamp is retained")
     @PositiveFeeType
     @ActiveMember
@@ -63,6 +104,33 @@ class ITMemberRepositorySaveAudit {
 
         Assertions.assertThat(persisted)
             .as("The creation timestamp is unchanged")
+            .isEqualTo(createdAt);
+    }
+
+    @Test
+    @DisplayName("When only the membership status changes, then the original creation timestamp is returned")
+    @PositiveFeeType
+    @ActiveMember
+    void testSave_MembershipChange_PreservesCreationAudit_ReturnedData() {
+        final Member  member;
+        final Instant createdAt;
+        final Member  saved;
+
+        // GIVEN
+        member = Members.active()
+            .deactivated();
+        createdAt = Objects.requireNonNull(springRepository.findByNumber(member.number())
+            .orElseThrow()
+            .getAudit()
+            .getCreatedAt(), "The existing member must have a creation timestamp");
+
+        // WHEN
+        saved = repository.save(member);
+
+        // THEN
+        Assertions.assertThat(saved.audit()
+            .createdAt())
+            .as("The returned creation timestamp is unchanged")
             .isEqualTo(createdAt);
     }
 
