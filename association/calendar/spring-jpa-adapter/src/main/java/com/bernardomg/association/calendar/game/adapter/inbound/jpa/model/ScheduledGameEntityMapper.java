@@ -24,6 +24,7 @@
 
 package com.bernardomg.association.calendar.game.adapter.inbound.jpa.model;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoRecurrence;
@@ -95,7 +96,7 @@ public final class ScheduledGameEntityMapper {
         recurrence = scheduledGame.recurrence()
             .map(ScheduledGameEntityMapper::toEntity)
             .orElse(null);
-        if (!recurrence.equals(entity.getRecurrence())) {
+        if (!Objects.equals(recurrence, entity.getRecurrence())) {
             entity.setRecurrence(recurrence);
         }
 
@@ -116,7 +117,7 @@ public final class ScheduledGameEntityMapper {
         recurrence = scheduledGame.recurrence()
             .map(ScheduledGameEntityMapper::toEntity)
             .orElse(null);
-        if (!recurrence.equals(entity.getRecurrence())) {
+        if (!Objects.equals(recurrence, entity.getRecurrence())) {
             entity.setRecurrence(recurrence);
         }
 

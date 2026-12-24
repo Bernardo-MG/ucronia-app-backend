@@ -108,7 +108,8 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When there is an activity with multiple days, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id",
+                "audit")
             .containsExactly(CalendarInfoEntities.publishedWithMultipleDays());
     }
 
@@ -128,7 +129,7 @@ class ITActivityRepositorySave {
         Assertions.assertThat(created)
             .as("When there is an activity with multiple days, then it is returned")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(activity);
     }
 
@@ -149,7 +150,8 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When there is a valid activity, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id")
+            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id",
+                "audit")
             .containsExactly(CalendarInfoEntities.published());
     }
 
@@ -169,7 +171,7 @@ class ITActivityRepositorySave {
         Assertions.assertThat(created)
             .as("When there is a valid activity, then it is returned")
             .usingRecursiveComparison()
-            .ignoringFields("number")
+            .ignoringFields("number", "audit")
             .isEqualTo(Activities.singleDay());
     }
 

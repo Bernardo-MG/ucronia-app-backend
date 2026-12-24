@@ -26,11 +26,13 @@ package com.bernardomg.association.profile.adapter.inbound.jpa.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity(name = "ContactChannel")
 @Table(schema = "directory", name = "contact_channels")
 public class ContactChannelEntity extends BaseContactChannelEntity {
 
+    @Transient
     private static final long serialVersionUID = -3239435918896603554L;
 
 }
