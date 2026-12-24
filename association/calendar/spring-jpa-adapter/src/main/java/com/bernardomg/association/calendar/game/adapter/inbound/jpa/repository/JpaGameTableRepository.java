@@ -41,6 +41,8 @@ import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
 import com.bernardomg.pagination.springframework.SpringPagination;
 
+import jakarta.transaction.Transactional;
+
 public final class JpaGameTableRepository implements GameTableRepository {
 
     private static final Logger             log = LoggerFactory.getLogger(JpaGameTableRepository.class);
@@ -110,6 +112,7 @@ public final class JpaGameTableRepository implements GameTableRepository {
     }
 
     @Override
+    @Transactional
     public final GameTable save(final GameTable gameTable) {
         final Optional<GameTableEntity> existing;
         final GameTableEntity           entity;
@@ -118,12 +121,11 @@ public final class JpaGameTableRepository implements GameTableRepository {
 
         log.debug("Saving game table {}", gameTable);
 
-        entity = GameTableEntityMapper.toEntity(gameTable);
         existing = gameTableSpringRepository.findByNumber(gameTable.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
+            entity = GameTableEntityMapper.toEntity(existing.get(), gameTable);
         } else {
+            entity = GameTableEntityMapper.toEntity(gameTable);
             entity.setNumber(gameTableSpringRepository.findNextNumber());
         }
 

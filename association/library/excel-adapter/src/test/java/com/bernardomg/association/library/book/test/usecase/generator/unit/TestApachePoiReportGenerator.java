@@ -1,7 +1,6 @@
 
 package com.bernardomg.association.library.book.test.usecase.generator.unit;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 import java.io.ByteArrayOutputStream;

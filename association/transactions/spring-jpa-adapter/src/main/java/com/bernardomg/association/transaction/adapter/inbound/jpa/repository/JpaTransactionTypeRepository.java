@@ -130,9 +130,7 @@ public final class JpaTransactionTypeRepository implements TransactionTypeReposi
 
         existing = transactionTypeSpringRepository.findByNumber(transactionType.number());
         if (existing.isPresent()) {
-            entity = existing.get();
-            entity.setDescription(transactionType.description());
-            entity.setColor(transactionType.color());
+            entity = TransactionTypeEntityMapper.toEntity(existing.get(), transactionType);
         } else {
             entity = TransactionTypeEntityMapper.toEntity(transactionType);
             index = transactionTypeSpringRepository.findNextNumber();

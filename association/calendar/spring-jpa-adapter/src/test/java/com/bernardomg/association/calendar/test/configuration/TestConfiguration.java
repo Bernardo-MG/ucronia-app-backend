@@ -48,7 +48,7 @@ import com.bernardomg.association.calendar.game.domain.repository.GameTableRepos
 import com.bernardomg.association.calendar.game.domain.repository.ScheduledGameRepository;
 
 @Configuration
-@EnableJpaAuditing
+@EnableJpaAuditing(modifyOnCreate = false)
 @EnableJpaRepositories(basePackages = { "com.bernardomg.association.calendar.adapter.inbound.jpa",
         "com.bernardomg.association.calendar.game.adapter.inbound.jpa", "com.bernardomg.security.adapter.inbound.jpa" })
 @EntityScan(basePackages = { "com.bernardomg.association.calendar.adapter.inbound.jpa",

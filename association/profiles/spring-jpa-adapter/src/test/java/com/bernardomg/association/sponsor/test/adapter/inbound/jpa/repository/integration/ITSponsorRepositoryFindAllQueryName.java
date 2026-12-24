@@ -24,7 +24,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("SponsorRepository - findAll")
+@DisplayName("JpaSponsorRepository - findAll")
 class ITSponsorRepositoryFindAllQueryName {
 
     @Autowired
@@ -52,7 +52,10 @@ class ITSponsorRepositoryFindAllQueryName {
             .as("When there is a sponsor matching first name, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.valid());
     }
 
     @Test
@@ -77,7 +80,10 @@ class ITSponsorRepositoryFindAllQueryName {
             .as("When there is a sponsor having an active sponsorship and matching full name, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.valid());
     }
 
     @Test
@@ -102,7 +108,10 @@ class ITSponsorRepositoryFindAllQueryName {
             .as("When there is a sponsor having an active sponsorship and matching last name, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.valid());
     }
 
     @Test
@@ -151,7 +160,10 @@ class ITSponsorRepositoryFindAllQueryName {
             .as("When there is a sponsor having an active sponsorship and partial matching name, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.valid());
     }
 
     @Test

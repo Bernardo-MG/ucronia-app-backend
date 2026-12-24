@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.asset.adapter.inbound.jpa.model.AssetFolderEntity;
 import com.bernardomg.asset.adapter.inbound.jpa.model.AssetFolderEntityMapper;
+import com.bernardomg.asset.domain.exception.AssetFolderNotExistingException;
 import com.bernardomg.asset.domain.model.AssetFolder;
 import com.bernardomg.asset.domain.repository.AssetFolderRepository;
 
@@ -125,6 +126,11 @@ public final class JpaAssetFolderRepository implements AssetFolderRepository {
 
         log.debug("Saving asset folder {}", folder);
 
+        parent = folder.parentNumber()
+            .map(parentNumber -> repository.findByNumber(parentNumber)
+                .orElseThrow(() -> new AssetFolderNotExistingException(parentNumber)))
+            .orElse(null);
+
         entity = repository.findByNumber(folder.number())
             .orElseGet(AssetFolderEntity::new);
 
@@ -134,20 +140,7 @@ public final class JpaAssetFolderRepository implements AssetFolderRepository {
 
         entity.setName(folder.name());
 
-        if (folder.parentNumber()
-            .isEmpty()) {
-            entity.setParent(null);
-        } else {
-            parent = repository.findByNumber(folder.parentNumber()
-                .get())
-                .orElseThrow(() -> {
-                    log.error("Missing parent asset folder {}", folder.parentNumber()
-                        .get());
-                    return new IllegalArgumentException("Asset folder doesn't exist: " + folder.parentNumber()
-                        .get());
-                });
-            entity.setParent(parent);
-        }
+        entity.setParent(parent);
 
         persisted = repository.save(entity);
         saved = AssetFolderEntityMapper.toDomain(persisted);

@@ -51,6 +51,15 @@ public final class TransactionTypeEntityMapper {
         return entity;
     }
 
+    public static final TransactionTypeEntity toEntity(final TransactionTypeEntity entity,
+            final TransactionType transactionType) {
+
+        entity.setDescription(transactionType.description());
+        entity.setColor(transactionType.color());
+
+        return entity;
+    }
+
     private static final AuditUser toAuditDomain(final AuditUserEntity user) {
         final AuditUser auditUser;
 

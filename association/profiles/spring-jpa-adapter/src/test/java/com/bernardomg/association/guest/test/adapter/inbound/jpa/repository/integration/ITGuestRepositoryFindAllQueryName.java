@@ -25,7 +25,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("GuestRepository - findAll")
+@DisplayName("JpaGuestRepository - findAll")
 class ITGuestRepositoryFindAllQueryName {
 
     @Autowired
@@ -53,7 +53,10 @@ class ITGuestRepositoryFindAllQueryName {
             .as("When there is a guest matching first name, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Guests.withGames());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.withGames());
     }
 
     @Test
@@ -78,7 +81,10 @@ class ITGuestRepositoryFindAllQueryName {
             .as("When there is a guest having a guest role and matching full name, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Guests.withGames());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.withGames());
     }
 
     @Test
@@ -103,7 +109,10 @@ class ITGuestRepositoryFindAllQueryName {
             .as("When there is a guest having a guest role and matching last name, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Guests.withGames());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.withGames());
     }
 
     @Test
@@ -153,7 +162,10 @@ class ITGuestRepositoryFindAllQueryName {
             .as("When there is a guest having a guest role and partial matching name, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Guests.withGames());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.withGames());
     }
 
     @Test

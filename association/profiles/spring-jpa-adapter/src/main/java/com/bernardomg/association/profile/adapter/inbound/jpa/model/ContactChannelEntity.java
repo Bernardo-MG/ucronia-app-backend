@@ -101,7 +101,8 @@ public class ContactChannelEntity implements Serializable {
 
     @Override
     public String toString() {
-        return "ContactChannelEntity [id=" + id + ", contactMethod=" + contactMethod + ", detail=" + detail + "]";
+        return getClass().getSimpleName() + " [id=" + id + ", contactMethod=" + contactMethod + ", detail=" + detail
+                + "]";
     }
 
 }

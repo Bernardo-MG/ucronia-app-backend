@@ -24,10 +24,13 @@
 
 package com.bernardomg.association.library.book.adapter.inbound.jpa.repository;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,11 +41,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.library.author.adapter.inbound.jpa.model.AuthorEntity;
 import com.bernardomg.association.library.author.adapter.inbound.jpa.repository.AuthorSpringRepository;
+import com.bernardomg.association.library.author.domain.exception.MissingAuthorException;
 import com.bernardomg.association.library.author.domain.model.Author;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.DonorEntity;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.FictionBookEntity;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.FictionBookEntityMapper;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.specification.FictionBookSpecifications;
+import com.bernardomg.association.library.book.domain.exception.MissingDonorException;
 import com.bernardomg.association.library.book.domain.filter.BookFilter;
 import com.bernardomg.association.library.book.domain.model.BookLendingInfo;
 import com.bernardomg.association.library.book.domain.model.Donor;
@@ -54,6 +59,7 @@ import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.Book
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.repository.BookLendingSpringRepository;
 import com.bernardomg.association.library.publisher.adapter.inbound.jpa.model.PublisherEntity;
 import com.bernardomg.association.library.publisher.adapter.inbound.jpa.repository.PublisherSpringRepository;
+import com.bernardomg.association.library.publisher.domain.exception.MissingPublisherException;
 import com.bernardomg.association.library.publisher.domain.model.Publisher;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
@@ -212,15 +218,11 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
         log.debug("Saving book {}", book);
 
-        entity = toEntity(book);
-
         existing = bookSpringRepository.findByNumber(book.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = toEntity(existing.get(), book);
         } else {
+            entity = toEntity(new FictionBookEntity(), book);
             number = bookSpringRepository.findNextNumber();
             entity.setNumber(number);
         }
@@ -272,14 +274,16 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
             BookLendingEntityMapper.toDomain(entity.getAudit()));
     }
 
-    private final FictionBookEntity toEntity(final FictionBook domain) {
+    private final FictionBookEntity toEntity(final FictionBookEntity entity, final FictionBook domain) {
         final Collection<Long>            authorNumbers;
         final Collection<Long>            publisherNumbers;
         final Collection<Long>            donorNumbers;
         final Collection<PublisherEntity> publishers;
         final Collection<DonorEntity>     donors;
         final Collection<AuthorEntity>    authors;
-        final FictionBookEntity           entity;
+        final Set<Long>                   existingAuthorNumbers;
+        final Set<Long>                   existingDonorNumbers;
+        final Set<Long>                   existingPublisherNumbers;
 
         // Publishers
         publisherNumbers = domain.publishers()
@@ -287,6 +291,15 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
             .map(Publisher::number)
             .toList();
         publishers = publisherSpringRepository.findAllByNumberIn(publisherNumbers);
+        existingPublisherNumbers = publishers.stream()
+            .map(PublisherEntity::getNumber)
+            .collect(Collectors.toSet());
+        publisherNumbers.stream()
+            .filter(Predicate.not(existingPublisherNumbers::contains))
+            .findFirst()
+            .ifPresent(number -> {
+                throw new MissingPublisherException(number);
+            });
 
         // Donors
         if (domain.donation()
@@ -298,8 +311,17 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
                 .map(Donor::number)
                 .toList();
             donors = donorSpringRepository.findAllByNumberIn(donorNumbers);
+            existingDonorNumbers = donors.stream()
+                .map(DonorEntity::getNumber)
+                .collect(Collectors.toSet());
+            donorNumbers.stream()
+                .filter(Predicate.not(existingDonorNumbers::contains))
+                .findFirst()
+                .ifPresent(number -> {
+                    throw new MissingDonorException(number);
+                });
         } else {
-            donors = List.of();
+            donors = new ArrayList<>();
         }
 
         // Authors
@@ -308,9 +330,16 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
             .map(Author::number)
             .toList();
         authors = authorSpringRepository.findAllByNumberIn(authorNumbers);
+        existingAuthorNumbers = authors.stream()
+            .map(AuthorEntity::getNumber)
+            .collect(Collectors.toSet());
+        authorNumbers.stream()
+            .filter(Predicate.not(existingAuthorNumbers::contains))
+            .findFirst()
+            .ifPresent(number -> {
+                throw new MissingAuthorException(number);
+            });
 
-        entity = new FictionBookEntity();
-        entity.setNumber(domain.number());
         entity.setIsbn(domain.isbn());
         entity.setSupertitle(domain.title()
             .supertitle());
@@ -327,6 +356,8 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
                 .get()
                 .date()
                 .orElse(null));
+        } else {
+            entity.setDonationDate(null);
         }
         entity.setAuthors(authors);
         entity.setPublishers(publishers);

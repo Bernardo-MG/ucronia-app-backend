@@ -144,13 +144,11 @@ public final class JpaContactMethodRepository implements ContactMethodRepository
 
         log.debug("Saving contact method {}", contactMethod);
 
-        entity = ContactMethodEntityMapper.toEntity(contactMethod);
-
         existing = contactMethodSpringRepository.findByNumber(contactMethod.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
+            entity = ContactMethodEntityMapper.toEntity(existing.get(), contactMethod);
         } else {
+            entity = ContactMethodEntityMapper.toEntity(contactMethod);
             number = contactMethodSpringRepository.findNextNumber();
             entity.setNumber(number);
         }

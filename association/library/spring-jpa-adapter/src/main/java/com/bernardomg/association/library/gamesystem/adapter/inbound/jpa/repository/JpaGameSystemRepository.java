@@ -146,15 +146,11 @@ public final class JpaGameSystemRepository implements GameSystemRepository {
 
         log.debug("Saving game system {}", gameSystem);
 
-        entity = GameSystemEntityMapper.toEntity(gameSystem);
-
         existing = gameSystemSpringRepository.findByNumber(gameSystem.number());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
-            entity.setAudit(existing.get()
-                .getAudit());
+            entity = GameSystemEntityMapper.toEntity(existing.get(), gameSystem);
         } else {
+            entity = GameSystemEntityMapper.toEntity(gameSystem);
             number = gameSystemSpringRepository.findNextNumber();
             entity.setNumber(number);
         }

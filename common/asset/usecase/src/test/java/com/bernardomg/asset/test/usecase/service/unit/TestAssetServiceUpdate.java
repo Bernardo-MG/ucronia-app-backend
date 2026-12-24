@@ -7,17 +7,21 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.mockingDetails;
 
 import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.bernardomg.asset.domain.exception.AssetAlreadyExistsException;
 import com.bernardomg.asset.domain.key.ContentKeyGenerator;
@@ -53,6 +57,13 @@ class TestAssetServiceUpdate {
     void setUp() {
         service = new DefaultAssetService(FILE, "assets", repository, contentRepository, contentPolicy,
             contentKeyGenerator);
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
     }
 
     @Test
@@ -99,6 +110,64 @@ class TestAssetServiceUpdate {
         Assertions.assertThat(updated)
             .as("When old content deletion fails, then the update still succeeds")
             .isEqualTo(Assets.publicAccess());
+    }
+
+    @Test
+    @DisplayName("When an asset update commits, then only the original content is deleted")
+    void testUpdate_DeletesOriginalAfterCommit() {
+        final Asset   asset;
+        final Content content;
+
+        // GIVEN
+        asset = Assets.publicAccess();
+        content = Contents.pdf();
+        TransactionSynchronizationManager.initSynchronization();
+        given(repository.findOne(FILE, AssetConstants.NUMBER)).willReturn(Optional.of(asset));
+        given(contentKeyGenerator.generate("assets")).willReturn(AssetConstants.CHANGE_KEY);
+        given(repository.save(eq(FILE), any(Asset.class))).willReturn(asset);
+
+        // WHEN
+        service.update(asset, content);
+        TransactionSynchronizationManager.getSynchronizations()
+            .forEach(synchronization -> synchronization.afterCompletion(TransactionSynchronization.STATUS_COMMITTED));
+
+        // THEN
+        Assertions.assertThat(mockingDetails(contentRepository).getInvocations())
+            .as("When an asset update commits, then only the original content is deleted")
+            .filteredOn(invocation -> "delete".equals(invocation.getMethod()
+                .getName()))
+            .singleElement()
+            .extracting(invocation -> invocation.getArgument(0, String.class))
+            .isEqualTo(AssetConstants.KEY);
+    }
+
+    @Test
+    @DisplayName("When an asset update rolls back, then only the replacement content is deleted")
+    void testUpdate_DeletesReplacementOnRollback() {
+        final Asset   asset;
+        final Content content;
+
+        // GIVEN
+        asset = Assets.publicAccess();
+        content = Contents.pdf();
+        TransactionSynchronizationManager.initSynchronization();
+        given(repository.findOne(FILE, AssetConstants.NUMBER)).willReturn(Optional.of(asset));
+        given(contentKeyGenerator.generate("assets")).willReturn(AssetConstants.CHANGE_KEY);
+        given(repository.save(eq(FILE), any(Asset.class))).willReturn(asset);
+
+        // WHEN
+        service.update(asset, content);
+        TransactionSynchronizationManager.getSynchronizations()
+            .forEach(synchronization -> synchronization.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+
+        // THEN
+        Assertions.assertThat(mockingDetails(contentRepository).getInvocations())
+            .as("When an asset update rolls back, then only the replacement content is deleted")
+            .filteredOn(invocation -> "delete".equals(invocation.getMethod()
+                .getName()))
+            .singleElement()
+            .extracting(invocation -> invocation.getArgument(0, String.class))
+            .isEqualTo(AssetConstants.CHANGE_KEY);
     }
 
     @Test
@@ -158,6 +227,58 @@ class TestAssetServiceUpdate {
         // THEN
         then(repository).should()
             .save(FILE, Assets.change());
+    }
+
+    @Test
+    @DisplayName("When the asset update outcome is unknown, then no content is deleted")
+    void testUpdate_RetainsContentOnUnknownOutcome() {
+        final Asset   asset;
+        final Content content;
+
+        // GIVEN
+        asset = Assets.publicAccess();
+        content = Contents.pdf();
+        TransactionSynchronizationManager.initSynchronization();
+        given(repository.findOne(FILE, AssetConstants.NUMBER)).willReturn(Optional.of(asset));
+        given(contentKeyGenerator.generate("assets")).willReturn(AssetConstants.CHANGE_KEY);
+        given(repository.save(eq(FILE), any(Asset.class))).willReturn(asset);
+
+        // WHEN
+        service.update(asset, content);
+        TransactionSynchronizationManager.getSynchronizations()
+            .forEach(synchronization -> synchronization.afterCompletion(TransactionSynchronization.STATUS_UNKNOWN));
+
+        // THEN
+        Assertions.assertThat(mockingDetails(contentRepository).getInvocations())
+            .as("When the asset update outcome is unknown, then no content is deleted")
+            .filteredOn(invocation -> "delete".equals(invocation.getMethod()
+                .getName()))
+            .isEmpty();
+    }
+
+    @Test
+    @DisplayName("When an asset update has not committed, then no content is deleted")
+    void testUpdate_RetainsOriginalBeforeCommit() {
+        final Asset   asset;
+        final Content content;
+
+        // GIVEN
+        asset = Assets.publicAccess();
+        content = Contents.pdf();
+        TransactionSynchronizationManager.initSynchronization();
+        given(repository.findOne(FILE, AssetConstants.NUMBER)).willReturn(Optional.of(asset));
+        given(contentKeyGenerator.generate("assets")).willReturn(AssetConstants.CHANGE_KEY);
+        given(repository.save(eq(FILE), any(Asset.class))).willReturn(asset);
+
+        // WHEN
+        service.update(asset, content);
+
+        // THEN
+        Assertions.assertThat(mockingDetails(contentRepository).getInvocations())
+            .as("When an asset update has not committed, then no content is deleted")
+            .filteredOn(invocation -> "delete".equals(invocation.getMethod()
+                .getName()))
+            .isEmpty();
     }
 
 }

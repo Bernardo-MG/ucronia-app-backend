@@ -42,12 +42,15 @@ import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeSorting;
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTransactionEntity;
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTypeEntity;
 import com.bernardomg.association.fee.adapter.inbound.jpa.specification.FeeSpecifications;
+import com.bernardomg.association.fee.domain.exception.MissingFeeTransactionException;
+import com.bernardomg.association.fee.domain.exception.MissingFeeTypeException;
 import com.bernardomg.association.fee.domain.filter.FeeFilter;
 import com.bernardomg.association.fee.domain.model.Fee;
 import com.bernardomg.association.fee.domain.repository.FeeRepository;
-import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntity;
-import com.bernardomg.association.member.adapter.inbound.jpa.repository.MemberSpringRepository;
+import com.bernardomg.association.member.domain.exception.MissingMemberException;
 import com.bernardomg.association.member.domain.model.YearsRange;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -65,28 +68,28 @@ public final class JpaFeeRepository implements FeeRepository {
 
     private final FeeTypeSpringRepository        feeTypeSpringRepository;
 
-    private final MemberSpringRepository         memberSpringRepository;
+    private final ProfileSpringRepository        profileSpringRepository;
 
     private final FeeTransactionSpringRepository transactionSpringRepository;
 
-    public JpaFeeRepository(final FeeSpringRepository feeSpringRepo, final MemberSpringRepository memberSpringRepo,
+    public JpaFeeRepository(final FeeSpringRepository feeSpringRepo, final ProfileSpringRepository profileSpringRepo,
             final FeeTypeSpringRepository feeTypeSpringRepo,
             final FeeTransactionSpringRepository transactionSpringRepo) {
         super();
 
         feeSpringRepository = Objects.requireNonNull(feeSpringRepo);
-        memberSpringRepository = Objects.requireNonNull(memberSpringRepo);
+        profileSpringRepository = Objects.requireNonNull(profileSpringRepo);
         feeTypeSpringRepository = Objects.requireNonNull(feeTypeSpringRepo);
         transactionSpringRepository = Objects.requireNonNull(transactionSpringRepo);
     }
 
     @Override
     public final void delete(final Long number, final Instant month) {
-        final Optional<MemberEntity> member;
+        final Optional<ProfileEntity> member;
 
         log.debug("Deleting fee for member {} in date {}", number, month);
 
-        member = memberSpringRepository.findByNumber(number);
+        member = profileSpringRepository.findByNumber(number);
         if (member.isPresent()) {
             feeSpringRepository.deleteByMemberIdAndMonth(member.get()
                 .getId(), month);
@@ -222,40 +225,31 @@ public final class JpaFeeRepository implements FeeRepository {
 
     private final FeeEntity toEntity(final Fee fee) {
         final Optional<FeeEntity>            existing;
-        final Optional<MemberEntity>         member;
-        final Optional<FeeTypeEntity>        feeType;
+        final ProfileEntity                  member;
+        final FeeTypeEntity                  feeType;
         final Optional<FeeTransactionEntity> transaction;
         final FeeEntity                      entity;
 
-        member = memberSpringRepository.findByNumber(fee.member()
-            .number());
-        if (!member.isPresent()) {
-            log.error("Member with number {} not found", fee.member()
-                .number());
-        }
-
+        member = profileSpringRepository.findByNumber(fee.member()
+            .number())
+            .orElseThrow(() -> new MissingMemberException(fee.member()
+                .number()));
         feeType = feeTypeSpringRepository.findByNumber(fee.feeType()
-            .number());
-        if (!feeType.isPresent()) {
-            log.error("Fee type with number {} not found", fee.feeType()
-                .number());
-        }
+            .number())
+            .orElseThrow(() -> new MissingFeeTypeException(fee.feeType()
+                .number()));
 
         if (fee.transaction()
             .isPresent()) {
             transaction = transactionSpringRepository.findByIndex(fee.transaction()
                 .get()
                 .index());
-            if (transaction.isEmpty()) {
-                log.warn("Transaction with index {} not found", fee.transaction()
+            transaction.orElseThrow(() -> new MissingFeeTransactionException(fee.transaction()
+                .get()
+                .index()))
+                .setDate(fee.transaction()
                     .get()
-                    .index());
-            } else {
-                transaction.get()
-                    .setDate(fee.transaction()
-                        .get()
-                        .date());
-            }
+                    .date());
         } else {
             transaction = Optional.empty();
         }
@@ -263,9 +257,9 @@ public final class JpaFeeRepository implements FeeRepository {
         existing = feeSpringRepository.findByMemberNumberAndMonth(fee.member()
             .number(), fee.month());
         if (existing.isPresent()) {
-            entity = FeeEntityMapper.toEntity(existing.get(), member.get(), feeType.get(), transaction);
+            entity = FeeEntityMapper.toEntity(existing.get(), member, feeType, transaction);
         } else {
-            entity = FeeEntityMapper.toEntity(fee, member.get(), feeType.get(), transaction);
+            entity = FeeEntityMapper.toEntity(fee, member, feeType, transaction);
         }
 
         return entity;

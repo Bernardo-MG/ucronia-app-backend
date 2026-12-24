@@ -16,6 +16,7 @@ import com.bernardomg.association.library.book.domain.repository.BookRepository;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.DonationNoDateFictionBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.DonationNoDonorsFictionBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.FullFictionBook;
+import com.bernardomg.association.library.book.test.configuration.data.annotation.FullGameBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.MinimalFictionBook;
 import com.bernardomg.association.library.book.test.configuration.factory.BookConstants;
 import com.bernardomg.association.library.book.test.configuration.factory.Books;
@@ -29,7 +30,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("BookRepository - findOne")
+@DisplayName("JpaBookRepository - findOne")
 class ITBookRepositoryFindOne {
 
     @Autowired
@@ -92,6 +93,25 @@ class ITBookRepositoryFindOne {
                 .usingRecursiveComparison()
                 .ignoringFields("audit", "authors.audit", "publishers.audit", "lendings.audit")
                 .isEqualTo(Books.full()));
+    }
+
+    @Test
+    @DisplayName("When there is a full game book, then its common book data is returned")
+    @ValidProfile
+    @FullGameBook
+    void testFindOne_FullGameBook() {
+        final Optional<Book> book;
+
+        // WHEN
+        book = repository.findOne(BookConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(book)
+            .as("The common book data of the game book is returned")
+            .get()
+            .usingRecursiveComparison()
+            .ignoringFields("audit", "authors.audit", "publishers.audit", "lendings.audit")
+            .isEqualTo(Books.full());
     }
 
     @Test

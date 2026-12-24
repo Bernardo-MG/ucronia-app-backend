@@ -24,15 +24,15 @@
 
 package com.bernardomg.association.member.adapter.inbound.jpa.model;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import com.bernardomg.association.member.domain.model.Member;
 import com.bernardomg.association.member.domain.model.Member.FeeType;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntityMapper;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactMethodEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.domain.model.ContactChannel;
-import com.bernardomg.association.profile.domain.model.ContactMethod;
 import com.bernardomg.association.profile.domain.model.Name;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditUserEntity;
@@ -46,6 +46,7 @@ public final class MemberEntityMapper {
 
     public static final Member toDomain(final MemberEntity entity) {
         final FeeType                    feeType;
+        final ProfileEntity              profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
         final AuditDetails               audit;
@@ -57,121 +58,46 @@ public final class MemberEntityMapper {
             entity.getFeeType()
                 .getAmount());
 
-        name = new Name(entity.getFirstName(), entity.getLastName(), Optional.ofNullable(entity.getNickname()));
+        profile = entity.getProfile();
 
-        contactChannels = entity.getContactChannels()
+        name = new Name(profile.getFirstName(), profile.getLastName(), Optional.ofNullable(profile.getNickname()));
+
+        contactChannels = profile.getContactChannels()
             .stream()
-            .map(MemberEntityMapper::toDomain)
+            .map(ContactChannelEntityMapper::toDomain)
             .toList();
 
-        audit = toDomain(entity.getAudit());
-        return new Member(Optional.ofNullable(entity.getIdentifier()), entity.getNumber(), entity.getMemberNumber(),
-            name, Optional.ofNullable(entity.getBirthDate()), contactChannels, Optional.ofNullable(entity.getAddress()),
-            Optional.ofNullable(entity.getComments()), entity.getActive(), entity.getRenew(), feeType,
-            entity.getTypes(), audit);
-    }
-
-    public static final Member toDomain(final ReadMemberEntity entity) {
-        final FeeType                    feeType;
-        final Name                       name;
-        final Collection<ContactChannel> contactChannels;
-        final AuditDetails               audit;
-
-        feeType = new FeeType(entity.getFeeType()
-            .getNumber(),
-            entity.getFeeType()
-                .getName(),
-            entity.getFeeType()
-                .getAmount());
-
-        name = new Name(entity.getFirstName(), entity.getLastName(), Optional.ofNullable(entity.getNickname()));
-
-        contactChannels = entity.getContactChannels()
-            .stream()
-            .map(MemberEntityMapper::toDomain)
-            .toList();
-
-        audit = new AuditDetails();
-        return new Member(Optional.ofNullable(entity.getIdentifier()), entity.getNumber(), entity.getMemberNumber(),
-            name, Optional.ofNullable(entity.getBirthDate()), contactChannels, Optional.ofNullable(entity.getAddress()),
-            Optional.ofNullable(entity.getComments()), entity.getActive(), entity.getRenew(), feeType,
-            entity.getTypes(), audit);
-    }
-
-    public static final MemberEntity toEntity(final Member data,
-            final Collection<MemberContactMethodEntity> contactMethods) {
-        final MemberEntity                           entity;
-        final Collection<MemberContactChannelEntity> contactChannels;
-
-        entity = new MemberEntity();
-        entity.setNumber(data.number());
-        entity.setFirstName(data.name()
-            .firstName());
-        entity.setLastName(data.name()
-            .lastName());
-        entity.setNickname(data.name()
-            .nickname()
-            .orElse(null));
-        entity.setIdentifier(data.identifier()
-            .orElse(null));
-        entity.setBirthDate(data.birthDate()
-            .orElse(null));
-        entity.setAddress(data.address()
-            .orElse(null));
-        entity.setComments(data.comments()
-            .orElse(null));
-
-        contactChannels = data.contactChannels()
-            .stream()
-            .map(c -> toEntity(entity, c, contactMethods))
-            .collect(Collectors.toCollection(ArrayList::new));
-        if (entity.getContactChannels() != null) {
-            entity.getContactChannels()
-                .clear();
-            entity.getContactChannels()
-                .addAll(contactChannels);
-        } else {
-            entity.setContactChannels(contactChannels);
-        }
-
-        entity.setActive(data.active());
-        entity.setRenew(data.renew());
-
-        return entity;
+        audit = toDomain(profile.getAudit());
+        return new Member(Optional.ofNullable(profile.getIdentifier()), profile.getNumber(), entity.getMemberNumber(),
+            name, Optional.ofNullable(profile.getBirthDate()), contactChannels,
+            Optional.ofNullable(profile.getAddress()), Optional.ofNullable(profile.getComments()), entity.getActive(),
+            entity.getRenew(), feeType, profile.getTypes(), audit);
     }
 
     public static final MemberEntity toEntity(final MemberEntity entity, final Member data,
-            final Collection<MemberContactMethodEntity> contactMethods) {
-        final Collection<MemberContactChannelEntity> contactChannels;
+            final Collection<ContactMethodEntity> contactMethods) {
 
-        entity.setFirstName(data.name()
+        final ProfileEntity profile;
+
+        profile = entity.getProfile();
+        profile.setFirstName(data.name()
             .firstName());
-        entity.setLastName(data.name()
+        profile.setLastName(data.name()
             .lastName());
-        entity.setNickname(data.name()
+        profile.setNickname(data.name()
             .nickname()
             .orElse(null));
-        entity.setIdentifier(data.identifier()
+        profile.setIdentifier(data.identifier()
             .orElse(null));
-        entity.setBirthDate(data.birthDate()
+        profile.setBirthDate(data.birthDate()
             .orElse(null));
-        entity.setAddress(data.address()
+        profile.setAddress(data.address()
             .orElse(null));
-        entity.setComments(data.comments()
+        profile.setComments(data.comments()
             .orElse(null));
 
-        contactChannels = data.contactChannels()
-            .stream()
-            .map(c -> toEntity(entity, c, contactMethods))
-            .collect(Collectors.toCollection(ArrayList::new));
-        if (entity.getContactChannels() != null) {
-            entity.getContactChannels()
-                .clear();
-            entity.getContactChannels()
-                .addAll(contactChannels);
-        } else {
-            entity.setContactChannels(contactChannels);
-        }
+        profile.setContactChannels(ContactChannelEntityMapper.updateContactChannels(profile.getContactChannels(),
+            data.contactChannels(), contactMethods));
 
         entity.setActive(data.active());
         entity.setRenew(data.renew());
@@ -202,43 +128,6 @@ public final class MemberEntityMapper {
         }
 
         return auditDetails;
-    }
-
-    private static final ContactChannel toDomain(final MemberContactChannelEntity entity) {
-        final ContactMethod method;
-
-        method = toDomain(entity.getContactMethod());
-        return new ContactChannel(method, entity.getDetail());
-    }
-
-    private static final ContactMethod toDomain(final MemberContactMethodEntity entity) {
-        return new ContactMethod(entity.getNumber(), entity.getName());
-    }
-
-    private static final ContactChannel toDomain(final ReadMemberContactChannelEntity entity) {
-        final ContactMethod method;
-
-        method = toDomain(entity.getContactMethod());
-        return new ContactChannel(method, entity.getDetail());
-    }
-
-    private static final MemberContactChannelEntity toEntity(final MemberEntity member, final ContactChannel data,
-            final Collection<MemberContactMethodEntity> contactMethods) {
-        final MemberContactChannelEntity          entity;
-        final Optional<MemberContactMethodEntity> contactMethod;
-
-        contactMethod = contactMethods.stream()
-            .filter(m -> m.getNumber()
-                .equals(data.contactMethod()
-                    .number()))
-            .findFirst();
-
-        entity = new MemberContactChannelEntity();
-        entity.setProfile(member);
-        entity.setContactMethod(contactMethod.get());
-        entity.setDetail(data.detail());
-
-        return entity;
     }
 
     private MemberEntityMapper() {

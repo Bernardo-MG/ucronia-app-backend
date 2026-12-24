@@ -30,13 +30,13 @@ import java.util.function.BinaryOperator;
 
 import org.springframework.data.jpa.domain.Specification;
 
-import com.bernardomg.association.guest.adapter.inbound.jpa.model.ReadGuestEntity;
+import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntity;
 import com.bernardomg.association.guest.domain.filter.GuestFilter;
 
 public final class GuestSpecifications {
 
-    public static Optional<Specification<ReadGuestEntity>> filter(final GuestFilter filter) {
-        final Optional<Specification<ReadGuestEntity>> nameSpec;
+    public static Optional<Specification<GuestEntity>> filter(final GuestFilter filter) {
+        final Optional<Specification<GuestEntity>> nameSpec;
 
         if (filter.name()
             .isEmpty()) {
@@ -50,7 +50,7 @@ public final class GuestSpecifications {
             .stream()
             .filter(Optional::isPresent)
             .map(Optional::get)
-            .reduce((BinaryOperator<Specification<ReadGuestEntity>>) Specification::and);
+            .reduce((BinaryOperator<Specification<GuestEntity>>) Specification::and);
     }
 
     /**
@@ -60,12 +60,19 @@ public final class GuestSpecifications {
      *            pattern to match
      * @return name specification
      */
-    private static Specification<ReadGuestEntity> name(final String pattern) {
+    private static Specification<GuestEntity> name(final String pattern) {
         final String likePattern = "%" + pattern.toLowerCase() + "%";
 
-        return (root, query, cb) -> cb.or(cb.like(cb.lower(root.get("firstName")), likePattern),
-            cb.like(cb.lower(root.get("lastName")), likePattern),
-            cb.like(cb.lower(cb.concat(root.get("firstName"), cb.concat(" ", root.get("lastName")))), likePattern));
+        return (root, query, cb) -> cb.or(cb.like(cb.lower(root.get("profile")
+            .get("firstName")), likePattern), cb.like(cb.lower(
+                root.get("profile")
+                    .get("lastName")),
+                likePattern),
+            cb.like(cb.lower(cb.concat(root.get("profile")
+                .get("firstName"),
+                cb.concat(" ", root.get("profile")
+                    .get("lastName")))),
+                likePattern));
     }
 
     private GuestSpecifications() {

@@ -50,6 +50,14 @@ public final class CalendarTypeEntityMapper {
         return entity;
     }
 
+    public static final CalendarTypeEntity toEntity(final CalendarTypeEntity entity, final CalendarType calendarType) {
+
+        entity.setName(calendarType.name());
+        entity.setColor(calendarType.color());
+
+        return entity;
+    }
+
     private static final AuditUser toAuditDomain(final AuditUserEntity user) {
         final AuditUser auditUser;
 

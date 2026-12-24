@@ -29,7 +29,7 @@ import java.time.Instant;
 
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntity;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
 
 import jakarta.persistence.Column;
@@ -40,7 +40,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
@@ -58,7 +58,7 @@ public class FeeEntity implements Serializable {
     @Embedded
     private AuditMetadata        audit            = new AuditMetadata();
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "fee_type_id", referencedColumnName = "id")
     private FeeTypeEntity        feeType;
 
@@ -67,9 +67,9 @@ public class FeeEntity implements Serializable {
     @Column(name = "id", nullable = false, unique = true)
     private Long                 id;
 
-    @OneToOne(optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "member_id", referencedColumnName = "id")
-    private MemberEntity         member;
+    private ProfileEntity        member;
 
     @Column(name = "month", nullable = false)
     private Instant              month;
@@ -77,7 +77,7 @@ public class FeeEntity implements Serializable {
     @Column(name = "paid")
     private Boolean              paid;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "transaction_id", referencedColumnName = "id")
     private FeeTransactionEntity transaction;
 
@@ -93,7 +93,7 @@ public class FeeEntity implements Serializable {
         return id;
     }
 
-    public MemberEntity getMember() {
+    public ProfileEntity getMember() {
         return member;
     }
 
@@ -121,7 +121,7 @@ public class FeeEntity implements Serializable {
         this.id = id;
     }
 
-    public void setMember(final MemberEntity member) {
+    public void setMember(final ProfileEntity member) {
         this.member = member;
     }
 

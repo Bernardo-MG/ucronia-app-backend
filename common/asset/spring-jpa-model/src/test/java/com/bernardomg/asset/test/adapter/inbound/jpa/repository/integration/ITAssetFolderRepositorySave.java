@@ -4,12 +4,14 @@ package com.bernardomg.asset.test.adapter.inbound.jpa.repository.integration;
 import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.asset.adapter.inbound.jpa.repository.AssetFolderSpringRepository;
+import com.bernardomg.asset.domain.exception.AssetFolderNotExistingException;
 import com.bernardomg.asset.domain.model.AssetFolder;
 import com.bernardomg.asset.domain.repository.AssetFolderRepository;
 import com.bernardomg.asset.test.configuration.TestApplication;
@@ -22,7 +24,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("AssetFolderRepository - save")
+@DisplayName("JpaAssetFolderRepository - save")
 class ITAssetFolderRepositorySave {
 
     @Autowired
@@ -41,8 +43,10 @@ class ITAssetFolderRepositorySave {
         // THEN
         Assertions.assertThat(springRepository.findAll())
             .as("When changing the name, then it is updated")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(AssettFolderEntities.nameChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(AssettFolderEntities.nameChange());
     }
 
     @Test
@@ -80,6 +84,24 @@ class ITAssetFolderRepositorySave {
     }
 
     @Test
+    @DisplayName("When the parent folder does not exist, then saving fails")
+    void testSave_MissingParent() {
+        final AssetFolder      folder;
+        final ThrowingCallable action;
+
+        // GIVEN
+        folder = AssetFolders.withParent();
+
+        // WHEN
+        action = () -> repository.save(folder);
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("The missing parent folder is reported")
+            .isInstanceOf(AssetFolderNotExistingException.class);
+    }
+
+    @Test
     @DisplayName("When saving a new file folder, then it is persisted")
     void testSave_New_Persisted() {
         // WHEN
@@ -88,8 +110,10 @@ class ITAssetFolderRepositorySave {
         // THEN
         Assertions.assertThat(springRepository.findAll())
             .as("When saving a new file folder, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(AssettFolderEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(AssettFolderEntities.valid());
     }
 
     @Test

@@ -2,12 +2,15 @@
 package com.bernardomg.association.fee.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Instant;
+import java.time.Month;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.List;
 
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,14 +21,17 @@ import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeEntity;
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTransactionEntity;
 import com.bernardomg.association.fee.adapter.inbound.jpa.repository.FeeSpringRepository;
 import com.bernardomg.association.fee.adapter.inbound.jpa.repository.FeeTransactionSpringRepository;
+import com.bernardomg.association.fee.domain.exception.MissingFeeTransactionException;
 import com.bernardomg.association.fee.domain.model.Fee;
 import com.bernardomg.association.fee.domain.repository.FeeRepository;
 import com.bernardomg.association.fee.test.configuration.data.annotation.NotPaidFee;
 import com.bernardomg.association.fee.test.configuration.data.annotation.PaidFee;
 import com.bernardomg.association.fee.test.configuration.data.annotation.PositiveFeeType;
+import com.bernardomg.association.fee.test.configuration.factory.FeeConstants;
 import com.bernardomg.association.fee.test.configuration.factory.FeeEntities;
 import com.bernardomg.association.fee.test.configuration.factory.FeeTransactionEntities;
 import com.bernardomg.association.fee.test.configuration.factory.Fees;
+import com.bernardomg.association.fee.test.configuration.factory.TransactionConstants;
 import com.bernardomg.association.member.test.configuration.data.annotation.ActiveMember;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.association.transaction.test.configuration.data.annotation.FeeTransaction;
@@ -33,7 +39,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("FeeRepository - saveAll")
+@DisplayName("JpaFeeRepository - saveAll")
 class ITFeeRepositorySaveAll {
 
     @Autowired
@@ -63,6 +69,26 @@ class ITFeeRepositorySaveAll {
     }
 
     @Test
+    @DisplayName("When saving fees with a missing transaction, then saving fails")
+    @PositiveFeeType
+    @ActiveMember
+    void testSaveAll_MissingTransaction() {
+        final Fee              fee;
+        final ThrowingCallable action;
+
+        // GIVEN
+        fee = Fees.paid();
+
+        // WHEN
+        action = () -> repository.saveAll(List.of(fee));
+
+        // THEN
+        Assertions.assertThatThrownBy(action)
+            .as("When saving fees with a missing transaction, then saving fails")
+            .isInstanceOf(MissingFeeTransactionException.class);
+    }
+
+    @Test
     @DisplayName("When a not paid fee, then it is persisted")
     @PositiveFeeType
     @ActiveMember
@@ -81,10 +107,11 @@ class ITFeeRepositorySaveAll {
 
         Assertions.assertThat(fees)
             .as("When a not paid fee, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.notPaid());
+            .isEqualTo(FeeEntities.notPaid());
     }
 
     @Test
@@ -104,8 +131,10 @@ class ITFeeRepositorySaveAll {
         // THEN
         Assertions.assertThat(created)
             .as("When a not paid fee, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.notPaid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.notPaid());
     }
 
     @Test
@@ -133,10 +162,11 @@ class ITFeeRepositorySaveAll {
 
         Assertions.assertThat(fees)
             .as("When changing a fee date, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.paidAtDate(date));
+            .isEqualTo(FeeEntities.paidAtDate(date));
     }
 
     @Test
@@ -193,9 +223,10 @@ class ITFeeRepositorySaveAll {
 
         Assertions.assertThat(created)
             .as("When changing a fee date, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "memberId", "transaction.id",
-                "audit")
-            .containsExactly(Fees.paidAtDate(date));
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "memberId", "transaction.id", "audit")
+            .isEqualTo(Fees.paidAtDate(date));
     }
 
     @Test
@@ -218,10 +249,11 @@ class ITFeeRepositorySaveAll {
 
         Assertions.assertThat(fees)
             .as("When a paid fee, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "member.id", "member.feeType.id",
-                "member.profile.id", "member.profile.contactChannels.id", "memberId", "feeType.id", "transaction.id",
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "member.id", "member.contactChannels.id", "memberId", "feeType.id", "transaction.id",
                 "audit", "member.audit", "transaction.audit")
-            .containsExactly(FeeEntities.paid());
+            .isEqualTo(FeeEntities.paid());
     }
 
     @Test
@@ -275,8 +307,10 @@ class ITFeeRepositorySaveAll {
 
         Assertions.assertThat(transactions)
             .as("When a fee is saved, then its transaction is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(FeeTransactionEntities.februaryFee());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(FeeTransactionEntities.februaryFee());
     }
 
     @Test
@@ -297,7 +331,38 @@ class ITFeeRepositorySaveAll {
         // THEN
         Assertions.assertThat(fees)
             .as("When a paid fee, then it is returned")
-            .containsExactly(Fees.paid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paid());
+    }
+
+    @Test
+    @DisplayName("When fees share a fee type and a transaction, then both retain the relationships")
+    @PositiveFeeType
+    @ValidProfile
+    @FeeTransaction
+    void testSaveAll_SharedFeeTypeAndTransaction() {
+        final Fee   first;
+        final Fee   second;
+        final Tuple relationships;
+
+        // GIVEN
+        first = Fees.paidForMonth(Month.JANUARY.getValue(), TransactionConstants.INDEX);
+        second = Fees.paidForMonth(Month.FEBRUARY.getValue(), TransactionConstants.INDEX);
+        relationships = Assertions.tuple(FeeConstants.FEE_TYPE_NUMBER, TransactionConstants.INDEX);
+
+        // WHEN
+        repository.saveAll(List.of(first, second));
+
+        // THEN
+        Assertions.assertThat(springRepository.findAll())
+            .as("Both persisted fees reference the same fee type and transaction")
+            .extracting(entity -> entity.getFeeType()
+                .getNumber(),
+                entity -> entity.getTransaction()
+                    .getIndex())
+            .containsExactly(relationships, relationships);
     }
 
 }

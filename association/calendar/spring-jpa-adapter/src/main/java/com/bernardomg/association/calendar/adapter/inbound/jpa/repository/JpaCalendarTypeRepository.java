@@ -17,6 +17,9 @@ import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
 import com.bernardomg.pagination.springframework.SpringPagination;
 
+import jakarta.transaction.Transactional;
+
+@Transactional
 public final class JpaCalendarTypeRepository implements CalendarTypeRepository {
 
     /**
@@ -106,9 +109,7 @@ public final class JpaCalendarTypeRepository implements CalendarTypeRepository {
 
         existing = calendarTypeSpringRepository.findByNumber(calendarType.number());
         if (existing.isPresent()) {
-            entity = existing.get();
-            entity.setName(calendarType.name());
-            entity.setColor(calendarType.color());
+            entity = CalendarTypeEntityMapper.toEntity(existing.get(), calendarType);
         } else {
             entity = CalendarTypeEntityMapper.toEntity(calendarType);
             number = calendarTypeSpringRepository.findNextNumber();

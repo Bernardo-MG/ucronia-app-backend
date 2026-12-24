@@ -187,20 +187,18 @@ public final class JpaTransactionRepository implements TransactionRepository {
 
         log.debug("Saving transaction {}", transaction);
 
-        entity = TransactionEntityMapper.toEntity(transaction);
-
         existing = transactionSpringRepository.findByIndex(transaction.index());
         if (existing.isPresent()) {
-            entity.setId(existing.get()
-                .getId());
+            entity = TransactionEntityMapper.toEntity(existing.get(), transaction);
         } else {
+            entity = TransactionEntityMapper.toEntity(transaction);
             index = transactionSpringRepository.findNextIndex();
             entity.setIndex(index);
         }
 
         if (transaction.transactionType()
             .isEmpty()) {
-            existing.ifPresent(value -> entity.setTransactionType(null));
+            entity.setTransactionType(null);
         } else {
             typeNumber = transaction.transactionType()
                 .get();

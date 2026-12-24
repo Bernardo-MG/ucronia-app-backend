@@ -49,6 +49,13 @@ public final class AuthorEntityMapper {
         return entity;
     }
 
+    public static final AuthorEntity toEntity(final AuthorEntity entity, final Author domain) {
+
+        entity.setName(domain.name());
+
+        return entity;
+    }
+
     private static final AuditUser toAuditDomain(final AuditUserEntity user) {
         final AuditUser auditUser;
 

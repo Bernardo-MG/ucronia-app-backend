@@ -39,7 +39,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntity;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntityConstants;
 import com.bernardomg.association.guest.adapter.inbound.jpa.model.GuestEntityMapper;
-import com.bernardomg.association.guest.adapter.inbound.jpa.model.ReadGuestEntity;
 import com.bernardomg.association.guest.adapter.inbound.jpa.specification.GuestSpecifications;
 import com.bernardomg.association.guest.domain.filter.GuestFilter;
 import com.bernardomg.association.guest.domain.model.Guest;
@@ -70,15 +69,12 @@ public final class JpaGuestRepository implements GuestRepository {
 
     private final ProfileSpringRepository       profileSpringRepository;
 
-    private final ReadGuestSpringRepository     readGuestSpringRepository;
-
     public JpaGuestRepository(final GuestSpringRepository guestSpringRepo,
-            final ReadGuestSpringRepository readGuestSpringRepo, final ProfileSpringRepository profileSpringRepo,
+            final ProfileSpringRepository profileSpringRepo,
             final ContactMethodSpringRepository contactMethodSpringRepo) {
         super();
 
         guestSpringRepository = Objects.requireNonNull(guestSpringRepo);
-        readGuestSpringRepository = Objects.requireNonNull(readGuestSpringRepo);
         profileSpringRepository = Objects.requireNonNull(profileSpringRepo);
         contactMethodSpringRepository = Objects.requireNonNull(contactMethodSpringRepo);
     }
@@ -87,7 +83,7 @@ public final class JpaGuestRepository implements GuestRepository {
     public final void delete(final long number) {
         log.debug("Deleting guest {}", number);
 
-        readGuestSpringRepository.deleteByNumber(number);
+        guestSpringRepository.deleteByNumber(number);
 
         log.debug("Deleted guest {}", number);
     }
@@ -98,7 +94,7 @@ public final class JpaGuestRepository implements GuestRepository {
 
         log.debug("Checking if guest {} exists", number);
 
-        exists = readGuestSpringRepository.existsByNumber(number);
+        exists = guestSpringRepository.existsByProfileNumber(number);
 
         log.debug("Guest {} exists: {}", number, exists);
 
@@ -111,7 +107,7 @@ public final class JpaGuestRepository implements GuestRepository {
 
         log.debug("Checking if guest identifier {} exists", identifier);
 
-        exists = readGuestSpringRepository.existsByIdentifier(identifier);
+        exists = guestSpringRepository.existsByProfileIdentifier(identifier);
 
         log.debug("Guest identifier {} exists: {}", identifier, exists);
 
@@ -124,7 +120,7 @@ public final class JpaGuestRepository implements GuestRepository {
 
         log.debug("Checking if identifier {} exists for a guest distinct from {}", identifier, number);
 
-        exists = readGuestSpringRepository.existsByIdentifierForAnother(number, identifier);
+        exists = guestSpringRepository.existsByIdentifierForAnother(number, identifier);
 
         log.debug("Identifier {} exists for a guest distinct from {}: {}", identifier, number, exists);
 
@@ -135,7 +131,7 @@ public final class JpaGuestRepository implements GuestRepository {
     public final Page<Guest> findAll(final GuestFilter filter, final Pagination pagination, final Sorting sorting) {
         final org.springframework.data.domain.Page<Guest> read;
         final Pageable                                    pageable;
-        final Optional<Specification<ReadGuestEntity>>    spec;
+        final Optional<Specification<GuestEntity>>        spec;
         final Sorting                                     fixedSorting;
 
         fixedSorting = fixSorting(sorting);
@@ -145,10 +141,10 @@ public final class JpaGuestRepository implements GuestRepository {
         pageable = SpringPagination.toPageable(pagination, fixedSorting);
         spec = GuestSpecifications.filter(filter);
         if (spec.isEmpty()) {
-            read = readGuestSpringRepository.findAll(pageable)
+            read = guestSpringRepository.findAll(pageable)
                 .map(GuestEntityMapper::toDomain);
         } else {
-            read = readGuestSpringRepository.findAll(spec.get(), pageable)
+            read = guestSpringRepository.findAll(spec.get(), pageable)
                 .map(GuestEntityMapper::toDomain);
         }
 
@@ -164,7 +160,7 @@ public final class JpaGuestRepository implements GuestRepository {
 
         log.trace("Finding guest with number {}", number);
 
-        guest = readGuestSpringRepository.findByNumber(number)
+        guest = guestSpringRepository.findByProfileNumber(number)
             .map(GuestEntityMapper::toDomain);
 
         log.trace("Found guest with number {}: {}", number, guest);
@@ -183,7 +179,7 @@ public final class JpaGuestRepository implements GuestRepository {
 
         log.debug("Saving guest {}", guest);
 
-        existing = guestSpringRepository.findByNumber(guest.number());
+        existing = guestSpringRepository.findByProfileNumber(guest.number());
         contactMethods = getContactMethods(guest);
         if (existing.isPresent()) {
             entity = GuestEntityMapper.toEntity(existing.get(), guest, contactMethods);
@@ -194,7 +190,7 @@ public final class JpaGuestRepository implements GuestRepository {
             if (profile.isPresent()) {
                 entity.setProfile(profile.get());
             } else {
-                number = readGuestSpringRepository.findNextNumber();
+                number = profileSpringRepository.findNextNumber();
                 entity.getProfile()
                     .setNumber(number);
             }
@@ -214,14 +210,16 @@ public final class JpaGuestRepository implements GuestRepository {
 
         properties = sorting.properties()
             .stream()
-            // Fix name
             .map(prop -> {
-                if (prop.name()
-                    .startsWith("name.")) {
-                    return new Property(prop.name()
-                        .replaceFirst("name\\.", ""), prop.direction());
-                }
-                return prop;
+                final String name;
+
+                name = prop.name()
+                    .replaceFirst("^name\\.", "");
+                return switch (name.split("\\.", 2)[0]) {
+                    case "address", "audit", "birthDate", "comments", "contactChannels", "firstName", "identifier", "lastName", "nickname", "number", "types" -> new Property(
+                        "profile." + name, prop.direction());
+                    default -> prop;
+                };
             })
             .toList();
 

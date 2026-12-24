@@ -35,22 +35,28 @@ import com.bernardomg.association.library.publisher.adapter.inbound.jpa.model.Pu
 import com.bernardomg.security.adapter.inbound.jpa.model.audit.AuditMetadata;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
 @Entity(name = "Book")
 @Table(schema = "inventory", name = "books")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "type", discriminatorType = DiscriminatorType.STRING)
 @EntityListeners(AuditingEntityListener.class)
-public class BookEntity implements Serializable {
+public abstract class BookEntity implements Serializable {
 
     /**
      * Serialization ID.
@@ -61,7 +67,7 @@ public class BookEntity implements Serializable {
     @Embedded
     private AuditMetadata               audit            = new AuditMetadata();
 
-    @OneToMany
+    @ManyToMany
     @JoinTable(schema = "inventory", name = "book_authors",
             joinColumns = { @JoinColumn(name = "book_id", referencedColumnName = "id") },
             inverseJoinColumns = { @JoinColumn(name = "author_id", referencedColumnName = "id") })
@@ -70,7 +76,7 @@ public class BookEntity implements Serializable {
     @Column(name = "donation_date")
     private Instant                     donationDate;
 
-    @OneToMany
+    @ManyToMany
     @JoinTable(schema = "inventory", name = "book_donors",
             joinColumns = { @JoinColumn(name = "book_id", referencedColumnName = "id") },
             inverseJoinColumns = { @JoinColumn(name = "donor_id", referencedColumnName = "id") })
@@ -93,7 +99,7 @@ public class BookEntity implements Serializable {
     @Column(name = "publish_date")
     private Instant                     publishDate;
 
-    @OneToMany
+    @ManyToMany
     @JoinTable(schema = "inventory", name = "book_publishers",
             joinColumns = { @JoinColumn(name = "book_id", referencedColumnName = "id") },
             inverseJoinColumns = { @JoinColumn(name = "publisher_id", referencedColumnName = "id") })

@@ -18,7 +18,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("AssetFolderRepository - findAll")
+@DisplayName("JpaAssetFolderRepository - findAll")
 class ITAssetFolderRepositoryFindAll {
 
     @Autowired
@@ -36,8 +36,10 @@ class ITAssetFolderRepositoryFindAll {
         // THEN
         Assertions.assertThat(folders)
             .as("When there are file folders, then they are returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(AssetFolders.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(AssetFolders.valid());
     }
 
     @Test

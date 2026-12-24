@@ -45,6 +45,14 @@ public final class GameSystemEntityMapper {
         entity = new GameSystemEntity();
         entity.setNumber(domain.number());
         entity.setName(domain.name());
+
+        return entity;
+    }
+
+    public static final GameSystemEntity toEntity(final GameSystemEntity entity, final GameSystem domain) {
+
+        entity.setName(domain.name());
+
         return entity;
     }
 

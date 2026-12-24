@@ -34,9 +34,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bernardomg.association.security.user.adapter.inbound.jpa.model.UserAssignedProfileEntity;
 import com.bernardomg.association.security.user.adapter.inbound.jpa.model.UserProfileEntity;
 import com.bernardomg.association.security.user.adapter.inbound.jpa.model.UserProfileEntityMapper;
+import com.bernardomg.association.security.user.domain.exception.MissingUserProfileException;
 import com.bernardomg.association.security.user.domain.model.UserProfile;
 import com.bernardomg.association.security.user.domain.repository.UserProfileRepository;
 import com.bernardomg.security.adapter.inbound.jpa.model.user.UserEntity;
+import com.bernardomg.security.domain.user.exception.MissingUsernameException;
 
 @Transactional
 public final class JpaUserProfileRepository implements UserProfileRepository {
@@ -64,36 +66,32 @@ public final class JpaUserProfileRepository implements UserProfileRepository {
     @Override
     public final UserProfile assignProfile(final String username, final long number) {
         final UserAssignedProfileEntity           userProfile;
-        final Optional<UserEntity>                user;
-        final Optional<UserProfileEntity>         profile;
+        final UserEntity                          user;
+        final UserProfileEntity                   profile;
         final UserProfile                         result;
         final Optional<UserAssignedProfileEntity> existingUserProfile;
 
         log.trace("Assigning profile {} to username {}", number, username);
 
-        user = userSpringRepository.findByUsername(username);
-        profile = profileSpringRepository.findByNumber(number);
-        if ((user.isPresent()) && (profile.isPresent())) {
-            existingUserProfile = userProfileSpringRepository.findByUserUsername(username);
+        user = userSpringRepository.findByUsername(username)
+            .orElseThrow(() -> new MissingUsernameException(username));
+        profile = profileSpringRepository.findByNumber(number)
+            .orElseThrow(() -> new MissingUserProfileException(number));
+        existingUserProfile = userProfileSpringRepository.findByUserUsername(username);
 
-            if (existingUserProfile.isPresent()) {
-                userProfile = existingUserProfile.get();
-            } else {
-                userProfile = new UserAssignedProfileEntity();
-                userProfile.setUser(user.get());
-            }
-
-            userProfile.setProfile(profile.get());
-
-            userProfileSpringRepository.save(userProfile);
-            result = UserProfileEntityMapper.toDomain(profile.get());
-
-            log.trace("Assigned profile {} to username {}", number, username);
+        if (existingUserProfile.isPresent()) {
+            userProfile = existingUserProfile.get();
         } else {
-            log.warn("Failed to assign profile {} to username {}", number, username);
-
-            result = null;
+            userProfile = new UserAssignedProfileEntity();
+            userProfile.setUser(user);
         }
+
+        userProfile.setProfile(profile);
+
+        userProfileSpringRepository.save(userProfile);
+        result = UserProfileEntityMapper.toDomain(profile);
+
+        log.trace("Assigned profile {} to username {}", number, username);
 
         return result;
     }

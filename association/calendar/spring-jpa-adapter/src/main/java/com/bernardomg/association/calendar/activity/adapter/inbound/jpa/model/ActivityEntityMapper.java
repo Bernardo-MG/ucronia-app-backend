@@ -24,9 +24,11 @@
 
 package com.bernardomg.association.calendar.activity.adapter.inbound.jpa.model;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.model.Activity.ActivityDate;
@@ -74,8 +76,25 @@ public final class ActivityEntityMapper {
 
         dates = activity.dates()
             .stream()
-            .map(ActivityEntityMapper::toEntity)
-            .toList();
+            .map(date -> toEntity(entity, date))
+            .collect(Collectors.toCollection(ArrayList::new));
+        entity.setCalendarDates(dates);
+
+        return entity;
+    }
+
+    public static final CalendarInfoEntity toEntity(final CalendarInfoEntity entity, final Activity activity) {
+        final Collection<CalendarDateEntity> dates;
+
+        entity.setTitle(activity.title());
+        entity.setDescription(activity.description());
+        entity.setLocation(activity.location());
+        entity.setImage(activity.image());
+
+        dates = activity.dates()
+            .stream()
+            .map(date -> toEntity(entity, date))
+            .collect(Collectors.toCollection(ArrayList::new));
         entity.setCalendarDates(dates);
 
         return entity;
@@ -118,6 +137,25 @@ public final class ActivityEntityMapper {
         entity.setEnd(date.end());
 
         return entity;
+    }
+
+    private static final CalendarDateEntity toEntity(final CalendarInfoEntity entity, final ActivityDate date) {
+        final CalendarDateEntity result;
+
+        if (entity.getCalendarDates() == null) {
+            result = toEntity(date);
+        } else {
+            result = entity.getCalendarDates()
+                .stream()
+                .filter(existing -> existing.getStart()
+                    .equals(date.start())
+                        && existing.getEnd()
+                            .equals(date.end()))
+                .findFirst()
+                .orElseGet(() -> toEntity(date));
+        }
+
+        return result;
     }
 
     private ActivityEntityMapper() {

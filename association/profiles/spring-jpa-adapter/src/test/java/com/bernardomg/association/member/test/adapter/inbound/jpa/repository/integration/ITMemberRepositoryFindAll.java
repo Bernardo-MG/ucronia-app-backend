@@ -26,7 +26,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("MemberRepository - findAll")
+@DisplayName("JpaMemberRepository - findAll")
 class ITMemberRepositoryFindAll {
 
     @Autowired
@@ -55,7 +55,10 @@ class ITMemberRepositoryFindAll {
             .as("When there is an active member and filtering by active, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Members.active());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.active());
     }
 
     @Test
@@ -131,7 +134,10 @@ class ITMemberRepositoryFindAll {
             .as("When there is a member with a contact method, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Members.withEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.withEmail());
     }
 
     @Test
@@ -182,7 +188,10 @@ class ITMemberRepositoryFindAll {
             .as("When there is an active member and filtering by all, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Members.active());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.active());
     }
 
     @Test
@@ -208,7 +217,10 @@ class ITMemberRepositoryFindAll {
             .as("When there is an inactive member and filtering by all, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Members.inactive());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.inactive());
     }
 
     @Test
@@ -309,7 +321,10 @@ class ITMemberRepositoryFindAll {
             .as("When there is an inactive member and filtering by inactive, then it is returned")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Members.inactive());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Members.inactive());
     }
 
     @Test

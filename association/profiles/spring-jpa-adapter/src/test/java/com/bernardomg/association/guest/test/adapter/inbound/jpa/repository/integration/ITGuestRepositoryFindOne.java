@@ -21,7 +21,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("GuestRepository - findOne")
+@DisplayName("JpaGuestRepository - findOne")
 class ITGuestRepositoryFindOne {
 
     @Autowired
@@ -39,7 +39,10 @@ class ITGuestRepositoryFindOne {
         // THEN
         Assertions.assertThat(guest)
             .as("When there is a guest, then it is returned")
-            .contains(Guests.withGames());
+            .get()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.withGames());
     }
 
     @Test
@@ -83,7 +86,10 @@ class ITGuestRepositoryFindOne {
         // THEN
         Assertions.assertThat(guest)
             .as("When there is a guest with a contact method, then it is returned")
-            .contains(Guests.withEmail());
+            .get()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Guests.withEmail());
     }
 
 }

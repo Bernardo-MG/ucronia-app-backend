@@ -24,7 +24,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("SponsorRepository - findAll")
+@DisplayName("JpaSponsorRepository - findAll")
 @MultipleSponsors
 class ITSponsorRepositoryFindAllSort {
 
@@ -53,8 +53,10 @@ class ITSponsorRepositoryFindAllSort {
             .as("When sorting in ascending order by first name, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.forNumber(1), Sponsors.forNumber(2), Sponsors.forNumber(3), Sponsors.forNumber(4),
-                Sponsors.forNumber(5));
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Sponsors.forNumber(1), Sponsors.forNumber(2), Sponsors.forNumber(3),
+                Sponsors.forNumber(4), Sponsors.forNumber(5)));
     }
 
     @Test
@@ -78,8 +80,10 @@ class ITSponsorRepositoryFindAllSort {
             .as("When sorting in descending order by first name, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.forNumber(5), Sponsors.forNumber(4), Sponsors.forNumber(3), Sponsors.forNumber(2),
-                Sponsors.forNumber(1));
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Sponsors.forNumber(5), Sponsors.forNumber(4), Sponsors.forNumber(3),
+                Sponsors.forNumber(2), Sponsors.forNumber(1)));
     }
 
     @Test
@@ -103,8 +107,10 @@ class ITSponsorRepositoryFindAllSort {
             .as("When sorting in ascending order by last name, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.forNumber(1), Sponsors.forNumber(2), Sponsors.forNumber(3), Sponsors.forNumber(4),
-                Sponsors.forNumber(5));
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Sponsors.forNumber(1), Sponsors.forNumber(2), Sponsors.forNumber(3),
+                Sponsors.forNumber(4), Sponsors.forNumber(5)));
     }
 
     @Test
@@ -128,8 +134,10 @@ class ITSponsorRepositoryFindAllSort {
             .as("When sorting in descending order by last name, then it returns the ordered data")
             .extracting(Page::content)
             .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(Sponsors.forNumber(5), Sponsors.forNumber(4), Sponsors.forNumber(3), Sponsors.forNumber(2),
-                Sponsors.forNumber(1));
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Sponsors.forNumber(5), Sponsors.forNumber(4), Sponsors.forNumber(3),
+                Sponsors.forNumber(2), Sponsors.forNumber(1)));
     }
 
 }

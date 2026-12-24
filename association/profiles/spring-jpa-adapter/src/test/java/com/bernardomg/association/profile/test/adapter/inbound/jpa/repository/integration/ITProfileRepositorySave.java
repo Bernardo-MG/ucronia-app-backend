@@ -1,6 +1,8 @@
 
 package com.bernardomg.association.profile.test.adapter.inbound.jpa.repository.integration;
 
+import java.util.Collection;
+
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -8,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.TestApplication;
+import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactChannelEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ProfileSpringRepository;
 import com.bernardomg.association.profile.domain.model.Profile;
@@ -24,7 +27,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("ProfileRepository - save")
+@DisplayName("JpaProfileRepository - save")
 class ITProfileRepositorySave {
 
     @Autowired
@@ -52,8 +55,10 @@ class ITProfileRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a profile exists and a contact method is added, then the profile is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id", "audit")
-            .containsExactly(ProfileEntities.withEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "contactChannels.id", "audit")
+            .isEqualTo(ProfileEntities.withEmail());
     }
 
     @Test
@@ -74,8 +79,10 @@ class ITProfileRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a profile exists, then the profile is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
-            .containsExactly(ProfileEntities.firstNameChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "audit")
+            .isEqualTo(ProfileEntities.firstNameChange());
     }
 
     @Test
@@ -94,6 +101,8 @@ class ITProfileRepositorySave {
         // THEN
         Assertions.assertThat(saved)
             .as("When a profile exists, then the created profile is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Profiles.firstNameChange());
     }
 
@@ -116,8 +125,10 @@ class ITProfileRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a profile exists and a contact method is removed, then the profile is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
-            .containsExactly(ProfileEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "audit")
+            .isEqualTo(ProfileEntities.valid());
     }
 
     @Test
@@ -138,8 +149,47 @@ class ITProfileRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When a profile exists and a type is removed, then the profile is not changed")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
-            .containsExactly(ProfileEntities.withType(ProfileConstants.TYPE_MEMBER));
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "audit")
+            .isEqualTo(ProfileEntities.withType(ProfileConstants.TYPE_MEMBER));
+    }
+
+    @Test
+    @DisplayName("When updating a profile, then an unchanged contact channel keeps its identity")
+    @EmailContactMethod
+    @ProfileWithEmail
+    void testSave_Existing_RetainsContactChannel() {
+        final Profile                          profile;
+        final ProfileEntity                    existing;
+        final Long                             channelId;
+        final ProfileEntity                    saved;
+        final Collection<ContactChannelEntity> channels;
+
+        // GIVEN
+        profile = Profiles.withEmail();
+        existing = springRepository.findAll()
+            .iterator()
+            .next();
+        channelId = existing.getContactChannels()
+            .iterator()
+            .next()
+            .getId();
+
+        // WHEN
+        repository.save(profile);
+
+        // THEN
+        saved = springRepository.findAll()
+            .iterator()
+            .next();
+        channels = saved.getContactChannels();
+
+        Assertions.assertThat(channels)
+            .as("When updating a profile, then an unchanged contact channel keeps its identity")
+            .singleElement()
+            .extracting(ContactChannelEntity::getId)
+            .isEqualTo(channelId);
     }
 
     @Test
@@ -159,8 +209,10 @@ class ITProfileRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When there is a valid profile, then the profile is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
-            .containsExactly(ProfileEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "audit")
+            .isEqualTo(ProfileEntities.valid());
     }
 
     @Test
@@ -178,6 +230,8 @@ class ITProfileRepositorySave {
         // THEN
         Assertions.assertThat(saved)
             .as("When there is a valid profile, then the created profile is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Profiles.created());
     }
 
@@ -199,9 +253,11 @@ class ITProfileRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When there is a profile with a contact method, then the profile is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id",
-                "contactChannels.profile", "contactChannels.contactMethod", "audit")
-            .containsExactly(ProfileEntities.withEmail());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "contactChannels.id", "contactChannels.profile",
+                "contactChannels.contactMethod", "audit")
+            .isEqualTo(ProfileEntities.withEmail());
     }
 
     @Test
@@ -220,6 +276,8 @@ class ITProfileRepositorySave {
         // THEN
         Assertions.assertThat(saved)
             .as("When there is a profile with a contact method, then the profile is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
             .isEqualTo(Profiles.createdWithEmail());
     }
 
@@ -242,9 +300,11 @@ class ITProfileRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When there is a profile with two profile channels for different methods, then the profile is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id",
-                "contactChannels.profile", "contactChannels.contactMethod", "audit")
-            .containsExactly(ProfileEntities.withEmailAndPhone());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "contactChannels.id", "contactChannels.profile",
+                "contactChannels.contactMethod", "audit")
+            .isEqualTo(ProfileEntities.withEmailAndPhone());
     }
 
     @Test
@@ -265,9 +325,11 @@ class ITProfileRepositorySave {
 
         Assertions.assertThat(entities)
             .as("When there is a profile with two profile channels for the same method, then the profile is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "contactChannels.id",
-                "contactChannels.profile", "contactChannels.contactMethod", "audit")
-            .containsExactly(ProfileEntities.withTwoEmails());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "contactChannels.id", "contactChannels.profile",
+                "contactChannels.contactMethod", "audit")
+            .isEqualTo(ProfileEntities.withTwoEmails());
     }
 
 }

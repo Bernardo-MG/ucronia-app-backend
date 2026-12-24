@@ -182,7 +182,6 @@ public final class JpaActivityRepository implements ActivityRepository {
     public final Activity save(final Activity activity) {
         final Optional<CalendarInfoEntity>      existing;
         final CalendarInfoEntity                entity;
-        final CalendarInfoEntity                mapped;
         final CalendarInfoEntity                created;
         final Activity                          saved;
         final Long                              number;
@@ -190,21 +189,14 @@ public final class JpaActivityRepository implements ActivityRepository {
 
         log.debug("Saving activity {}", activity);
 
-        mapped = ActivityEntityMapper.toEntity(activity);
-
         spec = ActivitySpecifications.number(activity.number());
         existing = calendarInfoSpringRepository.findOne(spec);
         if (existing.isPresent()) {
-            entity = existing.get();
-            entity.setTitle(mapped.getTitle());
-            entity.setDescription(mapped.getDescription());
-            entity.setLocation(mapped.getLocation());
-            entity.setImage(mapped.getImage());
-            entity.setCalendarDates(mapped.getCalendarDates());
+            entity = ActivityEntityMapper.toEntity(existing.get(), activity);
         } else if (calendarInfoSpringRepository.existsByNumber(activity.number())) {
             throw new MissingActivityException(activity.number());
         } else {
-            entity = mapped;
+            entity = ActivityEntityMapper.toEntity(activity);
             number = calendarInfoSpringRepository.findNextNumber();
             entity.setNumber(number);
         }

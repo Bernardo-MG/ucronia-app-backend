@@ -21,14 +21,14 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("SponsorRepository - findOne")
+@DisplayName("JpaSponsorRepository - findOne")
 class ITSponsorRepositoryFindOne {
 
     @Autowired
     private SponsorRepository repository;
 
     @Test
-    @DisplayName("When there is an sponsor, then it is returned")
+    @DisplayName("When there is a sponsor, then it is returned")
     @ValidSponsor
     void testFindOne() {
         final Optional<Sponsor> sponsor;
@@ -38,8 +38,11 @@ class ITSponsorRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(sponsor)
-            .as("When there is an sponsor, then it is returned")
-            .contains(Sponsors.valid());
+            .as("When there is a sponsor, then it is returned")
+            .get()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.valid());
     }
 
     @Test
@@ -72,7 +75,7 @@ class ITSponsorRepositoryFindOne {
     }
 
     @Test
-    @DisplayName("When there is an sponsor with a contact method, then it is returned")
+    @DisplayName("When there is a sponsor with a contact method, then it is returned")
     @SponsorWithEmail
     void testFindOne_WithContactMethod() {
         final Optional<Sponsor> sponsor;
@@ -82,8 +85,11 @@ class ITSponsorRepositoryFindOne {
 
         // THEN
         Assertions.assertThat(sponsor)
-            .as("When there is an sponsor with a contact method, then it is returned")
-            .contains(Sponsors.withEmail());
+            .as("When there is a sponsor with a contact method, then it is returned")
+            .get()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Sponsors.withEmail());
     }
 
 }

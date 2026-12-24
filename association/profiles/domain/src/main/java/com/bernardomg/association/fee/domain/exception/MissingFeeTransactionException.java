@@ -22,19 +22,36 @@
  * SOFTWARE.
  */
 
-package com.bernardomg.association.member.adapter.inbound.jpa.repository;
+package com.bernardomg.association.fee.domain.exception;
 
-import java.util.Collection;
-import java.util.List;
+/**
+ * Missing fee type exception.
+ *
+ * @author Bernardo Mart&iacute;nez Garrido
+ *
+ */
+public final class MissingFeeTransactionException extends RuntimeException {
 
-import org.springframework.data.jpa.repository.JpaRepository;
+    private static final long serialVersionUID = 1063937960945250432L;
 
-import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberContactMethodEntity;
+    /**
+     * Index which caused the exception.
+     */
+    private final long        index;
 
-public interface MemberContactMethodSpringRepository extends JpaRepository<MemberContactMethodEntity, Long> {
+    public MissingFeeTransactionException(final long index) {
+        super(String.format("Missing fee transaction with index %s", index));
 
-    public boolean existsByNumber(final Long number);
+        this.index = index;
+    }
 
-    public List<MemberContactMethodEntity> findAllByNumberIn(final Collection<Long> numbers);
+    /**
+     * Returns the index which caused the exception.
+     *
+     * @return the index which caused the exception
+     */
+    public final Long getIndex() {
+        return index;
+    }
 
 }

@@ -45,6 +45,13 @@ public final class ContactMethodEntityMapper {
         return entity;
     }
 
+    public static final ContactMethodEntity toEntity(final ContactMethodEntity entity, final ContactMethod data) {
+
+        entity.setName(data.name());
+
+        return entity;
+    }
+
     private ContactMethodEntityMapper() {
         super();
     }

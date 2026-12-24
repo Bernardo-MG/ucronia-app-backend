@@ -2,9 +2,9 @@
 package com.bernardomg.association.transaction.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Month;
+import java.util.List;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,7 +31,7 @@ import com.bernardomg.test.configuration.argument.DecimalArgumentsProvider;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("TransactionRepository - findAll")
+@DisplayName("JpaTransactionRepository - findAll")
 class ITTransactionRepositoryFindAllWithFilter {
 
     @Autowired
@@ -61,12 +61,12 @@ class ITTransactionRepositoryFindAllWithFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When a transaction has a value around zero, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forAmount(amount));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction with a value around zero is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forAmount(amount));
     }
 
     @ParameterizedTest(name = "Amount: {0}")
@@ -90,12 +90,12 @@ class ITTransactionRepositoryFindAllWithFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When a transaction has a decimal value, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forAmount(amount));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction with a decimal value is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forAmount(amount));
     }
 
     @Test
@@ -117,18 +117,18 @@ class ITTransactionRepositoryFindAllWithFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When there is a full year, then it returns all the transactions")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactlyInAnyOrder(Transactions.forIndex(1, Month.JANUARY),
+        Assertions.assertThat(transactions.content())
+            .as("All transactions for the full year are returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .ignoringCollectionOrder()
+            .isEqualTo(List.of(Transactions.forIndex(1, Month.JANUARY),
                 Transactions.forIndex(2, Month.FEBRUARY), Transactions.forIndex(3, Month.MARCH),
                 Transactions.forIndex(4, Month.APRIL), Transactions.forIndex(5, Month.MAY),
                 Transactions.forIndex(6, Month.JUNE), Transactions.forIndex(7, Month.JULY),
                 Transactions.forIndex(8, Month.AUGUST), Transactions.forIndex(9, Month.SEPTEMBER),
                 Transactions.forIndex(10, Month.OCTOBER), Transactions.forIndex(11, Month.NOVEMBER),
-                Transactions.forIndex(12, Month.DECEMBER));
+                Transactions.forIndex(12, Month.DECEMBER)));
     }
 
     @Test
@@ -150,14 +150,13 @@ class ITTransactionRepositoryFindAllWithFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When there are multiple transactions in the month, then it returns all the transactions")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forIndexAndMonth(1, Month.JANUARY),
+        Assertions.assertThat(transactions.content())
+            .as("All transactions for the month are returned")
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(List.of(Transactions.forIndexAndMonth(1, Month.JANUARY),
                 Transactions.forIndexAndMonth(2, Month.JANUARY), Transactions.forIndexAndMonth(3, Month.JANUARY),
-                Transactions.forIndexAndMonth(4, Month.JANUARY), Transactions.forIndexAndMonth(5, Month.JANUARY));
+                Transactions.forIndexAndMonth(4, Month.JANUARY), Transactions.forIndexAndMonth(5, Month.JANUARY)));
     }
 
 }

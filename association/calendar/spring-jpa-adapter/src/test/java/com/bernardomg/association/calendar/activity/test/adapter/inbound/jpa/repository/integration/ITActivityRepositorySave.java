@@ -1,6 +1,7 @@
 
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Instant;
 import java.time.Month;
 import java.util.List;
 
@@ -33,7 +34,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("ActivityRepository - save")
+@DisplayName("JpaActivityRepository - save")
 class ITActivityRepositorySave {
 
     @Autowired
@@ -209,6 +210,16 @@ class ITActivityRepositorySave {
     @SingleDayActivity
     void testSave_RetainsUnchangedDates() {
         final List<CalendarDateEntity> dates;
+        final CalendarDateEntity       existing;
+        final Long                     dateId;
+        final Instant                  createdAt;
+
+        // GIVEN
+        existing = dateRepository.findAll()
+            .getFirst();
+        dateId = existing.getId();
+        createdAt = existing.getAudit()
+            .getCreatedAt();
 
         // WHEN
         repository.save(Activities.titleChange());
@@ -223,6 +234,17 @@ class ITActivityRepositorySave {
                 .usingRecursiveComparison()
                 .ignoringFields("id", "audit", "calendarInfo")
                 .isEqualTo(CalendarDateEntities.valid());
+            softly.assertThat(dates)
+                .as("The unchanged date retains its identifier")
+                .singleElement()
+                .extracting(CalendarDateEntity::getId)
+                .isEqualTo(dateId);
+            softly.assertThat(dates)
+                .as("The unchanged date retains its creation timestamp")
+                .singleElement()
+                .extracting(date -> date.getAudit()
+                    .getCreatedAt())
+                .isEqualTo(createdAt);
             softly.assertThat(dates)
                 .as("When changing only the title, then dates remain associated with the activity")
                 .extracting(date -> date.getCalendarInfo()
@@ -291,19 +313,21 @@ class ITActivityRepositorySave {
         // THEN
         activities = springRepository.findAll();
 
-        Assertions.assertThat(activities)
-            .as("When changing the title, then the data is persisted")
-            .singleElement()
-            .usingRecursiveComparison()
-            .ignoringFields("id", "number", "calendarDates.id", "calendarDates.calendarInfo", "calendarDates.audit",
-                "types.id", "types.audit", "audit", "visibility")
-            .isEqualTo(CalendarInfoEntities.titleChangePublished());
-
-        Assertions.assertThat(activities)
-            .singleElement()
-            .satisfies(entity -> Assertions.assertThat(entity.getVisibility()
-                .getName())
-                .isEqualTo(activity.visibility()));
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(activities)
+                .as("The updated activity data is persisted")
+                .singleElement()
+                .usingRecursiveComparison()
+                .ignoringFields("id", "number", "calendarDates.id", "calendarDates.calendarInfo", "calendarDates.audit",
+                    "types.id", "types.audit", "audit", "visibility")
+                .isEqualTo(CalendarInfoEntities.titleChangePublished());
+            softly.assertThat(activities)
+                .as("The requested activity visibility is persisted")
+                .singleElement()
+                .extracting(entity -> entity.getVisibility()
+                    .getName())
+                .isEqualTo(activity.visibility());
+        });
     }
 
     @Test

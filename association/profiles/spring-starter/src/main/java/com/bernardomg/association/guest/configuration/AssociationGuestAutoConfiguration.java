@@ -30,7 +30,6 @@ import org.springframework.context.annotation.ComponentScan;
 
 import com.bernardomg.association.guest.adapter.inbound.jpa.repository.GuestSpringRepository;
 import com.bernardomg.association.guest.adapter.inbound.jpa.repository.JpaGuestRepository;
-import com.bernardomg.association.guest.adapter.inbound.jpa.repository.ReadGuestSpringRepository;
 import com.bernardomg.association.guest.domain.repository.GuestRepository;
 import com.bernardomg.association.guest.usecase.service.DefaultGuestService;
 import com.bernardomg.association.guest.usecase.service.DefaultProfileGuestService;
@@ -48,10 +47,9 @@ public class AssociationGuestAutoConfiguration {
 
     @Bean("guestRepository")
     public GuestRepository getGuestRepository(final GuestSpringRepository guestSpringRepository,
-            final ReadGuestSpringRepository readGuestSpringRepository,
             final ProfileSpringRepository profileSpringRepository,
             final ContactMethodSpringRepository contactMethodSpringRepository) {
-        return new JpaGuestRepository(guestSpringRepository, readGuestSpringRepository, profileSpringRepository,
+        return new JpaGuestRepository(guestSpringRepository, profileSpringRepository,
             contactMethodSpringRepository);
     }
 

@@ -1,7 +1,10 @@
 
 package com.bernardomg.association.calendar.game.test.adapter.inbound.jpa.repository.integration;
 
+import java.time.Instant;
+
 import org.assertj.core.api.Assertions;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +24,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("ScheduledGameRepository - save")
+@DisplayName("JpaScheduledGameRepository - save")
 class ITScheduledGameRepositorySave {
 
     @Autowired
@@ -50,7 +53,7 @@ class ITScheduledGameRepositorySave {
             .as("When a campaign is saved, then it is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit")
+            .ignoringFields("id", "number", "master.id", "master.number", "table.id", "types.audit", "audit")
             .isEqualTo(ScheduledGameEntities.weeklyCampaign());
     }
 
@@ -95,7 +98,7 @@ class ITScheduledGameRepositorySave {
             .as("When a draft scheduled game is saved, then it is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit")
+            .ignoringFields("id", "number", "master.id", "master.number", "table.id", "types.audit", "audit")
             .isEqualTo(ScheduledGameEntities.draft());
     }
 
@@ -121,6 +124,32 @@ class ITScheduledGameRepositorySave {
     }
 
     @Test
+    @DisplayName("When saving a game with unchanged recurrence, then recurrence evaluation is preserved")
+    @WeeklyScheduledGame
+    void testSave_Existing_RetainsRecurrenceEvaluation() {
+        final ScheduledGame                 scheduledGame;
+        final Instant                       evaluatedAt;
+        final Iterable<ScheduledGameEntity> scheduledGames;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.weeklyOneshotPublished();
+        evaluatedAt = Instant.parse("2025-01-01T00:00:00Z");
+
+        // WHEN
+        repository.save(scheduledGame);
+
+        // THEN
+        scheduledGames = springRepository.findAll();
+
+        Assertions.assertThat(scheduledGames)
+            .as("When saving a game with unchanged recurrence, then recurrence evaluation is preserved")
+            .singleElement()
+            .extracting(entity -> entity.getRecurrence()
+                .getLastEvaluatedAt())
+            .isEqualTo(evaluatedAt);
+    }
+
+    @Test
     @DisplayName("When a oneshot is saved, then it is persisted")
     @ValidProfile
     void testSave_Oneshot_PersistedData() {
@@ -140,7 +169,7 @@ class ITScheduledGameRepositorySave {
             .as("When a oneshot is saved, then it is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit")
+            .ignoringFields("id", "number", "master.id", "master.number", "table.id", "types.audit", "audit")
             .isEqualTo(ScheduledGameEntities.weeklyOneshot());
     }
 
@@ -185,7 +214,7 @@ class ITScheduledGameRepositorySave {
             .as("When a published scheduled game is saved, then it is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit")
+            .ignoringFields("id", "number", "master.id", "master.number", "table.id", "types.audit", "audit")
             .isEqualTo(ScheduledGameEntities.published());
     }
 
@@ -226,18 +255,20 @@ class ITScheduledGameRepositorySave {
         // THEN
         scheduledGames = springRepository.findAll();
 
-        Assertions.assertThat(scheduledGames)
-            .as("When changing the title, then the data is persisted")
-            .singleElement()
-            .usingRecursiveComparison()
-            .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit", "visibility")
-            .isEqualTo(ScheduledGameEntities.titleChange());
-
-        Assertions.assertThat(scheduledGames)
-            .singleElement()
-            .satisfies(entity -> Assertions.assertThat(entity.getVisibility()
-                .getName())
-                .isEqualTo(scheduledGame.visibility()));
+        SoftAssertions.assertSoftly(softly -> {
+            softly.assertThat(scheduledGames)
+                .as("The updated scheduled game data is persisted")
+                .singleElement()
+                .usingRecursiveComparison()
+                .ignoringFields("id", "number", "master.id", "master.number", "types.audit", "audit", "visibility")
+                .isEqualTo(ScheduledGameEntities.titleChange());
+            softly.assertThat(scheduledGames)
+                .as("The requested scheduled game visibility is persisted")
+                .singleElement()
+                .extracting(entity -> entity.getVisibility()
+                    .getName())
+                .isEqualTo(scheduledGame.visibility());
+        });
     }
 
     @Test

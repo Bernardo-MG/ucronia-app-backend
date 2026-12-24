@@ -35,10 +35,8 @@ class TestExcelPoiTransactionReportService {
     private TransactionRepository transactionRepository;
 
     @ParameterizedTest
-    @CsvSource({ "Europe/Madrid, 2026-01-14T23:00:00Z, 2026-01-15",
-            "Europe/Madrid, 2026-07-14T22:00:00Z, 2026-07-15",
-            "Europe/Madrid, 2026-11-30T23:00:00Z, 2026-12-01",
-            "Europe/Madrid, 2026-07-15T10:00:00Z, 2026-07-15",
+    @CsvSource({ "Europe/Madrid, 2026-01-14T23:00:00Z, 2026-01-15", "Europe/Madrid, 2026-07-14T22:00:00Z, 2026-07-15",
+            "Europe/Madrid, 2026-11-30T23:00:00Z, 2026-12-01", "Europe/Madrid, 2026-07-15T10:00:00Z, 2026-07-15",
             "UTC, 2026-07-14T22:00:00Z, 2026-07-14" })
     @DisplayName("The transaction date is exported in the report time zone")
     void testGetReport_Date(final String zone, final String timestamp, final String expectedDate) throws Exception {

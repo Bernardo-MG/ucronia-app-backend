@@ -45,7 +45,7 @@ import com.bernardomg.association.transaction.domain.repository.TransactionSumma
 import com.bernardomg.association.transaction.domain.repository.TransactionTypeRepository;
 
 @Configuration
-@EnableJpaAuditing
+@EnableJpaAuditing(modifyOnCreate = false)
 @EnableJpaRepositories(basePackages = { "com.bernardomg.association.transaction.adapter.inbound.jpa",
         "com.bernardomg.security.adapter.inbound.jpa" })
 @EntityScan(basePackages = { "com.bernardomg.association.transaction.adapter.inbound.jpa",
