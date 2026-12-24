@@ -29,7 +29,7 @@ class TestSpringSecurityAssetReadAuthorizer {
     private SpringSecurityAssetReadAuthorizer authorizer;
 
     @Mock
-    private ResourcePermissionEvaluator permissionEvaluator;
+    private ResourcePermissionEvaluator       permissionEvaluator;
 
     @AfterEach
     void clearSecurityContext() {

@@ -110,8 +110,7 @@ class ITMemberRepositorySaveAll {
             .as("When changing the member name, then the member is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "profile.id", "profile.number", "profile.contactChannels.id",
-                "profile.audit")
+            .ignoringFields("id", "profile.id", "profile.number", "profile.contactChannels.id", "profile.audit")
             .isEqualTo(ReadMemberEntities.firstNameChange());
     }
 
@@ -161,8 +160,7 @@ class ITMemberRepositorySaveAll {
             .as("When there is a valid member, then the member is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "memberNumber", "profile.id", "profile.number",
-                "profile.contactChannels.id",
+            .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
             .isEqualTo(ReadMemberEntities.active());
     }
@@ -188,8 +186,7 @@ class ITMemberRepositorySaveAll {
             .as("When the type is removed, then the member is not changed")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "profile.id", "profile.number", "profile.contactChannels.id",
-                "profile.audit")
+            .ignoringFields("id", "profile.id", "profile.number", "profile.contactChannels.id", "profile.audit")
             .isEqualTo(ReadMemberEntities.active());
     }
 

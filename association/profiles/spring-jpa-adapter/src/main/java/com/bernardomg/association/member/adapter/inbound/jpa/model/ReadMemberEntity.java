@@ -116,8 +116,8 @@ public class ReadMemberEntity implements Serializable {
 
     @Override
     public String toString() {
-        return "ReadMemberEntity [id=" + id + ", active=" + active + ", feeType=" + feeType
-                + ", memberNumber=" + memberNumber + ", profile=" + profile + ", renew=" + renew + "]";
+        return "ReadMemberEntity [id=" + id + ", active=" + active + ", feeType=" + feeType + ", memberNumber="
+                + memberNumber + ", profile=" + profile + ", renew=" + renew + "]";
     }
 
 }

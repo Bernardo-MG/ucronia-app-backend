@@ -69,19 +69,6 @@ class ITGuestRepositoryDelete {
     }
 
     @Test
-    @DisplayName("When deleting a guest, then the profile is deleted")
-    @ValidGuest
-    void testDelete_Profile() {
-        // WHEN
-        repository.delete(ProfileConstants.NUMBER);
-
-        // THEN
-        Assertions.assertThat(profileSpringRepository.count())
-            .as("When deleting a guest, then the profile is deleted")
-            .isZero();
-    }
-
-    @Test
     @DisplayName("When a profile has no guest role, then deleting a guest preserves the profile")
     @ValidProfile
     void testDelete_NoGuestRole_ProfilePreserved() {
@@ -92,6 +79,19 @@ class ITGuestRepositoryDelete {
         Assertions.assertThat(profileSpringRepository.findByNumber(ProfileConstants.NUMBER))
             .as("The profile without the guest role is preserved")
             .isPresent();
+    }
+
+    @Test
+    @DisplayName("When deleting a guest, then the profile is deleted")
+    @ValidGuest
+    void testDelete_Profile() {
+        // WHEN
+        repository.delete(ProfileConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(profileSpringRepository.count())
+            .as("When deleting a guest, then the profile is deleted")
+            .isZero();
     }
 
 }

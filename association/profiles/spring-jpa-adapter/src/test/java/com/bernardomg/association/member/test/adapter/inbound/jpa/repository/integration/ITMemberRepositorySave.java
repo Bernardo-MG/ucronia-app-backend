@@ -124,8 +124,7 @@ class ITMemberRepositorySave {
             .as("When a member name is changed, then the member is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "memberNumber", "profile.id", "profile.number",
-                "profile.contactChannels.id",
+            .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
             .isEqualTo(ReadMemberEntities.firstNameChange());
     }
@@ -236,8 +235,7 @@ class ITMemberRepositorySave {
             .as("When a member doesn't exist but the profile does, then the member is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "memberNumber", "profile.id", "profile.number",
-                "profile.contactChannels.id",
+            .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
             .isEqualTo(ReadMemberEntities.active());
     }
@@ -341,8 +339,7 @@ class ITMemberRepositorySave {
             .as("When there is a member, then the member is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "memberNumber", "profile.id", "profile.number",
-                "profile.contactChannels.id",
+            .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
             .isEqualTo(ReadMemberEntities.active());
     }
@@ -368,8 +365,7 @@ class ITMemberRepositorySave {
             .as("When the type is removed, then the member is not changed")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "memberNumber", "profile.id", "profile.number",
-                "profile.contactChannels.id",
+            .ignoringFields("id", "memberNumber", "profile.id", "profile.number", "profile.contactChannels.id",
                 "profile.audit")
             .isEqualTo(ReadMemberEntities.active());
     }

@@ -51,8 +51,6 @@ public interface ReadMemberSpringRepository
             """)
     public void deleteByNumber(@Param("number") final Long number);
 
-    public boolean existsByProfileIdentifier(final String identifier);
-
     @Query("""
             SELECT CASE WHEN COUNT(m) > 0 THEN TRUE ELSE FALSE END AS exists
             FROM ReadMember m
@@ -61,6 +59,8 @@ public interface ReadMemberSpringRepository
             """)
     public boolean existsByIdentifierForAnother(@Param("number") final Long number,
             @Param("identifier") final String identifier);
+
+    public boolean existsByProfileIdentifier(final String identifier);
 
     public boolean existsByProfileNumber(final Long number);
 

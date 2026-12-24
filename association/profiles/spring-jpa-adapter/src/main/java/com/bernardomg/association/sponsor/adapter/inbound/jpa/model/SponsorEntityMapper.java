@@ -46,7 +46,7 @@ import com.bernardomg.security.domain.audit.model.AuditDetails.AuditUser;
 public final class SponsorEntityMapper {
 
     public static final Sponsor toDomain(final ReadSponsorEntity entity) {
-        final ProfileEntity             profile;
+        final ProfileEntity              profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
         final AuditDetails               audit;

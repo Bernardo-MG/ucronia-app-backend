@@ -73,7 +73,7 @@ public final class MemberEntityMapper {
 
     public static final Member toDomain(final ReadMemberEntity entity) {
         final FeeType                    feeType;
-        final ProfileEntity             profile;
+        final ProfileEntity              profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
         final AuditDetails               audit;
@@ -96,9 +96,9 @@ public final class MemberEntityMapper {
 
         audit = toDomain(profile.getAudit());
         return new Member(Optional.ofNullable(profile.getIdentifier()), profile.getNumber(), entity.getMemberNumber(),
-            name, Optional.ofNullable(profile.getBirthDate()), contactChannels, Optional.ofNullable(profile.getAddress()),
-            Optional.ofNullable(profile.getComments()), entity.getActive(), entity.getRenew(), feeType,
-            profile.getTypes(), audit);
+            name, Optional.ofNullable(profile.getBirthDate()), contactChannels,
+            Optional.ofNullable(profile.getAddress()), Optional.ofNullable(profile.getComments()), entity.getActive(),
+            entity.getRenew(), feeType, profile.getTypes(), audit);
     }
 
     public static final MemberEntity toEntity(final MemberEntity entity, final Member data,

@@ -103,19 +103,6 @@ class ITMemberRepositoryDelete {
     }
 
     @Test
-    @DisplayName("When there is a profile with no member role, then nothing is deleted")
-    @ValidProfile
-    void testDelete_NoMembership() {
-        // WHEN
-        repository.delete(MemberConstants.NUMBER);
-
-        // THEN
-        Assertions.assertThat(springRepository.count())
-            .as("When there is a profile with no member role, then nothing is deleted")
-            .isZero();
-    }
-
-    @Test
     @DisplayName("When a profile has no member role, then deleting a member preserves the profile")
     @ValidProfile
     void testDelete_NoMemberRole_ProfilePreserved() {
@@ -126,6 +113,19 @@ class ITMemberRepositoryDelete {
         Assertions.assertThat(profileSpringRepository.findByNumber(MemberConstants.NUMBER))
             .as("The profile without the member role is preserved")
             .isPresent();
+    }
+
+    @Test
+    @DisplayName("When there is a profile with no member role, then nothing is deleted")
+    @ValidProfile
+    void testDelete_NoMembership() {
+        // WHEN
+        repository.delete(MemberConstants.NUMBER);
+
+        // THEN
+        Assertions.assertThat(springRepository.count())
+            .as("When there is a profile with no member role, then nothing is deleted")
+            .isZero();
     }
 
 }

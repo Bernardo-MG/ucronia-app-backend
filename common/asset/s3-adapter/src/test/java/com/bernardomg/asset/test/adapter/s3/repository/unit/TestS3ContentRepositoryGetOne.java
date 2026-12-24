@@ -69,7 +69,8 @@ class TestS3ContentRepositoryGetOne {
         content = repository.getOne(ContentConstants.KEY);
 
         // THEN
-        data = content.data().readAllBytes();
+        data = content.data()
+            .readAllBytes();
         SoftAssertions.assertSoftly(soft -> {
             soft.assertThat(data)
                 .as("When getting image content, then data and media type are returned")
@@ -131,7 +132,8 @@ class TestS3ContentRepositoryGetOne {
         content = repository.getOne(ContentConstants.KEY);
 
         // THEN
-        data = content.data().readAllBytes();
+        data = content.data()
+            .readAllBytes();
         SoftAssertions.assertSoftly(soft -> {
             soft.assertThat(data)
                 .as("When getting image content without a media type, then the default media type is returned")

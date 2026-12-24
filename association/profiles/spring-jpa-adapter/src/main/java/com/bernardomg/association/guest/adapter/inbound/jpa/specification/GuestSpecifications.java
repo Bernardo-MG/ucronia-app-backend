@@ -64,12 +64,15 @@ public final class GuestSpecifications {
         final String likePattern = "%" + pattern.toLowerCase() + "%";
 
         return (root, query, cb) -> cb.or(cb.like(cb.lower(root.get("profile")
-                .get("firstName")), likePattern),
-            cb.like(cb.lower(root.get("profile")
-                .get("lastName")), likePattern),
+            .get("firstName")), likePattern), cb.like(cb.lower(
+                root.get("profile")
+                    .get("lastName")),
+                likePattern),
             cb.like(cb.lower(cb.concat(root.get("profile")
-                .get("firstName"), cb.concat(" ", root.get("profile")
-                .get("lastName")))), likePattern));
+                .get("firstName"),
+                cb.concat(" ", root.get("profile")
+                    .get("lastName")))),
+                likePattern));
     }
 
     private GuestSpecifications() {

@@ -134,9 +134,8 @@ class TestAssetServiceUpdate {
         // THEN
         Assertions.assertThat(mockingDetails(contentRepository).getInvocations())
             .as("When an asset update commits, then only the original content is deleted")
-            .filteredOn(invocation -> "delete"
-                .equals(invocation.getMethod()
-                    .getName()))
+            .filteredOn(invocation -> "delete".equals(invocation.getMethod()
+                .getName()))
             .singleElement()
             .extracting(invocation -> invocation.getArgument(0, String.class))
             .isEqualTo(AssetConstants.KEY);
@@ -164,9 +163,8 @@ class TestAssetServiceUpdate {
         // THEN
         Assertions.assertThat(mockingDetails(contentRepository).getInvocations())
             .as("When an asset update rolls back, then only the replacement content is deleted")
-            .filteredOn(invocation -> "delete"
-                .equals(invocation.getMethod()
-                    .getName()))
+            .filteredOn(invocation -> "delete".equals(invocation.getMethod()
+                .getName()))
             .singleElement()
             .extracting(invocation -> invocation.getArgument(0, String.class))
             .isEqualTo(AssetConstants.CHANGE_KEY);
@@ -253,9 +251,8 @@ class TestAssetServiceUpdate {
         // THEN
         Assertions.assertThat(mockingDetails(contentRepository).getInvocations())
             .as("When the asset update outcome is unknown, then no content is deleted")
-            .filteredOn(invocation -> "delete"
-                .equals(invocation.getMethod()
-                    .getName()))
+            .filteredOn(invocation -> "delete".equals(invocation.getMethod()
+                .getName()))
             .isEmpty();
     }
 
@@ -279,9 +276,8 @@ class TestAssetServiceUpdate {
         // THEN
         Assertions.assertThat(mockingDetails(contentRepository).getInvocations())
             .as("When an asset update has not committed, then no content is deleted")
-            .filteredOn(invocation -> "delete"
-                .equals(invocation.getMethod()
-                    .getName()))
+            .filteredOn(invocation -> "delete".equals(invocation.getMethod()
+                .getName()))
             .isEmpty();
     }
 

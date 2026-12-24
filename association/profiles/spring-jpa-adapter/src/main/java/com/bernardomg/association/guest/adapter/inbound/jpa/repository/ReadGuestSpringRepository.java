@@ -50,8 +50,6 @@ public interface ReadGuestSpringRepository
             """)
     public void deleteByNumber(@Param("number") final Long number);
 
-    public boolean existsByProfileIdentifier(final String identifier);
-
     @Query("""
             SELECT CASE WHEN COUNT(g) > 0 THEN TRUE ELSE FALSE END AS exists
             FROM ReadGuest g
@@ -60,6 +58,8 @@ public interface ReadGuestSpringRepository
             """)
     public boolean existsByIdentifierForAnother(@Param("number") final Long number,
             @Param("identifier") final String identifier);
+
+    public boolean existsByProfileIdentifier(final String identifier);
 
     public boolean existsByProfileNumber(final Long number);
 

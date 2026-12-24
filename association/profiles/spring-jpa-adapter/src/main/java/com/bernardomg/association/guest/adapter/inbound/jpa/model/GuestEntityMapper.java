@@ -80,7 +80,7 @@ public final class GuestEntityMapper {
     }
 
     public static final Guest toDomain(final ReadGuestEntity entity) {
-        final ProfileEntity             profile;
+        final ProfileEntity              profile;
         final Name                       name;
         final Collection<ContactChannel> contactChannels;
         final AuditDetails               audit;

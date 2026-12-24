@@ -55,8 +55,8 @@ class ITSponsorRepositoryFindAllSort {
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .usingRecursiveComparison()
             .ignoringFields("audit")
-            .isEqualTo(List.of(Sponsors.forNumber(1), Sponsors.forNumber(2), Sponsors.forNumber(3), Sponsors.forNumber(4),
-                Sponsors.forNumber(5)));
+            .isEqualTo(List.of(Sponsors.forNumber(1), Sponsors.forNumber(2), Sponsors.forNumber(3),
+                Sponsors.forNumber(4), Sponsors.forNumber(5)));
     }
 
     @Test
@@ -82,8 +82,8 @@ class ITSponsorRepositoryFindAllSort {
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .usingRecursiveComparison()
             .ignoringFields("audit")
-            .isEqualTo(List.of(Sponsors.forNumber(5), Sponsors.forNumber(4), Sponsors.forNumber(3), Sponsors.forNumber(2),
-                Sponsors.forNumber(1)));
+            .isEqualTo(List.of(Sponsors.forNumber(5), Sponsors.forNumber(4), Sponsors.forNumber(3),
+                Sponsors.forNumber(2), Sponsors.forNumber(1)));
     }
 
     @Test
@@ -109,8 +109,8 @@ class ITSponsorRepositoryFindAllSort {
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .usingRecursiveComparison()
             .ignoringFields("audit")
-            .isEqualTo(List.of(Sponsors.forNumber(1), Sponsors.forNumber(2), Sponsors.forNumber(3), Sponsors.forNumber(4),
-                Sponsors.forNumber(5)));
+            .isEqualTo(List.of(Sponsors.forNumber(1), Sponsors.forNumber(2), Sponsors.forNumber(3),
+                Sponsors.forNumber(4), Sponsors.forNumber(5)));
     }
 
     @Test
@@ -136,8 +136,8 @@ class ITSponsorRepositoryFindAllSort {
             .asInstanceOf(InstanceOfAssertFactories.LIST)
             .usingRecursiveComparison()
             .ignoringFields("audit")
-            .isEqualTo(List.of(Sponsors.forNumber(5), Sponsors.forNumber(4), Sponsors.forNumber(3), Sponsors.forNumber(2),
-                Sponsors.forNumber(1)));
+            .isEqualTo(List.of(Sponsors.forNumber(5), Sponsors.forNumber(4), Sponsors.forNumber(3),
+                Sponsors.forNumber(2), Sponsors.forNumber(1)));
     }
 
 }

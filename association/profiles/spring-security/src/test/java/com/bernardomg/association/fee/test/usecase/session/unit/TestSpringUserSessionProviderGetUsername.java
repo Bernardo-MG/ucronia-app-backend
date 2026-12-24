@@ -1,3 +1,4 @@
+
 package com.bernardomg.association.fee.test.usecase.session.unit;
 
 import static org.mockito.BDDMockito.given;
@@ -51,7 +52,8 @@ class TestSpringUserSessionProviderGetUsername {
         action = () -> userSessionProvider.getUsername();
 
         // THEN
-        Assertions.assertThatThrownBy(action).as("When the user is anonymous, then an exception is thrown")
+        Assertions.assertThatThrownBy(action)
+            .as("When the user is anonymous, then an exception is thrown")
             .isInstanceOf(AuthenticationCredentialsNotFoundException.class);
     }
 
@@ -71,7 +73,8 @@ class TestSpringUserSessionProviderGetUsername {
         username = userSessionProvider.getUsername();
 
         // THEN
-        Assertions.assertThat(username).as("When the user is authenticated, then the username is returned")
+        Assertions.assertThat(username)
+            .as("When the user is authenticated, then the username is returned")
             .isEqualTo(UserConstants.USERNAME);
     }
 

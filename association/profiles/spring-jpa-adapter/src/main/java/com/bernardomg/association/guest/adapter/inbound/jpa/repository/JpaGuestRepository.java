@@ -220,9 +220,8 @@ public final class JpaGuestRepository implements GuestRepository {
                 name = prop.name()
                     .replaceFirst("^name\\.", "");
                 return switch (name.split("\\.", 2)[0]) {
-                    case "address", "audit", "birthDate", "comments", "contactChannels", "firstName", "identifier",
-                            "lastName", "nickname", "number", "types" ->
-                        new Property("profile." + name, prop.direction());
+                    case "address", "audit", "birthDate", "comments", "contactChannels", "firstName", "identifier", "lastName", "nickname", "number", "types" -> new Property(
+                        "profile." + name, prop.direction());
                     default -> prop;
                 };
             })

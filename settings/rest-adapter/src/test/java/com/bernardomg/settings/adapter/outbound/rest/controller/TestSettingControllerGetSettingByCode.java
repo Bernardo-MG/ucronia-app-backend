@@ -32,10 +32,10 @@ class TestSettingControllerGetSettingByCode {
     @InjectMocks
     private SettingController controller;
 
-    private MockMvc        mockMvc;
+    private MockMvc           mockMvc;
 
     @Mock
-    private SettingService service;
+    private SettingService    service;
 
     @BeforeEach
     void setUp() {
