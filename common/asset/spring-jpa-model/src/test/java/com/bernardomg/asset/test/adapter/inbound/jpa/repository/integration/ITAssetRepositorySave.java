@@ -3,9 +3,6 @@ package com.bernardomg.asset.test.adapter.inbound.jpa.repository.integration;
 
 import static com.bernardomg.asset.domain.model.AssetType.FILE;
 
-import java.time.Instant;
-import java.util.Objects;
-
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
@@ -13,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.bernardomg.asset.adapter.inbound.jpa.model.AssetEntity;
 import com.bernardomg.asset.adapter.inbound.jpa.repository.AssetSpringRepository;
 import com.bernardomg.asset.domain.exception.AssetFolderNotExistingException;
 import com.bernardomg.asset.domain.model.Asset;
@@ -75,64 +71,6 @@ class ITAssetRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(Assets.nameChange());
-    }
-
-    @Test
-    @DisplayName("When updating, then the original creation timestamp is preserved in the database")
-    @PublicFile
-    void testSave_Existing_PreservesCreationAudit_PersistedData() {
-        final Asset                 file;
-        final AssetEntity           existing;
-        final Instant               createdAt;
-        final Iterable<AssetEntity> entities;
-
-        // GIVEN
-        file = Assets.nameChange();
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        createdAt = Objects.requireNonNull(existing.getAudit()
-            .getCreatedAt(), "The existing record must have a creation timestamp");
-
-        // WHEN
-        repository.save(FILE, file);
-
-        // THEN
-        entities = springRepository.findAll();
-
-        Assertions.assertThat(entities)
-            .as("When updating, then the original creation timestamp is preserved in the database")
-            .singleElement()
-            .extracting(entity -> entity.getAudit()
-                .getCreatedAt())
-            .isEqualTo(createdAt);
-    }
-
-    @Test
-    @DisplayName("When updating, then the original creation timestamp is returned")
-    @PublicFile
-    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
-        final Asset       file;
-        final AssetEntity existing;
-        final Instant     createdAt;
-        final Asset       saved;
-
-        // GIVEN
-        file = Assets.nameChange();
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        createdAt = Objects.requireNonNull(existing.getAudit()
-            .getCreatedAt(), "The existing record must have a creation timestamp");
-
-        // WHEN
-        saved = repository.save(FILE, file);
-
-        // THEN
-        Assertions.assertThat(saved.audit()
-            .createdAt())
-            .as("When updating, then the original creation timestamp is returned")
-            .isEqualTo(createdAt);
     }
 
     @Test

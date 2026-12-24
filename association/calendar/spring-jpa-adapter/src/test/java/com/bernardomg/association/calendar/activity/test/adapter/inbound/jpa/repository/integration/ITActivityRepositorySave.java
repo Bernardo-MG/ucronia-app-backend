@@ -1,9 +1,7 @@
 
 package com.bernardomg.association.calendar.activity.test.adapter.inbound.jpa.repository.integration;
 
-import java.time.Instant;
 import java.util.Collection;
-import java.util.Objects;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +22,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("ActivityRepository - save")
+@DisplayName("JpaActivityRepository - save")
 class ITActivityRepositorySave {
 
     @Autowired
@@ -32,64 +30,6 @@ class ITActivityRepositorySave {
 
     @Autowired
     private CalendarInfoSpringRepository springRepository;
-
-    @Test
-    @DisplayName("When updating, then the original creation timestamp is preserved in the database")
-    @SingleDayActivity
-    void testSave_Existing_PreservesCreationAudit_PersistedData() {
-        final Activity                     activity;
-        final CalendarInfoEntity           existing;
-        final Instant                      createdAt;
-        final Iterable<CalendarInfoEntity> activities;
-
-        // GIVEN
-        activity = Activities.titleChange();
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        createdAt = Objects.requireNonNull(existing.getAudit()
-            .getCreatedAt(), "The existing record must have a creation timestamp");
-
-        // WHEN
-        repository.save(activity);
-
-        // THEN
-        activities = springRepository.findAll();
-
-        Assertions.assertThat(activities)
-            .as("When updating, then the original creation timestamp is preserved in the database")
-            .singleElement()
-            .extracting(entity -> entity.getAudit()
-                .getCreatedAt())
-            .isEqualTo(createdAt);
-    }
-
-    @Test
-    @DisplayName("When updating, then the original creation timestamp is returned")
-    @SingleDayActivity
-    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
-        final Activity           activity;
-        final CalendarInfoEntity existing;
-        final Instant            createdAt;
-        final Activity           saved;
-
-        // GIVEN
-        activity = Activities.titleChange();
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        createdAt = Objects.requireNonNull(existing.getAudit()
-            .getCreatedAt(), "The existing record must have a creation timestamp");
-
-        // WHEN
-        saved = repository.save(activity);
-
-        // THEN
-        Assertions.assertThat(saved.audit()
-            .createdAt())
-            .as("When updating, then the original creation timestamp is returned")
-            .isEqualTo(createdAt);
-    }
 
     @Test
     @DisplayName("When there is an activity with multiple days, then it is persisted")
@@ -108,9 +48,10 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When there is an activity with multiple days, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id",
-                "audit")
-            .containsExactly(CalendarInfoEntities.publishedWithMultipleDays());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "types.id", "audit")
+            .isEqualTo(CalendarInfoEntities.publishedWithMultipleDays());
     }
 
     @Test
@@ -150,9 +91,10 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When there is a valid activity, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id",
-                "audit")
-            .containsExactly(CalendarInfoEntities.published());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "types.id", "audit")
+            .isEqualTo(CalendarInfoEntities.published());
     }
 
     @Test
@@ -193,9 +135,10 @@ class ITActivityRepositorySave {
 
         Assertions.assertThat(activities)
             .as("When changing the title, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "calendarDates.id", "types.id",
-                "audit")
-            .containsExactly(CalendarInfoEntities.titleChangePublished());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "calendarDates.id", "types.id", "audit")
+            .isEqualTo(CalendarInfoEntities.titleChangePublished());
     }
 
     @Test

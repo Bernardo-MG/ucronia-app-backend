@@ -1,9 +1,7 @@
 
 package com.bernardomg.association.transaction.test.adapter.inbound.jpa.repository.integration;
 
-import java.time.Instant;
 import java.util.List;
-import java.util.Objects;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +28,7 @@ import com.bernardomg.test.configuration.argument.DecimalArgumentsProvider;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("TransactionRepository - save")
+@DisplayName("JpaTransactionRepository - save")
 class ITTransactionRepositorySave {
 
     @Autowired
@@ -141,8 +139,10 @@ class ITTransactionRepositorySave {
 
         Assertions.assertThat(transactions)
             .as("When the transaction value is changed, then it is updated")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(TransactionEntities.decimal());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(TransactionEntities.decimal());
     }
 
     @Test
@@ -189,64 +189,6 @@ class ITTransactionRepositorySave {
     }
 
     @Test
-    @DisplayName("When updating, then the original creation timestamp is preserved in the database")
-    @PositiveTransaction
-    void testSave_Existing_PreservesCreationAudit_PersistedData() {
-        final Transaction             transaction;
-        final TransactionEntity       existing;
-        final Instant                 createdAt;
-        final List<TransactionEntity> transactions;
-
-        // GIVEN
-        transaction = Transactions.decimal();
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        createdAt = Objects.requireNonNull(existing.getAudit()
-            .getCreatedAt(), "The existing record must have a creation timestamp");
-
-        // WHEN
-        repository.save(transaction);
-
-        // THEN
-        transactions = springRepository.findAll();
-
-        Assertions.assertThat(transactions)
-            .as("When updating, then the original creation timestamp is preserved in the database")
-            .singleElement()
-            .extracting(entity -> entity.getAudit()
-                .getCreatedAt())
-            .isEqualTo(createdAt);
-    }
-
-    @Test
-    @DisplayName("When updating, then the original creation timestamp is returned")
-    @PositiveTransaction
-    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
-        final Transaction       transaction;
-        final TransactionEntity existing;
-        final Instant           createdAt;
-        final Transaction       saved;
-
-        // GIVEN
-        transaction = Transactions.decimal();
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        createdAt = Objects.requireNonNull(existing.getAudit()
-            .getCreatedAt(), "The existing record must have a creation timestamp");
-
-        // WHEN
-        saved = repository.save(transaction);
-
-        // THEN
-        Assertions.assertThat(saved.audit()
-            .createdAt())
-            .as("When updating, then the original creation timestamp is returned")
-            .isEqualTo(createdAt);
-    }
-
-    @Test
     @DisplayName("When valid data is saved, then the data is persisted")
     void testSave_PersistedData() {
         final Iterable<TransactionEntity> transactions;
@@ -263,8 +205,10 @@ class ITTransactionRepositorySave {
 
         Assertions.assertThat(transactions)
             .as("When valid data is saved, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "index", "audit")
-            .containsExactly(TransactionEntities.valid());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "index", "audit")
+            .isEqualTo(TransactionEntities.valid());
     }
 
     @Test

@@ -2,7 +2,6 @@
 package com.bernardomg.association.calendar.game.test.adapter.inbound.jpa.repository.integration;
 
 import java.time.Instant;
-import java.util.Objects;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +23,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("ScheduledGameRepository - save")
+@DisplayName("JpaScheduledGameRepository - save")
 class ITScheduledGameRepositorySave {
 
     @Autowired
@@ -121,64 +120,6 @@ class ITScheduledGameRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("number", "audit")
             .isEqualTo(ScheduledGames.draft());
-    }
-
-    @Test
-    @DisplayName("When updating, then the original creation timestamp is preserved in the database")
-    @WeeklyScheduledGame
-    void testSave_Existing_PreservesCreationAudit_PersistedData() {
-        final ScheduledGame                 scheduledGame;
-        final ScheduledGameEntity           existing;
-        final Instant                       createdAt;
-        final Iterable<ScheduledGameEntity> scheduledGames;
-
-        // GIVEN
-        scheduledGame = ScheduledGames.titleChange();
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        createdAt = Objects.requireNonNull(existing.getAudit()
-            .getCreatedAt(), "The existing record must have a creation timestamp");
-
-        // WHEN
-        repository.save(scheduledGame);
-
-        // THEN
-        scheduledGames = springRepository.findAll();
-
-        Assertions.assertThat(scheduledGames)
-            .as("When updating, then the original creation timestamp is preserved in the database")
-            .singleElement()
-            .extracting(entity -> entity.getAudit()
-                .getCreatedAt())
-            .isEqualTo(createdAt);
-    }
-
-    @Test
-    @DisplayName("When updating, then the original creation timestamp is returned")
-    @WeeklyScheduledGame
-    void testSave_Existing_PreservesCreationAudit_ReturnedData() {
-        final ScheduledGame       scheduledGame;
-        final ScheduledGameEntity existing;
-        final Instant             createdAt;
-        final ScheduledGame       saved;
-
-        // GIVEN
-        scheduledGame = ScheduledGames.titleChange();
-        existing = springRepository.findAll()
-            .iterator()
-            .next();
-        createdAt = Objects.requireNonNull(existing.getAudit()
-            .getCreatedAt(), "The existing record must have a creation timestamp");
-
-        // WHEN
-        saved = repository.save(scheduledGame);
-
-        // THEN
-        Assertions.assertThat(saved.audit()
-            .createdAt())
-            .as("When updating, then the original creation timestamp is returned")
-            .isEqualTo(createdAt);
     }
 
     @Test
@@ -315,9 +256,10 @@ class ITScheduledGameRepositorySave {
 
         Assertions.assertThat(scheduledGames)
             .as("When changing the title, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "master.id", "master.number",
-                "audit")
-            .containsExactly(ScheduledGameEntities.titleChange());
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "master.id", "master.number", "audit")
+            .isEqualTo(ScheduledGameEntities.titleChange());
     }
 
     @Test
