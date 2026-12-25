@@ -24,7 +24,6 @@
 
 package com.bernardomg.association.calendar.game.adapter.inbound.jpa.model;
 
-import java.util.Objects;
 import java.util.Optional;
 
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoRecurrence;
@@ -47,15 +46,24 @@ public final class ScheduledGameEntityMapper {
         final GameSessionType      gameSessionType;
         final AuditDetails         audit;
         final Optional<Long>       table;
+        final RecurrenceStatus     recurrenceStatus;
 
         if (entity.getRecurrence() == null) {
             recurrence = Optional.empty();
         } else {
+            if (entity.getRecurrence()
+                .getStatus() == null) {
+                recurrenceStatus = RecurrenceStatus.ACTIVE;
+            } else {
+                recurrenceStatus = entity.getRecurrence()
+                    .getStatus()
+                    .getName();
+            }
             recurrence = Optional.of(new Recurrence(entity.getRecurrence()
                 .getInterval(),
                 entity.getRecurrence()
                     .getUnit(),
-                RecurrenceStatus.ACTIVE));
+                recurrenceStatus));
         }
 
         gameSessionType = (entity.getTypes() != null) && entity.getTypes()
@@ -83,31 +91,18 @@ public final class ScheduledGameEntityMapper {
     }
 
     public static final ScheduledGameEntity toEntity(final ScheduledGame scheduledGame) {
-        final ScheduledGameEntity    entity;
-        final CalendarInfoRecurrence recurrence;
+        final ScheduledGameEntity entity;
 
         entity = new ScheduledGameEntity();
         entity.setNumber(scheduledGame.number());
-        entity.setTitle(scheduledGame.title());
-        entity.setDescription(scheduledGame.description());
-        entity.setLocation(scheduledGame.location());
-        entity.setMaxPlayers(scheduledGame.maxPlayers());
-        entity.setImage(scheduledGame.image());
-        entity.setStart(scheduledGame.start());
 
-        recurrence = scheduledGame.recurrence()
-            .map(ScheduledGameEntityMapper::toEntity)
-            .orElse(null);
-        if (!Objects.equals(recurrence, entity.getRecurrence())) {
-            entity.setRecurrence(recurrence);
-        }
-
-        return entity;
+        return toEntity(entity, scheduledGame);
     }
 
     public static final ScheduledGameEntity toEntity(final ScheduledGameEntity entity,
             final ScheduledGame scheduledGame) {
         final CalendarInfoRecurrence recurrence;
+        final Recurrence             requestedRecurrence;
 
         entity.setTitle(scheduledGame.title());
         entity.setDescription(scheduledGame.description());
@@ -116,11 +111,18 @@ public final class ScheduledGameEntityMapper {
         entity.setImage(scheduledGame.image());
         entity.setStart(scheduledGame.start());
 
-        recurrence = scheduledGame.recurrence()
-            .map(ScheduledGameEntityMapper::toEntity)
-            .orElse(null);
-        if (!Objects.equals(recurrence, entity.getRecurrence())) {
-            entity.setRecurrence(recurrence);
+        if (scheduledGame.recurrence()
+            .isEmpty()) {
+            entity.setRecurrence(null);
+        } else {
+            if (entity.getRecurrence() == null) {
+                entity.setRecurrence(new CalendarInfoRecurrence());
+            }
+            recurrence = entity.getRecurrence();
+            requestedRecurrence = scheduledGame.recurrence()
+                .get();
+            recurrence.setInterval(requestedRecurrence.interval());
+            recurrence.setUnit(requestedRecurrence.unit());
         }
 
         return entity;
@@ -149,16 +151,6 @@ public final class ScheduledGameEntityMapper {
         }
 
         return auditDetails;
-    }
-
-    private static final CalendarInfoRecurrence toEntity(final Recurrence rec) {
-        final CalendarInfoRecurrence recurrence;
-
-        recurrence = new CalendarInfoRecurrence();
-        recurrence.setInterval(rec.interval());
-        recurrence.setUnit(rec.unit());
-
-        return recurrence;
     }
 
     private ScheduledGameEntityMapper() {

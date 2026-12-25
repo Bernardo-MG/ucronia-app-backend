@@ -226,7 +226,10 @@ public final class ScheduledGameDtoMapper {
                 .get()
                 .interval())
                 .unit(unit)
-                .status(RecurrenceStatusDto.ACTIVE);
+                .status(RecurrenceStatusDto.valueOf(scheduledGame.recurrence()
+                    .get()
+                    .status()
+                    .name()));
         }
         gameTypeDto = toGameSessionTypeDto(scheduledGame.gameSessionType());
         status = CalendarStatusDto.valueOf(scheduledGame.status()

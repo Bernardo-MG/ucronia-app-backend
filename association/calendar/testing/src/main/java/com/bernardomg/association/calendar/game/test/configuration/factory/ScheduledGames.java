@@ -12,6 +12,16 @@ import com.bernardomg.association.calendar.game.domain.model.ScheduledGame;
 
 public final class ScheduledGames {
 
+    public static final ScheduledGame bimonthly() {
+        final Recurrence recurrence;
+
+        recurrence = new Recurrence(2, RecurrenceUnit.MONTHLY, RecurrenceStatus.ACTIVE);
+        return new ScheduledGame(ScheduledGameConstants.NUMBER, ScheduledGameConstants.TITLE,
+            ScheduledGameConstants.DESCRIPTION, ScheduledGameConstants.LOCATION, Optional.empty(),
+            ScheduledGameConstants.NUMBER_MASTER, ScheduledGameConstants.MAX_PLAYERS, ScheduledGameConstants.IMAGE,
+            ScheduledGameConstants.START, Optional.of(recurrence), CalendarStatus.PUBLISHED, GameSessionType.ONESHOT);
+    }
+
     public static final ScheduledGame cancelled() {
         return forStatus(CalendarStatus.CANCELLED);
     }

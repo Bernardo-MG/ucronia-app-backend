@@ -5,20 +5,27 @@ import java.time.Instant;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.calendar.TestApplication;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarDateEntity;
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarDateSpringRepository;
+import com.bernardomg.association.calendar.domain.model.Recurrence.RecurrenceUnit;
 import com.bernardomg.association.calendar.game.adapter.inbound.jpa.model.ScheduledGameEntity;
 import com.bernardomg.association.calendar.game.adapter.inbound.jpa.repository.ScheduledGameSpringRepository;
 import com.bernardomg.association.calendar.game.domain.model.ScheduledGame;
 import com.bernardomg.association.calendar.game.domain.repository.ScheduledGameRepository;
 import com.bernardomg.association.calendar.game.test.configuration.data.annotation.ValidTable;
 import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
+import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGameWithOccurrence;
+import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGameConstants;
 import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGames;
 import com.bernardomg.association.calendar.game.test.factory.ScheduledGameEntities;
+import com.bernardomg.association.calendar.test.factory.CalendarDateEntities;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
 import com.bernardomg.test.annotation.IntegrationTest;
 
@@ -26,6 +33,9 @@ import com.bernardomg.test.annotation.IntegrationTest;
 @SpringBootTest(classes = TestApplication.class)
 @DisplayName("JpaScheduledGameRepository - save")
 class ITScheduledGameRepositorySave {
+
+    @Autowired
+    private CalendarDateSpringRepository  calendarDateSpringRepository;
 
     @Autowired
     private ScheduledGameRepository       repository;
@@ -121,6 +131,82 @@ class ITScheduledGameRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("number", "audit")
             .isEqualTo(ScheduledGames.draft());
+    }
+
+    @Test
+    @DisplayName("When the recurrence rule changes, then its evaluation timestamp is preserved")
+    @WeeklyScheduledGame
+    void testSave_Existing_RecurrenceChange_RetainsEvaluation() {
+        final ScheduledGame                 scheduledGame;
+        final Iterable<ScheduledGameEntity> scheduledGames;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.bimonthly();
+
+        // WHEN
+        repository.save(scheduledGame);
+
+        // THEN
+        scheduledGames = springRepository.findAll();
+
+        Assertions.assertThat(scheduledGames)
+            .as("The new recurrence rule retains the existing evaluation timestamp")
+            .singleElement()
+            .extracting(entity -> Tuple.tuple(entity.getRecurrence()
+                .getInterval(),
+                entity.getRecurrence()
+                    .getUnit(),
+                entity.getRecurrence()
+                    .getLastEvaluatedAt()))
+            .isEqualTo(Tuple.tuple(2, RecurrenceUnit.MONTHLY, ScheduledGameConstants.EVALUATED_AT));
+    }
+
+    @Test
+    @DisplayName("When the recurrence changes, then existing occurrences are preserved")
+    @WeeklyScheduledGameWithOccurrence
+    void testSave_Existing_RecurrenceChange_RetainsOccurrence() {
+        final ScheduledGame                scheduledGame;
+        final Iterable<CalendarDateEntity> occurrences;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.bimonthly();
+
+        // WHEN
+        repository.save(scheduledGame);
+
+        // THEN
+        occurrences = calendarDateSpringRepository.findAll();
+
+        Assertions.assertThat(occurrences)
+            .as("The existing occurrence is preserved")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "calendarInfo", "audit")
+            .isEqualTo(CalendarDateEntities.valid());
+    }
+
+    @Test
+    @DisplayName("When the recurrence is removed, then existing occurrences are preserved")
+    @WeeklyScheduledGameWithOccurrence
+    void testSave_Existing_RecurrenceRemoval_RetainsOccurrence() {
+        final ScheduledGame                scheduledGame;
+        final Iterable<CalendarDateEntity> occurrences;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.published();
+
+        // WHEN
+        repository.save(scheduledGame);
+
+        // THEN
+        occurrences = calendarDateSpringRepository.findAll();
+
+        Assertions.assertThat(occurrences)
+            .as("The existing occurrence is preserved")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "calendarInfo", "audit")
+            .isEqualTo(CalendarDateEntities.valid());
     }
 
     @Test

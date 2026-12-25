@@ -28,6 +28,8 @@ public final class ScheduledGameConstants {
 
     public static final String  DESCRIPTION                   = "Game description";
 
+    public static final Instant EVALUATED_AT                  = Instant.parse("2025-01-01T00:00:00Z");
+
     public static final String  IMAGE                         = "image.png";
 
     public static final String  LOCATION                      = "Location";
