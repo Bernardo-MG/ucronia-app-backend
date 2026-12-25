@@ -1,6 +1,7 @@
 
 package com.bernardomg.association.member.adapter.outbound.rest.controller;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -94,6 +95,7 @@ class TestPublicMemberControllerGetAllPublicMembers {
         mockMvc.perform(get("/member").contentType(MediaType.APPLICATION_JSON))
             // THEN
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content", hasSize(1)))
             .andExpect(jsonPath("$.content[0].number").value((int) MemberConstants.NUMBER))
             .andExpect(jsonPath("$.content[0].memberNumber").value((int) MemberConstants.MEMBER_NUMBER));
     }
@@ -137,6 +139,7 @@ class TestPublicMemberControllerGetAllPublicMembers {
             .contentType(MediaType.APPLICATION_JSON))
             // THEN
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content", hasSize(1)))
             .andExpect(jsonPath("$.content[0].number").value((int) MemberConstants.NUMBER))
             .andExpect(jsonPath("$.content[0].active").value(false));
 
@@ -182,6 +185,7 @@ class TestPublicMemberControllerGetAllPublicMembers {
         mockMvc.perform(get("/member").contentType(MediaType.APPLICATION_JSON))
             // THEN
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content", hasSize(1)))
             .andExpect(jsonPath("$.content[0].joined").value("2020-01-01T00:00:00Z"))
             .andExpect(jsonPath("$.content[0].totalMonths").value(3));
     }

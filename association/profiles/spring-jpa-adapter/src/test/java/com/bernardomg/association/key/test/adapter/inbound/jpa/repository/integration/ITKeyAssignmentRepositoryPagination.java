@@ -2,7 +2,6 @@
 package com.bernardomg.association.key.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,11 +55,10 @@ class ITKeyAssignmentRepositoryPagination extends AbstractPaginationIT<KeyAssign
         assignments = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(assignments)
+        Assertions.assertThat(assignments.content())
             .as("When requesting pagination for the first page, then it returns the assigned key")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(KeyAssignments.assigned());
+            .singleElement()
+            .isEqualTo(KeyAssignments.assigned());
     }
 
     @Test
@@ -78,11 +76,10 @@ class ITKeyAssignmentRepositoryPagination extends AbstractPaginationIT<KeyAssign
         assignments = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(assignments)
+        Assertions.assertThat(assignments.content())
             .as("When requesting pagination for the second page, then it returns the unassigned key")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(KeyAssignments.unassignedAlternative());
+            .singleElement()
+            .isEqualTo(KeyAssignments.unassignedAlternative());
     }
 
     @Test
@@ -100,11 +97,10 @@ class ITKeyAssignmentRepositoryPagination extends AbstractPaginationIT<KeyAssign
         assignments = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(assignments)
+        Assertions.assertThat(assignments.content())
             .as("When results are sorted and paginated, then sorting is applied before pagination")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(KeyAssignments.unassignedAlternative());
+            .singleElement()
+            .isEqualTo(KeyAssignments.unassignedAlternative());
     }
 
 }

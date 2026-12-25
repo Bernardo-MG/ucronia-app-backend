@@ -51,11 +51,10 @@ class TestGameTableServiceGetAll {
         gameTables = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(gameTables)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(gameTables.content())
             .as("When there is data, then it is returned")
-            .containsExactly(GameTables.valid());
+            .singleElement()
+            .isEqualTo(GameTables.valid());
     }
 
     @Test

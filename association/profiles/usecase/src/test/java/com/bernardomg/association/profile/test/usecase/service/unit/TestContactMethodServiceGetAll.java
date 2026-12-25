@@ -82,11 +82,10 @@ class TestContactMethodServiceGetAll {
         contactMethods = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(contactMethods)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(contactMethods.content())
             .as("When getting all the ContactMethods, then it returns all the ContactMethods")
-            .containsExactly(ContactMethods.email());
+            .singleElement()
+            .isEqualTo(ContactMethods.email());
     }
 
     @Test

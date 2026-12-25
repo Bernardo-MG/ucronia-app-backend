@@ -42,12 +42,12 @@ class ITPublisherRepositoryFindAll {
         publishers = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(publishers)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there are publishers, then they are returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Publishers.valid());
+        Assertions.assertThat(publishers.content())
+            .as("The publisher is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Publishers.valid());
     }
 
     @Test

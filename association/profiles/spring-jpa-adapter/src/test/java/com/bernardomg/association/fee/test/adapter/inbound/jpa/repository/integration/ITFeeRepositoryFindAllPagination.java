@@ -4,7 +4,6 @@ package com.bernardomg.association.fee.test.adapter.inbound.jpa.repository.integ
 import java.time.Month;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,12 +62,12 @@ class ITFeeRepositoryFindAllPagination extends AbstractPaginationIT<Fee> {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When requesting pagination for the first page, then it returns the first page")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.paid());
+        Assertions.assertThat(fees.content())
+            .as("The first page contains the expected fee")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paid());
     }
 
     @Test
@@ -89,12 +88,12 @@ class ITFeeRepositoryFindAllPagination extends AbstractPaginationIT<Fee> {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When requesting pagination for the second page, then it returns the second page")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.paidForMonth(2, Month.MARCH));
+        Assertions.assertThat(fees.content())
+            .as("The second page contains the expected fee")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paidForMonth(2, Month.MARCH));
     }
 
 }

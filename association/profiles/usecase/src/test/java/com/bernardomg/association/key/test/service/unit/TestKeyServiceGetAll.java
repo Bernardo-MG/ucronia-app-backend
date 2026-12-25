@@ -53,11 +53,10 @@ class TestKeyServiceGetAll {
         keys = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(keys)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(keys.content())
             .as("When there is data, then it is returned")
-            .containsExactly(key);
+            .singleElement()
+            .isEqualTo(key);
     }
 
     @Test

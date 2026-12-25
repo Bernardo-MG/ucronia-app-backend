@@ -70,12 +70,12 @@ class ITProfileRepositoryFindAllPaginated {
         profiles = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a profile, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Profiles.valid());
+        Assertions.assertThat(profiles.content())
+            .as("The profile is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Profiles.valid());
     }
 
 }

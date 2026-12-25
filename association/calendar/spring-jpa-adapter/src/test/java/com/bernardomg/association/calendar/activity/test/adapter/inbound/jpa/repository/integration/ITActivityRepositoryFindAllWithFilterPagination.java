@@ -5,7 +5,6 @@ import java.time.Month;
 import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,12 +62,12 @@ class ITActivityRepositoryFindAllWithFilterPagination extends AbstractPagination
         activities = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(activities)
-            .as("When requesting pagination for the first page, then it returns the first page")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(10L, Month.JANUARY));
+        Assertions.assertThat(activities.content())
+            .as("The first page contains the expected activity")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Activities.forNumberAndMonth(10L, Month.JANUARY));
     }
 
     @Test
@@ -89,12 +88,12 @@ class ITActivityRepositoryFindAllWithFilterPagination extends AbstractPagination
         activities = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(activities)
-            .as("When requesting pagination for the second page, then it returns the second page")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.forNumberAndMonth(11L, Month.JANUARY));
+        Assertions.assertThat(activities.content())
+            .as("The second page contains the expected activity")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Activities.forNumberAndMonth(11L, Month.JANUARY));
     }
 
 }

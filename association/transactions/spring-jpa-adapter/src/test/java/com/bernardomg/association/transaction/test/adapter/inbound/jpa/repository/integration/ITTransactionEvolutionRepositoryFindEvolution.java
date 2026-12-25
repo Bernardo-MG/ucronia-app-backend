@@ -159,8 +159,9 @@ class ITTransactionEvolutionRepositoryFindEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("When filtering by January, then only that month")
-            .containsExactly(TransactionEvolutionMonths.forAmount(Month.JANUARY, 1, 1));
+            .as("Only the January evolution is returned")
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.forAmount(Month.JANUARY, 1, 1));
     }
 
     @Test

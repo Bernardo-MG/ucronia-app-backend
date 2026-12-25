@@ -39,7 +39,8 @@ class ITKeyRepositoryFindAll {
         // THEN
         Assertions.assertThat(keys.content())
             .as("When key data is provided, then all keys are returned")
-            .containsExactly(Keys.available());
+            .singleElement()
+            .isEqualTo(Keys.available());
     }
 
     @Test

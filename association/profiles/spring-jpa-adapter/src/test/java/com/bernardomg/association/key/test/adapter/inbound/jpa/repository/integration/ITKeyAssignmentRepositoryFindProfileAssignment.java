@@ -43,7 +43,8 @@ class ITKeyAssignmentRepositoryFindProfileAssignment {
         // THEN
         Assertions.assertThat(assignments)
             .as("When assignments are queried by profile number, then matching assignments are returned")
-            .containsExactly(KeyAssignments.assigned());
+            .singleElement()
+            .isEqualTo(KeyAssignments.assigned());
     }
 
     @Test

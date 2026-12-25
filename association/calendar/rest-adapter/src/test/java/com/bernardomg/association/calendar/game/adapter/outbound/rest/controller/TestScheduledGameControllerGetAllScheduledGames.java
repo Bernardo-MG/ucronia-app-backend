@@ -1,6 +1,7 @@
 
 package com.bernardomg.association.calendar.game.adapter.outbound.rest.controller;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -69,7 +70,7 @@ class TestScheduledGameControllerGetAllScheduledGames {
             // THEN
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$.content").isArray());
+            .andExpect(jsonPath("$.content", hasSize(1)));
     }
 
 }

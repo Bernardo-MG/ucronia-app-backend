@@ -50,9 +50,11 @@ class ITSettingRepositorySaveAll {
         settings = settingSpringRepository.findAll();
 
         Assertions.assertThat(settings)
-            .as("When saving a setting, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(SettingEntities.intValue());
+            .as("The setting is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(SettingEntities.intValue());
     }
 
     @Test
@@ -70,9 +72,11 @@ class ITSettingRepositorySaveAll {
 
         // THEN
         Assertions.assertThat(created)
-            .as("When saving a setting, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Settings.intValue());
+            .as("The saved setting is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Settings.intValue());
     }
 
     @Test
@@ -107,9 +111,11 @@ class ITSettingRepositorySaveAll {
         settings = settingSpringRepository.findAll();
 
         Assertions.assertThat(settings)
-            .as("When no setting exists, then the new setting is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(SettingEntities.intValue());
+            .as("The new setting is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(SettingEntities.intValue());
     }
 
 }

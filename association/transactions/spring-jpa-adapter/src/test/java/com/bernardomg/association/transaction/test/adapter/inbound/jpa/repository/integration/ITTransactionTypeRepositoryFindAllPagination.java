@@ -4,7 +4,6 @@ package com.bernardomg.association.transaction.test.adapter.inbound.jpa.reposito
 import java.util.List;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,11 +53,10 @@ class ITTransactionTypeRepositoryFindAllPagination extends AbstractPaginationIT<
         transactions = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
+        Assertions.assertThat(transactions.content())
             .as("When requesting pagination for the first page, then it returns the first page")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(TransactionTypes.forNumber(1));
+            .singleElement()
+            .isEqualTo(TransactionTypes.forNumber(1));
     }
 
     @Test
@@ -76,11 +74,10 @@ class ITTransactionTypeRepositoryFindAllPagination extends AbstractPaginationIT<
         transactions = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
+        Assertions.assertThat(transactions.content())
             .as("When requesting pagination for the second page, then it returns the second page")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(TransactionTypes.forNumber(2));
+            .singleElement()
+            .isEqualTo(TransactionTypes.forNumber(2));
     }
 
 }

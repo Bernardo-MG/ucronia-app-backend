@@ -51,11 +51,10 @@ class TestFeeTypeServiceGetAll {
         feeTypes = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(feeTypes)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(feeTypes.content())
             .as("When there is data, then it is returned")
-            .containsExactly(FeeTypes.positive());
+            .singleElement()
+            .isEqualTo(FeeTypes.positive());
     }
 
     @Test

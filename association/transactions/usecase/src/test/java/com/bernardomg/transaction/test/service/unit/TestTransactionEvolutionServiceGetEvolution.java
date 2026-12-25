@@ -46,7 +46,8 @@ class TestTransactionEvolutionServiceGetEvolution {
         // THEN
         Assertions.assertThat(evolutions)
             .as("When there is data, then it is returned")
-            .containsExactly(TransactionEvolutionMonths.currentMonth(1));
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.currentMonth(1));
     }
 
     @Test

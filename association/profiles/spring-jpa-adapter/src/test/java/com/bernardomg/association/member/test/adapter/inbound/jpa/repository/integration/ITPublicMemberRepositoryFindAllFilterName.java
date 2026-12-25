@@ -49,11 +49,10 @@ class ITPublicMemberRepositoryFindAllFilterName {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is a member matching first name, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.active());
+            .singleElement()
+            .isEqualTo(PublicMembers.active());
     }
 
     @Test
@@ -75,11 +74,10 @@ class ITPublicMemberRepositoryFindAllFilterName {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is a member matching full name, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.active());
+            .singleElement()
+            .isEqualTo(PublicMembers.active());
     }
 
     @Test
@@ -101,11 +99,10 @@ class ITPublicMemberRepositoryFindAllFilterName {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is a member matching last name, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.active());
+            .singleElement()
+            .isEqualTo(PublicMembers.active());
     }
 
     @Test
@@ -127,11 +124,10 @@ class ITPublicMemberRepositoryFindAllFilterName {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is a member matching the nickname, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.activeWithNickname());
+            .singleElement()
+            .isEqualTo(PublicMembers.activeWithNickname());
     }
 
     @Test
@@ -177,11 +173,10 @@ class ITPublicMemberRepositoryFindAllFilterName {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is a member partial matching name, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.active());
+            .singleElement()
+            .isEqualTo(PublicMembers.active());
     }
 
     @Test

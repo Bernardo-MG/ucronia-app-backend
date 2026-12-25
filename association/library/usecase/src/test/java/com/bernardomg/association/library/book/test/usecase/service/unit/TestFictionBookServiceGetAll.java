@@ -67,11 +67,10 @@ class TestFictionBookServiceGetAll {
         books = service.getAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(books.content())
             .as("When there are books, then they are returned")
-            .containsExactly(FictionBooks.full());
+            .singleElement()
+            .isEqualTo(FictionBooks.full());
     }
 
     @Test

@@ -56,7 +56,8 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
         // THEN
         Assertions.assertThat(evolutions)
             .as("When values are around zero, then the correct amounts are returned")
-            .containsExactly(TransactionEvolutionMonths.currentMonth(amount));
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.currentMonth(amount));
     }
 
     @Test
@@ -76,7 +77,8 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
         // THEN
         Assertions.assertThat(evolutions)
             .as("When the component is queried, then evolution for the end of the current month is returned")
-            .containsExactly(TransactionEvolutionMonths.currentMonth(1));
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.currentMonth(1));
     }
 
     @Test
@@ -96,7 +98,8 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
         // THEN
         Assertions.assertThat(evolutions)
             .as("When the component is queried, then evolution for the start of the current month is returned")
-            .containsExactly(TransactionEvolutionMonths.currentMonth(1));
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.currentMonth(1));
     }
 
     @ParameterizedTest(name = "Date: {0}")
@@ -116,8 +119,9 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
 
         // THEN
         Assertions.assertThat(evolutions)
-            .as("When monthly evolution is requested, then current and adjacent months are returned")
-            .containsExactly(TransactionEvolutionMonths.forAmount(date, 1F));
+            .as("The expected monthly evolution is returned")
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.forAmount(date, 1F));
     }
 
     @ParameterizedTest(name = "Amount: {0}")
@@ -138,7 +142,8 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
         // THEN
         Assertions.assertThat(evolutions)
             .as("When decimal values are used, then the correct amounts are returned")
-            .containsExactly(TransactionEvolutionMonths.currentMonth(amount));
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.currentMonth(amount));
     }
 
     @Test
@@ -157,7 +162,8 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
         // THEN
         Assertions.assertThat(evolutions)
             .as("When decimal values sum to zero, then the evolution is zero")
-            .containsExactly(TransactionEvolutionMonths.forAmount(0F));
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.forAmount(0F));
     }
 
     @Test
@@ -207,7 +213,8 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
         // THEN
         Assertions.assertThat(evolutions)
             .as("When the component is queried, then evolution for the current month is returned")
-            .containsExactly(TransactionEvolutionMonths.currentMonth(1));
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.currentMonth(1));
     }
 
     @Test
@@ -226,7 +233,8 @@ class ITTransactionEvolutionRepositoryFindMonthlyEvolution {
         // THEN
         Assertions.assertThat(evolutions)
             .as("When there are multiple transactions for a single month, then it returns a single month")
-            .containsExactly(TransactionEvolutionMonths.forAmount(5F));
+            .singleElement()
+            .isEqualTo(TransactionEvolutionMonths.forAmount(5F));
     }
 
     @Test

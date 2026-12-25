@@ -3,6 +3,7 @@ package com.bernardomg.association.library.lending.test.adapter.outbound.rest.co
 
 import static com.bernardomg.testing.mvc.MockMvcBuilder.javaTimeJsonConverter;
 import static com.bernardomg.testing.mvc.MockMvcBuilder.standalone;
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -64,7 +65,7 @@ class TestBookLendingController {
             // THEN
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$.content").isArray());
+            .andExpect(jsonPath("$.content", hasSize(1)));
     }
 
 }

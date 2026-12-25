@@ -2,7 +2,6 @@
 package com.bernardomg.association.member.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,11 +57,10 @@ class ITPublicMemberRepositoryFindAllPaginated extends AbstractPaginationIT<Publ
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When requesting pagination for the first page, then it returns the first page")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.forNumberNotPaid(1));
+            .singleElement()
+            .isEqualTo(PublicMembers.forNumberNotPaid(1));
     }
 
     @Test
@@ -82,11 +80,10 @@ class ITPublicMemberRepositoryFindAllPaginated extends AbstractPaginationIT<Publ
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When requesting pagination for the second page, then it returns the second page")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.forNumberNotPaid(2));
+            .singleElement()
+            .isEqualTo(PublicMembers.forNumberNotPaid(2));
     }
 
 }

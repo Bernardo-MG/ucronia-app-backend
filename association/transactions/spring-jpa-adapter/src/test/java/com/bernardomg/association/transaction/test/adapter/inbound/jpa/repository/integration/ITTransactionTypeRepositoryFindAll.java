@@ -62,8 +62,9 @@ class ITTransactionTypeRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(transactionTypes.content())
-            .as("When there is a transaction, then it is returned")
-            .containsExactly(TransactionTypes.valid());
+            .as("The transaction type is returned")
+            .singleElement()
+            .isEqualTo(TransactionTypes.valid());
     }
 
 }

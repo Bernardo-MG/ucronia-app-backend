@@ -57,12 +57,12 @@ class ITActivityRepositoryFindAllWithFilter {
         activities = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(activities)
-            .as("When there is a single activity, then it returns all the activities")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Activities.singleDay());
+        Assertions.assertThat(activities.content())
+            .as("The activity is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Activities.singleDay());
     }
 
     @Test
@@ -158,15 +158,15 @@ class ITActivityRepositoryFindAllWithFilter {
 
         // THEN
         SoftAssertions.assertSoftly(softly -> {
-            Assertions.assertThat(activities)
-                .as("When there is an existing activity having multiple days, then it is returned")
-                .extracting(Page::content)
-                .asInstanceOf(InstanceOfAssertFactories.LIST)
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-                .containsExactly(Activities.multipleDay());
-            Assertions.assertThat(activities.content())
-                .as("When there is an existing activity having multiple days, then it is returned")
-                .first()
+            softly.assertThat(activities.content())
+                .as("The multiple-day activity is returned")
+                .singleElement()
+                .usingRecursiveComparison()
+                .ignoringFields("audit")
+                .isEqualTo(Activities.multipleDay());
+            softly.assertThat(activities.content())
+                .as("The activity has all expected dates in order")
+                .singleElement()
                 .extracting(Activity::dates)
                 .asInstanceOf(InstanceOfAssertFactories.SET)
                 .containsExactly(date1, date2, date3, date4, date5);
@@ -208,15 +208,15 @@ class ITActivityRepositoryFindAllWithFilter {
 
         // THEN
         SoftAssertions.assertSoftly(softly -> {
-            Assertions.assertThat(activities)
-                .as("When there is an existing activity having multiple days out of order, then it is returned in order")
-                .extracting(Page::content)
-                .asInstanceOf(InstanceOfAssertFactories.LIST)
-                .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-                .containsExactly(Activities.multipleDay());
-            Assertions.assertThat(activities.content())
-                .as("When there is an existing activity having multiple days out of order, then it is returned in order")
-                .first()
+            softly.assertThat(activities.content())
+                .as("The activity includes its dates in order")
+                .singleElement()
+                .usingRecursiveComparison()
+                .ignoringFields("audit")
+                .isEqualTo(Activities.multipleDay());
+            softly.assertThat(activities.content())
+                .as("The activity dates are ordered chronologically")
+                .singleElement()
                 .extracting(Activity::dates)
                 .asInstanceOf(InstanceOfAssertFactories.SET)
                 .containsExactly(date1, date2, date3, date4, date5);

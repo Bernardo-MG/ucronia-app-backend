@@ -2,6 +2,7 @@
 package com.bernardomg.association.member.adapter.outbound.rest.controller;
 
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -75,6 +76,7 @@ class TestKeyControllerGetAllKeys {
             // THEN
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.content", hasSize(1)))
             .andExpect(jsonPath("$.content[0].number", equalTo((int) KeyConstants.NUMBER)));
     }
 

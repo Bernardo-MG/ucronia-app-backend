@@ -55,11 +55,10 @@ class TestScheduledGameServiceGetAll {
         scheduledGames = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(scheduledGames)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(scheduledGames.content())
             .as("When there is data, then it is returned")
-            .containsExactly(ScheduledGames.weeklyOneshot());
+            .singleElement()
+            .isEqualTo(ScheduledGames.weeklyOneshot());
     }
 
     @Test

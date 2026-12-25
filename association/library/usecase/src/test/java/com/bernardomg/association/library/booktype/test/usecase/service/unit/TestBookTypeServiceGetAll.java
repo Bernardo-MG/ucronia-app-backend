@@ -51,11 +51,10 @@ class TestBookTypeServiceGetAll {
         types = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(types)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(types.content())
             .as("When there are book types, then they are returned")
-            .containsExactly(BookTypes.valid());
+            .singleElement()
+            .isEqualTo(BookTypes.valid());
     }
 
     @Test

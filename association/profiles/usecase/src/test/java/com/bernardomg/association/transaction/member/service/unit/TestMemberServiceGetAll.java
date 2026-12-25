@@ -95,11 +95,10 @@ class TestMemberServiceGetAll {
         members = service.getAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(members.content())
             .as("When there is data, then it returns all the members")
-            .containsExactly(Members.active());
+            .singleElement()
+            .isEqualTo(Members.active());
     }
 
 }

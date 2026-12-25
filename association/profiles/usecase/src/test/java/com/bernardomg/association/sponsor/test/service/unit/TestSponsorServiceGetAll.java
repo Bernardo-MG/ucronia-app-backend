@@ -87,11 +87,10 @@ class TestSponsorServiceGetAll {
         sponsors = service.getAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(sponsors)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(sponsors.content())
             .as("When there is data, then it returns all the sponsors")
-            .containsExactly(Sponsors.valid());
+            .singleElement()
+            .isEqualTo(Sponsors.valid());
     }
 
 }

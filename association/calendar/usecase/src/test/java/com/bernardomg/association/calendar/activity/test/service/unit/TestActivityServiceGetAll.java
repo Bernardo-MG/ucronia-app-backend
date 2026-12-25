@@ -60,11 +60,10 @@ class TestActivityServiceGetAll {
         activities = service.getAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(activities)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(activities.content())
             .as("When there is data, then it is returned")
-            .containsExactly(Activities.singleDay());
+            .singleElement()
+            .isEqualTo(Activities.singleDay());
     }
 
     @Test

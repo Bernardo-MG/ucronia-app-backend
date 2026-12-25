@@ -3,7 +3,6 @@ package com.bernardomg.association.library.lending.test.adapter.inbound.jpa.repo
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,14 +52,12 @@ class ITBookLendingRepositoryFindAll {
         lendings = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(lendings)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a lent fiction book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("audit")
-                .build())
-            .containsExactly(BookLendings.lent());
+        Assertions.assertThat(lendings.content())
+            .as("The fiction book lending is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(BookLendings.lent());
     }
 
     @Test
@@ -126,14 +123,12 @@ class ITBookLendingRepositoryFindAll {
         lendings = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(lendings)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a lent game book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("audit")
-                .build())
-            .containsExactly(BookLendings.lent());
+        Assertions.assertThat(lendings.content())
+            .as("The game book lending is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(BookLendings.lent());
     }
 
     @Test

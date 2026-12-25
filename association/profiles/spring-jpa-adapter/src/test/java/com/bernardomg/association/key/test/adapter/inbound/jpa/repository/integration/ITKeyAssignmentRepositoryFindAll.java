@@ -44,7 +44,8 @@ class ITKeyAssignmentRepositoryFindAll {
         // THEN
         Assertions.assertThat(assignments.content())
             .as("When there is an assigned key, then it is returned")
-            .contains(KeyAssignments.assigned());
+            .singleElement()
+            .isEqualTo(KeyAssignments.assigned());
     }
 
     @Test
@@ -94,7 +95,8 @@ class ITKeyAssignmentRepositoryFindAll {
         // THEN
         Assertions.assertThat(assignments.content())
             .as("When assignments are listed, then profiles without membership are included")
-            .containsExactly(KeyAssignments.assigned());
+            .singleElement()
+            .isEqualTo(KeyAssignments.assigned());
     }
 
     @Test
@@ -109,7 +111,8 @@ class ITKeyAssignmentRepositoryFindAll {
         // THEN
         Assertions.assertThat(assignments.content())
             .as("When there is an unassigned key, then it is returned")
-            .contains(KeyAssignments.unassigned());
+            .singleElement()
+            .isEqualTo(KeyAssignments.unassigned());
     }
 
 }

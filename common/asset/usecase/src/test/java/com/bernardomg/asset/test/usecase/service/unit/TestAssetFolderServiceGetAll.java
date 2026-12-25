@@ -47,7 +47,8 @@ class TestAssetFolderServiceGetAll {
         // THEN
         Assertions.assertThat(folders)
             .as("When reading all image folders, then all image folders are returned")
-            .containsExactly(AssetFolders.valid());
+            .singleElement()
+            .isEqualTo(AssetFolders.valid());
     }
 
     @Test

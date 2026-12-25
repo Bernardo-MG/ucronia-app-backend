@@ -42,12 +42,12 @@ class ITGameSystemRepositoryFindAll {
         gameSystems = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(gameSystems)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there are game systems, then they are returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(GameSystems.valid());
+        Assertions.assertThat(gameSystems.content())
+            .as("The game system is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(GameSystems.valid());
     }
 
     @Test

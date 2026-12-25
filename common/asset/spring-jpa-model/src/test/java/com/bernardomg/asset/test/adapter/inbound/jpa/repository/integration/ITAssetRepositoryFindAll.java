@@ -45,12 +45,12 @@ class ITAssetRepositoryFindAll {
         files = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(files)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there are files, then they are returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Assets.publicAccess());
+        Assertions.assertThat(files.content())
+            .as("The file is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Assets.publicAccess());
     }
 
     @Test
@@ -64,9 +64,11 @@ class ITAssetRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(files.content())
-            .as("When filtering by file type, then files are returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Assets.publicAccess());
+            .as("The asset matching the file type filter is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Assets.publicAccess());
     }
 
     @Test

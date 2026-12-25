@@ -42,12 +42,12 @@ class ITBookTypeRepositoryFindAll {
         bookTypes = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(bookTypes)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there are book types, then they are returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(BookTypes.valid());
+        Assertions.assertThat(bookTypes.content())
+            .as("The book type is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(BookTypes.valid());
     }
 
     @Test

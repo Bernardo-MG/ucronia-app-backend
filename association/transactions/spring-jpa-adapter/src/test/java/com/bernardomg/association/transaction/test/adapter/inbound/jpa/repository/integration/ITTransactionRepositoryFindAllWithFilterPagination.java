@@ -4,7 +4,6 @@ package com.bernardomg.association.transaction.test.adapter.inbound.jpa.reposito
 import java.time.Month;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,12 +58,12 @@ class ITTransactionRepositoryFindAllWithFilterPagination extends AbstractPaginat
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When requesting pagination for the first page, then it returns the first page")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forIndex(1, Month.JANUARY));
+        Assertions.assertThat(transactions.content())
+            .as("The first page contains the expected transaction")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forIndex(1, Month.JANUARY));
     }
 
     @Test
@@ -85,12 +84,12 @@ class ITTransactionRepositoryFindAllWithFilterPagination extends AbstractPaginat
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When requesting pagination for the second page, then it returns the second page")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forIndexAndMonth(2, Month.JANUARY));
+        Assertions.assertThat(transactions.content())
+            .as("The second page contains the expected transaction")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forIndexAndMonth(2, Month.JANUARY));
     }
 
 }

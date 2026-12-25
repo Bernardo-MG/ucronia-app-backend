@@ -52,9 +52,11 @@ class ITAssetRepositoryFindAllPublic {
 
         // THEN
         Assertions.assertThat(result.content())
-            .as("When there is a public file, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Assets.publicAccess());
+            .as("The public file is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Assets.publicAccess());
     }
 
 }

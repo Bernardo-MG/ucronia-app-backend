@@ -2,7 +2,6 @@
 package com.bernardomg.association.library.book.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,11 +47,11 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("When there is a fiction book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.full());
+            .as("The fiction book is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.full());
     }
 
     @Test
@@ -73,11 +72,11 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("When there is a lent fiction book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.lent());
+            .as("The lent fiction book is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.lent());
     }
 
     @Test
@@ -99,11 +98,11 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("When there is a lent fiction book and it has history, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.lentHistory());
+            .as("The lent fiction book with its lending history is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.lentHistory());
     }
 
     @Test
@@ -142,11 +141,11 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("When there is a returned fiction book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.returned());
+            .as("The fiction book with a completed lending is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.returned());
     }
 
     @Test
@@ -168,11 +167,11 @@ class ITFictionBookRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(books)
-            .as("When there is a returned fiction book and it has history, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.returnedHistory());
+            .as("The fiction book with its completed lending history is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.returnedHistory());
     }
 
 }

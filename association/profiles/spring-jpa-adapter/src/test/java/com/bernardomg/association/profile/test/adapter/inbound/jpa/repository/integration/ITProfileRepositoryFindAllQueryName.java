@@ -46,12 +46,12 @@ class ITProfileRepositoryFindAllQueryName {
         profiles = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .as("When there is a valid profile and matching first name, then it is is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Profiles.valid());
+        Assertions.assertThat(profiles.content())
+            .as("The profile matching the first name is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Profiles.valid());
     }
 
     @Test
@@ -72,12 +72,12 @@ class ITProfileRepositoryFindAllQueryName {
         profiles = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .as("When there is a valid profile and matching full name, then it is is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Profiles.valid());
+        Assertions.assertThat(profiles.content())
+            .as("The profile matching the full name is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Profiles.valid());
     }
 
     @Test
@@ -98,12 +98,12 @@ class ITProfileRepositoryFindAllQueryName {
         profiles = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .as("When there is a valid profile and matching last name, then it is is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Profiles.valid());
+        Assertions.assertThat(profiles.content())
+            .as("The profile matching the last name is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Profiles.valid());
     }
 
     @Test
@@ -148,12 +148,12 @@ class ITProfileRepositoryFindAllQueryName {
         profiles = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .as("When there is a valid profile and partial matching name, then it is is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Profiles.valid());
+        Assertions.assertThat(profiles.content())
+            .as("The profile matching the partial name is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Profiles.valid());
     }
 
     @Test

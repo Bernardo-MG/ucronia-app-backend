@@ -51,11 +51,10 @@ class TestGameSystemServiceGetAll {
         systems = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(systems)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(systems.content())
             .as("When there are game systems, then they are returned")
-            .containsExactly(GameSystems.valid());
+            .singleElement()
+            .isEqualTo(GameSystems.valid());
     }
 
     @Test

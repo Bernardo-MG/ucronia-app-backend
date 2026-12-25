@@ -53,11 +53,10 @@ class TestTransactionTypeServiceGetAll {
         transactionTypes = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactionTypes)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(transactionTypes.content())
             .as("When there is data, then it is returned")
-            .containsExactly(transactionType);
+            .singleElement()
+            .isEqualTo(transactionType);
     }
 
     @Test

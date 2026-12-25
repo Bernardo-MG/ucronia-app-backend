@@ -58,7 +58,8 @@ class TestMembershipEvolutionServiceGetEvolution {
         // THEN
         Assertions.assertThat(evolution)
             .as("When covering previous and current, then the queried data is returned")
-            .containsExactly(MembershipEvolutionMonths.currentMonth());
+            .singleElement()
+            .isEqualTo(MembershipEvolutionMonths.currentMonth());
     }
 
     @Test
