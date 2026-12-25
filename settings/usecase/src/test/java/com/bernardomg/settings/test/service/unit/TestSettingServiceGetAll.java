@@ -43,7 +43,8 @@ class TestSettingServiceGetAll {
         // THEN
         Assertions.assertThat(settings)
             .as("When the setting exists, then it is returned")
-            .containsExactly(Settings.stringValue());
+            .singleElement()
+            .isEqualTo(Settings.stringValue());
     }
 
     @Test

@@ -56,11 +56,10 @@ class ITPublicMemberRepositoryFindAll {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is an active member, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.active());
+            .singleElement()
+            .isEqualTo(PublicMembers.active());
     }
 
     @Test
@@ -106,11 +105,10 @@ class ITPublicMemberRepositoryFindAll {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is an active member with no renewal, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.noRenew());
+            .singleElement()
+            .isEqualTo(PublicMembers.noRenew());
     }
 
     @Test
@@ -163,11 +161,10 @@ class ITPublicMemberRepositoryFindAll {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is paid fees separated by gaps, then the data is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.withMembership(FeeConstants.FEBRUARY_DATE, 2L,
+            .singleElement()
+            .isEqualTo(PublicMembers.withMembership(FeeConstants.FEBRUARY_DATE, 2L,
                 FeeConstants.FEBRUARY_DATE.atOffset(ZoneOffset.UTC)
                     .plusMonths(2)
                     .toInstant()));

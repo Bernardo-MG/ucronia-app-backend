@@ -2,7 +2,6 @@
 package com.bernardomg.association.calendar.game.test.adapter.inbound.jpa.repository.integration;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,11 +41,10 @@ class ITGameTableRepositoryFindAll {
         gameTables = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(gameTables)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(gameTables.content())
             .as("When there are tables, then they are returned")
-            .contains(GameTables.valid());
+            .singleElement()
+            .isEqualTo(GameTables.valid());
     }
 
     @Test

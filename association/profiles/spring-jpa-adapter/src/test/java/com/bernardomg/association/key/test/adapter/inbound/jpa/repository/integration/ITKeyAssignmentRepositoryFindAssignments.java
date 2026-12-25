@@ -41,7 +41,8 @@ class ITKeyAssignmentRepositoryFindAssignments {
         // THEN
         Assertions.assertThat(assignments.content())
             .as("When there is an assigned key, then the key and its member are returned")
-            .containsExactly(KeyAssignments.assigned());
+            .singleElement()
+            .isEqualTo(KeyAssignments.assigned());
     }
 
     @Test
@@ -57,7 +58,8 @@ class ITKeyAssignmentRepositoryFindAssignments {
         // THEN
         Assertions.assertThat(assignments.content())
             .as("When there is an inactive member, then its key assignment is still returned")
-            .containsExactly(KeyAssignments.assigned());
+            .singleElement()
+            .isEqualTo(KeyAssignments.assigned());
     }
 
     @Test
@@ -86,7 +88,8 @@ class ITKeyAssignmentRepositoryFindAssignments {
         // THEN
         Assertions.assertThat(assignments.content())
             .as("When there is an unassigned key, then it is returned without a member")
-            .containsExactly(KeyAssignments.unassigned());
+            .singleElement()
+            .isEqualTo(KeyAssignments.unassigned());
     }
 
 }

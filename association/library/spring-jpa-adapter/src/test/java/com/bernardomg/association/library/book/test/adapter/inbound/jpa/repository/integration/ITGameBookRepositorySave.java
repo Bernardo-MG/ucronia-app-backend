@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -72,12 +71,12 @@ class ITGameBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When there is an existing game book, and relationships are added, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditMetadata.class)
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id")
-                .build())
-            .contains(GameBookEntities.full());
+            .as("The game book is persisted with the added relationships")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditMetadata.class)
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id")
+            .isEqualTo(GameBookEntities.full());
     }
 
     @Test
@@ -125,12 +124,11 @@ class ITGameBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When changing the book title, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id",
-                    "audit")
-                .build())
-            .contains(GameBookEntities.titleChange());
+            .as("The game book with the updated title is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id", "audit")
+            .isEqualTo(GameBookEntities.titleChange());
     }
 
     @Test
@@ -174,12 +172,12 @@ class ITGameBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When there is an existing game book, and relationships also already exist, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditMetadata.class)
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id")
-                .build())
-            .contains(GameBookEntities.full());
+            .as("The game book is persisted with its existing relationships")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditMetadata.class)
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id")
+            .isEqualTo(GameBookEntities.full());
     }
 
     @Test
@@ -219,11 +217,11 @@ class ITGameBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When there is an existing game book, and relationships are removed, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .contains(GameBookEntities.minimal());
+            .as("The game book is persisted without relationships")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(GameBookEntities.minimal());
     }
 
     @Test
@@ -266,12 +264,12 @@ class ITGameBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When a game book with relationships is saved, then its relationships are persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditMetadata.class)
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id")
-                .build())
-            .containsExactly(GameBookEntities.full());
+            .as("The game book and its relationships are persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditMetadata.class)
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id")
+            .isEqualTo(GameBookEntities.full());
     }
 
     @Test
@@ -317,12 +315,12 @@ class ITGameBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When the game book has an ISBN-13, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditMetadata.class)
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id")
-                .build())
-            .containsExactly(GameBookEntities.isbn13());
+            .as("The game book with an ISBN-13 is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditMetadata.class)
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id")
+            .isEqualTo(GameBookEntities.isbn13());
     }
 
     @Test
@@ -364,11 +362,11 @@ class ITGameBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When there is an existing minimal game book, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .contains(GameBookEntities.minimal());
+            .as("The minimal game book is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(GameBookEntities.minimal());
     }
 
     @Test
@@ -405,11 +403,11 @@ class ITGameBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When the minimal game book is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .containsExactly(GameBookEntities.minimal());
+            .as("The minimal game book is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(GameBookEntities.minimal());
     }
 
     @Test

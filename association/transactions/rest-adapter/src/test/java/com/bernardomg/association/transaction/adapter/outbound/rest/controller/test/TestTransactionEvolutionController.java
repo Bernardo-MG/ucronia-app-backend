@@ -1,6 +1,7 @@
 
 package com.bernardomg.association.transaction.adapter.outbound.rest.controller.test;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -70,7 +71,7 @@ class TestTransactionEvolutionController {
             // THEN
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$.content").isArray());
+            .andExpect(jsonPath("$.content", hasSize(1)));
     }
 
 }

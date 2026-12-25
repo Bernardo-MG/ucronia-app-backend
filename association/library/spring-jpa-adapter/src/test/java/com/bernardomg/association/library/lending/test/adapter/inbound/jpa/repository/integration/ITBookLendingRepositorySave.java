@@ -3,7 +3,6 @@ package com.bernardomg.association.library.lending.test.adapter.inbound.jpa.repo
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,11 +69,11 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When saving a lending for a fiction book, then a lending is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("borrower", "audit")
-                .build())
-            .contains(BookLendingEntities.lent());
+            .as("The fiction book lending is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("borrower", "audit")
+            .isEqualTo(BookLendingEntities.lent());
     }
 
     @Test
@@ -93,11 +92,11 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When changing a fiction bool from lent to returned, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("borrower", "audit")
-                .build())
-            .contains(BookLendingEntities.returned());
+            .as("The completed fiction book lending is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("borrower", "audit")
+            .isEqualTo(BookLendingEntities.returned());
     }
 
     @Test
@@ -156,11 +155,11 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When saving a lending for a game book, then a lending is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("borrower", "audit")
-                .build())
-            .contains(BookLendingEntities.lent());
+            .as("The game book lending is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("borrower", "audit")
+            .isEqualTo(BookLendingEntities.lent());
     }
 
     @Test
@@ -179,11 +178,11 @@ class ITBookLendingRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When changing a fiction bool from lent to returned, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("borrower", "audit")
-                .build())
-            .contains(BookLendingEntities.returned());
+            .as("The completed game book lending is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("borrower", "audit")
+            .isEqualTo(BookLendingEntities.returned());
     }
 
     @Test

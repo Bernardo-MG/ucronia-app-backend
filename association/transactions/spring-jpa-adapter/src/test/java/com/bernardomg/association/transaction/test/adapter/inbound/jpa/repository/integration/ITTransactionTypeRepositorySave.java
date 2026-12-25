@@ -100,9 +100,11 @@ class ITTransactionTypeRepositorySave {
         transactionTypes = springRepository.findAll();
 
         Assertions.assertThat(transactionTypes)
-            .as("When the transaction value is changed, then it is updated")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(TransactionTypeEntities.valid());
+            .as("The updated transaction type is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(TransactionTypeEntities.valid());
     }
 
     @Test
@@ -142,9 +144,11 @@ class ITTransactionTypeRepositorySave {
         transactionTypes = springRepository.findAll();
 
         Assertions.assertThat(transactionTypes)
-            .as("When valid data is saved, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "number", "audit")
-            .containsExactly(TransactionTypeEntities.valid());
+            .as("The transaction type is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "number", "audit")
+            .isEqualTo(TransactionTypeEntities.valid());
     }
 
     @Test

@@ -51,11 +51,10 @@ class TestAuthorServiceGetAll {
         authors = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(authors)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(authors.content())
             .as("When there are authors, then they are returned")
-            .containsExactly(Authors.valid());
+            .singleElement()
+            .isEqualTo(Authors.valid());
     }
 
     @Test

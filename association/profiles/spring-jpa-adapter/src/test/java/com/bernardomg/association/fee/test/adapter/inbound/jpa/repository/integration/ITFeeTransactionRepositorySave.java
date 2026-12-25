@@ -90,9 +90,11 @@ class ITFeeTransactionRepositorySave {
         transactions = springRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("When the transaction value is changed, then it is updated")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(TransactionEntities.decimal());
+            .as("The updated transaction is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(TransactionEntities.decimal());
     }
 
     @Test
@@ -130,9 +132,11 @@ class ITFeeTransactionRepositorySave {
         transactions = springRepository.findAll();
 
         Assertions.assertThat(transactions)
-            .as("When valid data is saved, then the data is persisted")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("id", "audit")
-            .containsExactly(TransactionEntities.valid());
+            .as("The transaction is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(TransactionEntities.valid());
     }
 
     @Test

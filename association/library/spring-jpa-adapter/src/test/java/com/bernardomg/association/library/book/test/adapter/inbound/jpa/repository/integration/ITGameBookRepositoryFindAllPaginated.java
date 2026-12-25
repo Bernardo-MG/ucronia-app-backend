@@ -3,7 +3,6 @@ package com.bernardomg.association.library.book.test.adapter.inbound.jpa.reposit
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,14 +55,12 @@ class ITGameBookRepositoryFindAllPaginated {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a game book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(GameBooks.full());
+        Assertions.assertThat(books.content())
+            .as("The game book is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(GameBooks.full());
     }
 
     @Test
@@ -87,14 +84,12 @@ class ITGameBookRepositoryFindAllPaginated {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a lent game book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(GameBooks.lent());
+        Assertions.assertThat(books.content())
+            .as("The lent game book is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(GameBooks.lent());
     }
 
     @Test
@@ -119,14 +114,12 @@ class ITGameBookRepositoryFindAllPaginated {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a lent game book and it has history, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(GameBooks.lentHistory());
+        Assertions.assertThat(books.content())
+            .as("The lent game book with its lending history is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(GameBooks.lentHistory());
     }
 
     @Test
@@ -174,14 +167,12 @@ class ITGameBookRepositoryFindAllPaginated {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a returned game book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(GameBooks.returned());
+        Assertions.assertThat(books.content())
+            .as("The game book with a completed lending is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(GameBooks.returned());
     }
 
     @Test
@@ -206,14 +197,12 @@ class ITGameBookRepositoryFindAllPaginated {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a returned game book, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(GameBooks.returnedHistory());
+        Assertions.assertThat(books.content())
+            .as("The game book with its completed lending history is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(GameBooks.returnedHistory());
     }
 
 }

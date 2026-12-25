@@ -177,12 +177,12 @@ class ITFeeRepositoryFindAll {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a not paid fee, then it returns all the fees")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.notPaid());
+        Assertions.assertThat(fees.content())
+            .as("The unpaid fee is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.notPaid());
     }
 
     @Test
@@ -206,12 +206,12 @@ class ITFeeRepositoryFindAll {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a paid fee, then it returns all the fees")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.paid());
+        Assertions.assertThat(fees.content())
+            .as("The paid fee is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paid());
     }
 
 }

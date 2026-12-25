@@ -92,11 +92,10 @@ class TestProfileServiceGetAll {
         profiles = service.getAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(profiles.content())
             .as("When getting all the profiles, then it returns all the profiles")
-            .containsExactly(Profiles.valid());
+            .singleElement()
+            .isEqualTo(Profiles.valid());
     }
 
     @Test

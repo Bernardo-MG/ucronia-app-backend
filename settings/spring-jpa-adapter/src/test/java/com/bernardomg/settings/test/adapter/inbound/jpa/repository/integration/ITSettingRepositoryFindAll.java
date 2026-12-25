@@ -40,9 +40,11 @@ class ITSettingRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(settingsSource)
-            .as("When reading a float setting, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Settings.floatValue());
+            .as("The float setting is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Settings.floatValue());
     }
 
     @Test
@@ -57,9 +59,11 @@ class ITSettingRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(settingsSource)
-            .as("When reading a integer setting, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Settings.intValue());
+            .as("The integer setting is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Settings.intValue());
     }
 
     @Test
@@ -106,9 +110,11 @@ class ITSettingRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(settingsSource)
-            .as("When reading a string setting, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Settings.stringValue());
+            .as("The string setting is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Settings.stringValue());
     }
 
 }

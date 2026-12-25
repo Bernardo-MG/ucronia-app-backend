@@ -42,7 +42,8 @@ class ITTransactionRepositoryFindDates {
         // THEN
         Assertions.assertThat(range.months())
             .as("When there is a single transaction, then a single month is returned")
-            .containsExactly(YearMonth.of(2020, Month.FEBRUARY));
+            .singleElement()
+            .isEqualTo(YearMonth.of(2020, Month.FEBRUARY));
     }
 
     @Test
@@ -89,8 +90,8 @@ class ITTransactionRepositoryFindDates {
         // THEN
         Assertions.assertThat(range.months())
             .as("When there are multiple transactions the same day, then a single month is returned")
-            .hasSize(1)
-            .containsExactly(YearMonth.of(2020, Month.JANUARY));
+            .singleElement()
+            .isEqualTo(YearMonth.of(2020, Month.JANUARY));
     }
 
     @Test
@@ -105,7 +106,8 @@ class ITTransactionRepositoryFindDates {
         // THEN
         Assertions.assertThat(range.months())
             .as("When there are multiple transactions the same month, then a single month is returned")
-            .containsExactly(YearMonth.of(2020, Month.JANUARY));
+            .singleElement()
+            .isEqualTo(YearMonth.of(2020, Month.JANUARY));
     }
 
     @Test

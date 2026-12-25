@@ -42,12 +42,12 @@ class ITAuthorRepositoryFindAll {
         authors = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(authors)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there are authors, then they are returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Authors.valid());
+        Assertions.assertThat(authors.content())
+            .as("The author is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Authors.valid());
     }
 
     @Test

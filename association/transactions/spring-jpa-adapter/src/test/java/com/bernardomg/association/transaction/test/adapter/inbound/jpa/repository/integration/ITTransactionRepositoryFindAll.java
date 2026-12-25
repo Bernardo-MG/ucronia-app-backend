@@ -56,9 +56,11 @@ class ITTransactionRepositoryFindAll {
 
         // THEN
         Assertions.assertThat(transactions)
-            .as("When there is a transaction, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.positive());
+            .as("The transaction is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.positive());
     }
 
 }

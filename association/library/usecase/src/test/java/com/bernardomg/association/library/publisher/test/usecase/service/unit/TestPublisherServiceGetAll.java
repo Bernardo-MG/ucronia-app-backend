@@ -51,11 +51,10 @@ class TestPublisherServiceGetAll {
         publishers = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(publishers)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(publishers.content())
             .as("When there are publishers, then they are returned")
-            .containsExactly(Publishers.valid());
+            .singleElement()
+            .isEqualTo(Publishers.valid());
     }
 
     @Test

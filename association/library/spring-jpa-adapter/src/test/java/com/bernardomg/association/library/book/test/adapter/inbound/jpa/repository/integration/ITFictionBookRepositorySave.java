@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -62,12 +61,12 @@ class ITFictionBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When there is an existing fiction book, and relationships are added, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id",
-                    "audit", "authors.audit", "publishers.audit", "lendings.audit")
-                .build())
-            .contains(FictionBookEntities.full());
+            .as("The fiction book is persisted with the added relationships")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id", "audit",
+                "authors.audit", "publishers.audit", "lendings.audit")
+            .isEqualTo(FictionBookEntities.full());
     }
 
     @Test
@@ -111,12 +110,11 @@ class ITFictionBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When the book title is changed, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id",
-                    "audit")
-                .build())
-            .contains(FictionBookEntities.titleChange());
+            .as("The fiction book with the updated title is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id", "audit")
+            .isEqualTo(FictionBookEntities.titleChange());
     }
 
     @Test
@@ -158,12 +156,12 @@ class ITFictionBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When there is an existing fiction book, and relationships also already exist, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id",
-                    "audit", "authors.audit", "publishers.audit", "lendings.audit")
-                .build())
-            .contains(FictionBookEntities.full());
+            .as("The fiction book is persisted with its existing relationships")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id", "audit",
+                "authors.audit", "publishers.audit", "lendings.audit")
+            .isEqualTo(FictionBookEntities.full());
     }
 
     @Test
@@ -203,11 +201,11 @@ class ITFictionBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When there is an existing fiction book, and relationships are removed, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .contains(FictionBookEntities.minimal());
+            .as("The fiction book is persisted without relationships")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(FictionBookEntities.minimal());
     }
 
     @Test
@@ -248,12 +246,12 @@ class ITFictionBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When a fiction book with relationships is saved, then its relationships are persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id",
-                    "audit", "authors.audit", "publishers.audit", "lendings.audit")
-                .build())
-            .containsExactly(FictionBookEntities.full());
+            .as("The fiction book and its relationships are persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id", "audit",
+                "authors.audit", "publishers.audit", "lendings.audit")
+            .isEqualTo(FictionBookEntities.full());
     }
 
     @Test
@@ -295,12 +293,12 @@ class ITFictionBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When the fiction book has an ISBN-13, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id",
-                    "audit", "authors.audit", "publishers.audit", "lendings.audit")
-                .build())
-            .containsExactly(FictionBookEntities.isbn13());
+            .as("The fiction book with an ISBN-13 is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "authors.id", "bookType.id", "donors.id", "gameSystem.id", "publishers.id", "audit",
+                "authors.audit", "publishers.audit", "lendings.audit")
+            .isEqualTo(FictionBookEntities.isbn13());
     }
 
     @Test
@@ -340,11 +338,11 @@ class ITFictionBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When there is an existing minimal fiction book, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .contains(FictionBookEntities.minimal());
+            .as("The minimal fiction book is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(FictionBookEntities.minimal());
     }
 
     @Test
@@ -381,11 +379,11 @@ class ITFictionBookRepositorySave {
 
         // THEN
         Assertions.assertThat(springRepository.findAll())
-            .as("When the minimal fiction book is saved, then it is persisted")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFields("id", "audit")
-                .build())
-            .containsExactly(FictionBookEntities.minimal());
+            .as("The minimal fiction book is persisted")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("id", "audit")
+            .isEqualTo(FictionBookEntities.minimal());
     }
 
     @Test

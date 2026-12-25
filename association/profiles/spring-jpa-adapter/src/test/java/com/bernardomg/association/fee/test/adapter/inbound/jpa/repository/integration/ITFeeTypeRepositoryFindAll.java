@@ -42,11 +42,10 @@ class ITFeeTypeRepositoryFindAll {
         feeTypes = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(feeTypes)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(feeTypes.content())
             .as("When there is an existing fee type, then it is returned")
-            .containsExactly(FeeTypes.positive());
+            .singleElement()
+            .isEqualTo(FeeTypes.positive());
     }
 
     @Test

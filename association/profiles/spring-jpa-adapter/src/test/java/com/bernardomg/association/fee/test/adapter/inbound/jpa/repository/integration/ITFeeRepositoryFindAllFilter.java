@@ -57,12 +57,12 @@ class ITFeeRepositoryFindAllFilter {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a filter applied to the start date, then the returned data is filtered")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.notPaidForMonth(5, Month.JUNE));
+        Assertions.assertThat(fees.content())
+            .as("The fee matching the start date is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.notPaidForMonth(5, Month.JUNE));
     }
 
     @Test
@@ -114,12 +114,12 @@ class ITFeeRepositoryFindAllFilter {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a filter applied to the date, then the returned data is filtered")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.paidForMonth(2, Month.MARCH));
+        Assertions.assertThat(fees.content())
+            .as("The fee matching the date is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paidForMonth(2, Month.MARCH));
     }
 
     @Test
@@ -143,12 +143,12 @@ class ITFeeRepositoryFindAllFilter {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a filter applied to the date using the lowest date of the year, then the returned data is filtered")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.paidForMonth(Month.JANUARY.getValue()));
+        Assertions.assertThat(fees.content())
+            .as("The fee matching the first date of the year is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paidForMonth(Month.JANUARY.getValue()));
     }
 
     @Test
@@ -172,12 +172,12 @@ class ITFeeRepositoryFindAllFilter {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a filter applied to the date using the highest date of the year, then the returned data is filtered")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.paidForMonth(Month.DECEMBER.getValue()));
+        Assertions.assertThat(fees.content())
+            .as("The fee matching the last date of the year is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paidForMonth(Month.DECEMBER.getValue()));
     }
 
     @Test
@@ -286,12 +286,12 @@ class ITFeeRepositoryFindAllFilter {
         fees = repository.findAll(feeFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When there is a filter applied to the end date, then the returned data is filtered")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Fees.paidForMonth(1, Month.FEBRUARY));
+        Assertions.assertThat(fees.content())
+            .as("The fee matching the end date is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Fees.paidForMonth(1, Month.FEBRUARY));
     }
 
     @Test

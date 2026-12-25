@@ -64,11 +64,10 @@ class ITContactMethodRepositoryFindAll {
         contactMethods = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(contactMethods)
+        Assertions.assertThat(contactMethods.content())
             .as("When there is a single contact method, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(ContactMethods.email());
+            .singleElement()
+            .isEqualTo(ContactMethods.email());
     }
 
 }

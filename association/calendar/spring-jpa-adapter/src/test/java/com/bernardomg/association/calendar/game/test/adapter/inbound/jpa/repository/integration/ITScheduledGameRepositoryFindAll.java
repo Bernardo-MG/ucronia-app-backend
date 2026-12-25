@@ -43,10 +43,8 @@ class ITScheduledGameRepositoryFindAll {
         scheduledGames = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(scheduledGames)
-            .as("When there is a single scheduled game, then it returns all the scheduled games")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(scheduledGames.content())
+            .as("The scheduled game is returned")
             .singleElement()
             .usingRecursiveComparison()
             .ignoringFields("audit")
@@ -91,10 +89,8 @@ class ITScheduledGameRepositoryFindAll {
         scheduledGames = repository.findAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(scheduledGames)
-            .as("When there is a single scheduled game with a table, then it returns all the scheduled games")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(scheduledGames.content())
+            .as("The scheduled game with a table is returned")
             .singleElement()
             .usingRecursiveComparison()
             .ignoringFields("audit")

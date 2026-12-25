@@ -3,7 +3,6 @@ package com.bernardomg.association.library.book.test.adapter.inbound.jpa.reposit
 
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
-import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,14 +73,12 @@ class ITFictionBookRepositoryFindAllFilter {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When filtering by partial title, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.full());
+        Assertions.assertThat(books.content())
+            .as("The fiction book matching the partial title filter is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.full());
     }
 
     @Test
@@ -103,14 +100,12 @@ class ITFictionBookRepositoryFindAllFilter {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When filtering by subtitle, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.full());
+        Assertions.assertThat(books.content())
+            .as("The fiction book matching the subtitle filter is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.full());
     }
 
     @Test
@@ -132,14 +127,12 @@ class ITFictionBookRepositoryFindAllFilter {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When filtering by supertitle, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.full());
+        Assertions.assertThat(books.content())
+            .as("The fiction book matching the supertitle filter is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.full());
     }
 
     @Test
@@ -161,14 +154,12 @@ class ITFictionBookRepositoryFindAllFilter {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When filtering by title, then it is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.full());
+        Assertions.assertThat(books.content())
+            .as("The fiction book matching the title filter is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.full());
     }
 
     @Test
@@ -190,14 +181,12 @@ class ITFictionBookRepositoryFindAllFilter {
         books = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(books)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .as("When filtering by a wrong title, then nothing is returned")
-            .usingRecursiveFieldByFieldElementComparator(RecursiveComparisonConfiguration.builder()
-                .withIgnoredFieldsOfTypes(AuditDetails.class)
-                .build())
-            .containsExactly(FictionBooks.full());
+        Assertions.assertThat(books.content())
+            .as("The fiction book matching the partial title filter is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFieldsOfTypes(AuditDetails.class)
+            .isEqualTo(FictionBooks.full());
     }
 
 }

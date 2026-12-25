@@ -50,12 +50,12 @@ class ITProfileRepositoryFindAll {
         profiles = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .as("When there is a profile, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Profiles.valid());
+        Assertions.assertThat(profiles.content())
+            .as("The profile is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Profiles.valid());
     }
 
     @Test
@@ -101,12 +101,12 @@ class ITProfileRepositoryFindAll {
         profiles = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .as("When there is a profile with a contact method, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Profiles.withEmail());
+        Assertions.assertThat(profiles.content())
+            .as("The profile with a contact method is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Profiles.withEmail());
     }
 
     @Test
@@ -127,12 +127,12 @@ class ITProfileRepositoryFindAll {
         profiles = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(profiles)
-            .as("When there is a profile with type, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Profiles.withType(ProfileConstants.TYPE_MEMBER));
+        Assertions.assertThat(profiles.content())
+            .as("The profile with its type is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Profiles.withType(ProfileConstants.TYPE_MEMBER));
     }
 
 }

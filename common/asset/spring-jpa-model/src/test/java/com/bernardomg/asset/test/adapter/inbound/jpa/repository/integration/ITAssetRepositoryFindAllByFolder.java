@@ -40,9 +40,11 @@ class ITAssetRepositoryFindAllByFolder {
 
         // THEN
         Assertions.assertThat(result.content())
-            .as("When there is a private file in the folder, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Assets.privateAccessInFolder());
+            .as("The private file in the folder is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Assets.privateAccessInFolder());
     }
 
     @Test
@@ -57,9 +59,11 @@ class ITAssetRepositoryFindAllByFolder {
 
         // THEN
         Assertions.assertThat(result.content())
-            .as("When there is a public file in the folder, then it is returned")
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Assets.publicAccessInFolder());
+            .as("The public file in the folder is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Assets.publicAccessInFolder());
     }
 
 }

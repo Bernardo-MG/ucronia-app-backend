@@ -1,6 +1,7 @@
 
 package com.bernardomg.asset.adapter.outbound.rest.controller;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -63,6 +64,7 @@ class TestAssetFolderControllerGetAssetFolders {
         mockMvc.perform(get("/assets/folders"))
             // THEN
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
             .andExpect(jsonPath("$[0].number").value(AssetFolderConstants.NUMBER))
             .andExpect(jsonPath("$[0].name").value(AssetFolderConstants.NAME));
     }

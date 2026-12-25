@@ -4,7 +4,6 @@ package com.bernardomg.association.member.test.adapter.inbound.jpa.repository.in
 import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,11 +52,10 @@ class ITPublicMemberRepositoryFindAllFilterStatus {
         members = repository.findAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(members)
+        Assertions.assertThat(members.content())
             .as("When there is an active member, then it is returned")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.active());
+            .singleElement()
+            .isEqualTo(PublicMembers.active());
     }
 
     @Test
@@ -77,8 +75,8 @@ class ITPublicMemberRepositoryFindAllFilterStatus {
         // THEN
         Assertions.assertThat(members.content())
             .as("When filtering by active, then an active member is returned")
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.active());
+            .singleElement()
+            .isEqualTo(PublicMembers.active());
     }
 
     @Test
@@ -118,8 +116,8 @@ class ITPublicMemberRepositoryFindAllFilterStatus {
         // THEN
         Assertions.assertThat(members.content())
             .as("When filtering by all, then an active member is returned")
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactlyInAnyOrder(PublicMembers.active());
+            .singleElement()
+            .isEqualTo(PublicMembers.active());
     }
 
     @Test
@@ -139,8 +137,8 @@ class ITPublicMemberRepositoryFindAllFilterStatus {
         // THEN
         Assertions.assertThat(members.content())
             .as("When filtering by all, then an inactive member is returned")
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactlyInAnyOrder(PublicMembers.inactive());
+            .singleElement()
+            .isEqualTo(PublicMembers.inactive());
     }
 
     @Test
@@ -180,8 +178,8 @@ class ITPublicMemberRepositoryFindAllFilterStatus {
         // THEN
         Assertions.assertThat(members.content())
             .as("When filtering by inactive, then an inactive member is returned")
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .containsExactly(PublicMembers.inactive());
+            .singleElement()
+            .isEqualTo(PublicMembers.inactive());
     }
 
     @Test

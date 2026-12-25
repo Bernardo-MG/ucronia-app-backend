@@ -87,11 +87,10 @@ class TestGuestServiceGetAll {
         guests = service.getAll(filter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(guests)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(guests.content())
             .as("When there is data, then it returns all the guests")
-            .containsExactly(Guests.noGames());
+            .singleElement()
+            .isEqualTo(Guests.noGames());
     }
 
 }

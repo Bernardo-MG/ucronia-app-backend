@@ -1,6 +1,7 @@
 
 package com.bernardomg.asset.adapter.outbound.rest.controller;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -72,6 +73,7 @@ class TestImageControllerGetAllImages {
             .param("size", "10"))
             // THEN
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content", hasSize(1)))
             .andExpect(jsonPath("$.content[0].number").value(AssetConstants.NUMBER))
             .andExpect(jsonPath("$.content[0].name").value(AssetConstants.NAME));
     }

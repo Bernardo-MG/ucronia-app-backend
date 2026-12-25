@@ -48,7 +48,8 @@ class ITFeeRepositoryFindRange {
         // THEN
         Assertions.assertThat(range.years())
             .as("When there is a full year, then the year range is returned")
-            .containsOnly(MemberCalendarConstants.YEAR);
+            .singleElement()
+            .isEqualTo(MemberCalendarConstants.YEAR);
     }
 
     @Test
@@ -67,7 +68,8 @@ class ITFeeRepositoryFindRange {
         // THEN
         Assertions.assertThat(range.years())
             .as("When there is a full year and two members, then the year range is returned")
-            .containsOnly(MemberCalendarConstants.YEAR);
+            .singleElement()
+            .isEqualTo(MemberCalendarConstants.YEAR);
     }
 
     @Test
@@ -85,8 +87,9 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("When there is a not paid fee for the next year, then nothing is returned")
-            .containsOnly(FeeConstants.NEXT_YEAR);
+            .as("The next year is returned")
+            .singleElement()
+            .isEqualTo(FeeConstants.NEXT_YEAR);
     }
 
     @Test
@@ -104,8 +107,9 @@ class ITFeeRepositoryFindRange {
 
         // THEN
         Assertions.assertThat(range.years())
-            .as("When there is a paid fee for the next year, then nothing is returned")
-            .containsOnly(FeeConstants.NEXT_YEAR);
+            .as("The next year is returned")
+            .singleElement()
+            .isEqualTo(FeeConstants.NEXT_YEAR);
     }
 
     @Test
@@ -170,7 +174,8 @@ class ITFeeRepositoryFindRange {
         // THEN
         Assertions.assertThat(range.years())
             .as("When there is a not paid fee, then the year range is returned")
-            .containsOnly(FeeConstants.CURRENT_YEAR);
+            .singleElement()
+            .isEqualTo(FeeConstants.CURRENT_YEAR);
     }
 
     @Test
@@ -189,7 +194,8 @@ class ITFeeRepositoryFindRange {
         // THEN
         Assertions.assertThat(range.years())
             .as("When there is a paid fee, then the year range is returned")
-            .containsOnly(FeeConstants.CURRENT_YEAR);
+            .singleElement()
+            .isEqualTo(FeeConstants.CURRENT_YEAR);
     }
 
     @Test
@@ -208,7 +214,8 @@ class ITFeeRepositoryFindRange {
         // THEN
         Assertions.assertThat(range.years())
             .as("When there is a not paid fee, then the year range is returned")
-            .containsOnly(FeeConstants.PREVIOUS_YEAR);
+            .singleElement()
+            .isEqualTo(FeeConstants.PREVIOUS_YEAR);
     }
 
     @Test
@@ -227,7 +234,8 @@ class ITFeeRepositoryFindRange {
         // THEN
         Assertions.assertThat(range.years())
             .as("When there is a paid fee, then the year range is returned")
-            .containsOnly(FeeConstants.PREVIOUS_YEAR);
+            .singleElement()
+            .isEqualTo(FeeConstants.PREVIOUS_YEAR);
     }
 
     @Test

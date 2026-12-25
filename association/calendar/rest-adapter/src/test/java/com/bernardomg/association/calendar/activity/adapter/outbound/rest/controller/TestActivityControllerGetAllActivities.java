@@ -2,6 +2,7 @@
 package com.bernardomg.association.calendar.activity.adapter.outbound.rest.controller;
 
 import static com.bernardomg.testing.mvc.MockMvcBuilder.standalone;
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -69,7 +70,7 @@ class TestActivityControllerGetAllActivities {
             // THEN
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$.content").isArray());
+            .andExpect(jsonPath("$.content", hasSize(1)));
     }
 
 }

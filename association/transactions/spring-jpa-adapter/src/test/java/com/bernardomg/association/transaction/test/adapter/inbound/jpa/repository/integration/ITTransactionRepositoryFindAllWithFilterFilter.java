@@ -111,12 +111,12 @@ class ITTransactionRepositoryFindAllWithFilterFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When there is a filter applied to the description, then the returned data is filtered")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forIndexAndMonth(1, Month.JANUARY));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction matching the description is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forIndexAndMonth(1, Month.JANUARY));
     }
 
     @Test
@@ -138,12 +138,12 @@ class ITTransactionRepositoryFindAllWithFilterFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When there is a filter applied to the date, then the returned data is filtered")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forIndexAndMonth(2, Month.JANUARY));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction matching the date is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forIndexAndMonth(2, Month.JANUARY));
     }
 
     @Test
@@ -167,12 +167,12 @@ class ITTransactionRepositoryFindAllWithFilterFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When there is a filter applied to the date for the first day of the year, then the returned data is filtered")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forIndexAndMonth(1, Month.JANUARY));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction matching the date for the first day of the year is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forIndexAndMonth(1, Month.JANUARY));
     }
 
     @Test
@@ -197,12 +197,12 @@ class ITTransactionRepositoryFindAllWithFilterFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When there is a filter applied to the date for the last day of the year, then the returned data is filtered")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forIndex(12, Month.DECEMBER));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction matching the date for the last day of the year is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forIndex(12, Month.DECEMBER));
     }
 
     @Test
@@ -224,12 +224,12 @@ class ITTransactionRepositoryFindAllWithFilterFilter {
         transactions = repository.findAll(transactionFilter, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(transactions)
-            .as("When there is a filter applied to a partial description, then the returned data is filtered")
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
-            .usingRecursiveFieldByFieldElementComparatorIgnoringFields("audit")
-            .containsExactly(Transactions.forIndexAndMonth(1, Month.JANUARY));
+        Assertions.assertThat(transactions.content())
+            .as("The transaction matching a partial description is returned")
+            .singleElement()
+            .usingRecursiveComparison()
+            .ignoringFields("audit")
+            .isEqualTo(Transactions.forIndexAndMonth(1, Month.JANUARY));
     }
 
 }

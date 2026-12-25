@@ -47,7 +47,7 @@ class ITGameTableRepositorySave {
         gameTables = springRepository.findAll();
 
         Assertions.assertThat(gameTables)
-            .as("When changing the title, then the data is persisted")
+            .as("The game table with the updated name is persisted")
             .singleElement()
             .usingRecursiveComparison()
             .ignoringFields("id", "number")
@@ -91,7 +91,7 @@ class ITGameTableRepositorySave {
         gameTables = springRepository.findAll();
 
         Assertions.assertThat(gameTables)
-            .as("When creating a table, then it is persisted")
+            .as("The game table is persisted")
             .singleElement()
             .usingRecursiveComparison()
             .ignoringFields("id", "number")

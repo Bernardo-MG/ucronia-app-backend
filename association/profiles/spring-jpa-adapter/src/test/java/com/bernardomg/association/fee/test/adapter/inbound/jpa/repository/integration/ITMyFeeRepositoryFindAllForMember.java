@@ -135,11 +135,10 @@ class ITMyFeeRepositoryFindAllForMember {
         fees = repository.findAllForMember(ProfileConstants.NUMBER, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(fees.content())
             .as("When there is a not paid fee, for an active member, then it returns all the fees")
-            .containsExactly(myFee(Fees.notPaid()));
+            .singleElement()
+            .isEqualTo(myFee(Fees.notPaid()));
     }
 
     @Test
@@ -187,11 +186,10 @@ class ITMyFeeRepositoryFindAllForMember {
         fees = repository.findAllForMember(ProfileConstants.NUMBER, pagination, sorting);
 
         // THEN
-        Assertions.assertThat(fees)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(fees.content())
             .as("When there is a paid fee, for an active member, then it returns all the fees")
-            .containsExactly(myFee(Fees.paid()));
+            .singleElement()
+            .isEqualTo(myFee(Fees.paid()));
     }
 
     @Test

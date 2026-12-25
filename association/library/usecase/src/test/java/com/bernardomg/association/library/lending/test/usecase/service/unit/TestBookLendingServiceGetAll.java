@@ -55,11 +55,10 @@ class TestBookLendingServiceGetAll {
         lendings = service.getAll(pagination, sorting);
 
         // THEN
-        Assertions.assertThat(lendings)
-            .extracting(Page::content)
-            .asInstanceOf(InstanceOfAssertFactories.LIST)
+        Assertions.assertThat(lendings.content())
             .as("When there are lent books, then they are returned")
-            .containsExactly(BookLendings.lent());
+            .singleElement()
+            .isEqualTo(BookLendings.lent());
     }
 
     @Test
