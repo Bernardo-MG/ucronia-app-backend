@@ -13,17 +13,18 @@ import com.bernardomg.association.calendar.game.domain.model.ScheduledGame;
 public final class ScheduledGames {
 
     public static final ScheduledGame cancelled() {
-        return new ScheduledGame(ScheduledGameConstants.NUMBER, ScheduledGameConstants.TITLE,
-            ScheduledGameConstants.DESCRIPTION, ScheduledGameConstants.LOCATION, Optional.empty(),
-            ScheduledGameConstants.NUMBER_MASTER, ScheduledGameConstants.MAX_PLAYERS, ScheduledGameConstants.IMAGE,
-            ScheduledGameConstants.START, Optional.empty(), CalendarStatus.CANCELLED, GameSessionType.ONESHOT);
+        return forStatus(CalendarStatus.CANCELLED);
     }
 
     public static final ScheduledGame draft() {
+        return forStatus(CalendarStatus.DRAFT);
+    }
+
+    public static final ScheduledGame forStatus(final CalendarStatus status) {
         return new ScheduledGame(ScheduledGameConstants.NUMBER, ScheduledGameConstants.TITLE,
             ScheduledGameConstants.DESCRIPTION, ScheduledGameConstants.LOCATION, Optional.empty(),
             ScheduledGameConstants.NUMBER_MASTER, ScheduledGameConstants.MAX_PLAYERS, ScheduledGameConstants.IMAGE,
-            ScheduledGameConstants.START, Optional.empty(), CalendarStatus.DRAFT, GameSessionType.ONESHOT);
+            ScheduledGameConstants.START, Optional.empty(), status, GameSessionType.ONESHOT);
     }
 
     public static final ScheduledGame negativeMaxPlayers() {
@@ -44,17 +45,11 @@ public final class ScheduledGames {
     }
 
     public static final ScheduledGame published() {
-        return new ScheduledGame(ScheduledGameConstants.NUMBER, ScheduledGameConstants.TITLE,
-            ScheduledGameConstants.DESCRIPTION, ScheduledGameConstants.LOCATION, Optional.empty(),
-            ScheduledGameConstants.NUMBER_MASTER, ScheduledGameConstants.MAX_PLAYERS, ScheduledGameConstants.IMAGE,
-            ScheduledGameConstants.START, Optional.empty(), CalendarStatus.PUBLISHED, GameSessionType.ONESHOT);
+        return forStatus(CalendarStatus.PUBLISHED);
     }
 
     public static final ScheduledGame rejected() {
-        return new ScheduledGame(ScheduledGameConstants.NUMBER, ScheduledGameConstants.TITLE,
-            ScheduledGameConstants.DESCRIPTION, ScheduledGameConstants.LOCATION, Optional.empty(),
-            ScheduledGameConstants.NUMBER_MASTER, ScheduledGameConstants.MAX_PLAYERS, ScheduledGameConstants.IMAGE,
-            ScheduledGameConstants.START, Optional.empty(), CalendarStatus.REJECTED, GameSessionType.ONESHOT);
+        return forStatus(CalendarStatus.REJECTED);
     }
 
     public static final ScheduledGame titleChange() {

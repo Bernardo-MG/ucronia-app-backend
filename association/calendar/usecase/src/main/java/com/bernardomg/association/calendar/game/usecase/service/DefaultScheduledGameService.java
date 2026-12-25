@@ -187,20 +187,26 @@ public final class DefaultScheduledGameService implements ScheduledGameService {
 
     @Override
     public final ScheduledGame update(final ScheduledGame scheduledGame) {
-        final boolean       exists;
+        final ScheduledGame existing;
+        final ScheduledGame toSave;
         final ScheduledGame updated;
 
         log.debug("Updating scheduled game with number {} using data {}", scheduledGame.number(), scheduledGame);
 
-        exists = scheduledGameRepository.exists(scheduledGame.number());
-        if (!exists) {
-            log.error("Missing scheduled game {}", scheduledGame.number());
-            throw new MissingScheduledGameException(scheduledGame.number());
-        }
+        existing = scheduledGameRepository.findOne(scheduledGame.number())
+            .orElseThrow(() -> {
+                log.error("Missing scheduled game {}", scheduledGame.number());
+                throw new MissingScheduledGameException(scheduledGame.number());
+            });
 
-        validatorUpdate.validate(scheduledGame);
+        toSave = new ScheduledGame(scheduledGame.number(), scheduledGame.title(), scheduledGame.description(),
+            scheduledGame.location(), scheduledGame.table(), scheduledGame.master(), scheduledGame.maxPlayers(),
+            scheduledGame.image(), scheduledGame.start(), scheduledGame.recurrence(), existing.status(),
+            scheduledGame.gameSessionType(), scheduledGame.visibility(), scheduledGame.audit());
 
-        updated = scheduledGameRepository.save(scheduledGame);
+        validatorUpdate.validate(toSave);
+
+        updated = scheduledGameRepository.save(toSave);
 
         log.debug("Updated scheduled game with number {}: {}", scheduledGame.number(), updated);
 
