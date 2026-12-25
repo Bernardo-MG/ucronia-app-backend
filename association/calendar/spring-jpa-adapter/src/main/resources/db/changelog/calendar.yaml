@@ -247,7 +247,7 @@ databaseChangeLog:
                     nullable: true
               - column:
                   name: recurrence_unit
-                  type: varchar(6)
+                  type: varchar(20)
                   constraints:
                     nullable: true
               - column:
