@@ -1,7 +1,7 @@
 
 package com.bernardomg.association.calendar.activity.test.configuration.factory;
 
-import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import com.bernardomg.association.calendar.activity.domain.model.Activity.ActivityDate;
@@ -14,11 +14,12 @@ public final class PublicActivities {
     public static final PublicActivity membersActivity() {
         final ActivityDate date;
 
-        // TODO: use constants
-        date = new ActivityDate(Instant.parse("2020-02-02T14:00:00Z"), Instant.parse("2020-02-02T21:00:00Z"));
+        date = new ActivityDate(CalendarDateConstants.START.plus(1L, ChronoUnit.DAYS),
+            CalendarDateConstants.END.plus(1L, ChronoUnit.DAYS));
 
-        return new PublicActivity(11L, "Members activity", ActivityConstants.DESCRIPTION, ActivityConstants.LOCATION,
-            ActivityConstants.IMAGE, List.of(date), CalendarVisibility.MEMBERS);
+        return new PublicActivity(ActivityConstants.NEXT_NUMBER, ActivityConstants.MEMBERS_TITLE,
+            ActivityConstants.DESCRIPTION, ActivityConstants.LOCATION, ActivityConstants.IMAGE, List.of(date),
+            CalendarVisibility.MEMBERS);
     }
 
     public static final PublicActivity publicActivity() {
@@ -26,8 +27,9 @@ public final class PublicActivities {
 
         date = new ActivityDate(CalendarDateConstants.START, CalendarDateConstants.END);
 
-        return new PublicActivity(ActivityConstants.NUMBER, ActivityConstants.TITLE, ActivityConstants.DESCRIPTION,
-            ActivityConstants.LOCATION, ActivityConstants.IMAGE, List.of(date), CalendarVisibility.PUBLIC);
+        return new PublicActivity(ActivityConstants.NUMBER, ActivityConstants.PUBLIC_TITLE,
+            ActivityConstants.DESCRIPTION, ActivityConstants.LOCATION, ActivityConstants.IMAGE, List.of(date),
+            CalendarVisibility.PUBLIC);
     }
 
     private PublicActivities() {

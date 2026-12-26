@@ -17,9 +17,13 @@ public final class ActivityConstants {
 
     public static final String LOCATION             = "Location";
 
+    public static final String MEMBERS_TITLE        = "Members activity";
+
     public static final long   NEXT_NUMBER          = 11;
 
     public static final long   NUMBER               = 10;
+
+    public static final String PUBLIC_TITLE         = "Public activity";
 
     public static final String TITLE                = "Title";
 
