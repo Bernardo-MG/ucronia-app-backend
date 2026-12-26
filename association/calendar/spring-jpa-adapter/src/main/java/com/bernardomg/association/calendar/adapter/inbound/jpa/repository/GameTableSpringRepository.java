@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.bernardomg.association.calendar.game.adapter.inbound.jpa.model.GameTableEntity;
 
+import jakarta.transaction.Transactional;
+
 public interface GameTableSpringRepository extends JpaRepository<GameTableEntity, Long> {
 
     public boolean existsByNumber(final long number);
@@ -18,6 +20,16 @@ public interface GameTableSpringRepository extends JpaRepository<GameTableEntity
             SELECT COALESCE(MAX(t.number), 0) + 1
             FROM GameTable t
             """)
-    public Long findNextNumber();
+    public Long findNextAvailableNumber();
+
+    @Transactional(Transactional.TxType.MANDATORY)
+    public default Long findNextNumber() {
+        lockNumberGeneration();
+        return findNextAvailableNumber();
+    }
+
+    // Serialize game table number allocation until the transaction ends.
+    @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 3)", nativeQuery = true)
+    public Integer lockNumberGeneration();
 
 }

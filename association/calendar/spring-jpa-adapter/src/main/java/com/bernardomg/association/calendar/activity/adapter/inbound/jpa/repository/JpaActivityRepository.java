@@ -30,7 +30,9 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.model.ActivityEntityConstants;
@@ -129,7 +131,7 @@ public final class JpaActivityRepository implements ActivityRepository {
 
         log.debug("Finding activities with filter {}, pagination {} and sorting {}", filter, pagination, sorting);
 
-        pageable = SpringPagination.toPageable(pagination, sorting);
+        pageable = stableSort(SpringPagination.toPageable(pagination, sorting));
         spec = ActivitySpecifications.filter(filter);
         if (sorting.properties()
             .isEmpty()) {
@@ -225,6 +227,20 @@ public final class JpaActivityRepository implements ActivityRepository {
 
         entity.getTypes()
             .add(type);
+    }
+
+    private final Pageable stableSort(final Pageable pageable) {
+        final Pageable result;
+        final Sort     sort;
+
+        sort = pageable.getSort();
+        if (sort.isUnsorted() || (sort.getOrderFor("number") != null)) {
+            result = pageable;
+        } else {
+            result = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort.and(Sort.by("number")));
+        }
+
+        return result;
     }
 
 }

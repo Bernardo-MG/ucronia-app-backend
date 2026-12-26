@@ -87,7 +87,7 @@ public final class ActivitySpecifications {
             if (!Long.class.equals(query.getResultType()) && !Long.TYPE.equals(query.getResultType())) {
                 dates = root.join("calendarDates", JoinType.LEFT);
                 query.groupBy(root);
-                query.orderBy(cb.asc(cb.least(dates.<Instant> get("start"))));
+                query.orderBy(cb.asc(cb.least(dates.<Instant> get("start"))), cb.asc(root.get("number")));
             }
 
             return cb.conjunction();
