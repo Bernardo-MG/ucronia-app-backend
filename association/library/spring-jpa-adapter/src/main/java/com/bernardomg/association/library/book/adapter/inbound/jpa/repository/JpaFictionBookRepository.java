@@ -80,18 +80,22 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
     private final BookLendingSpringRepository bookLendingSpringRepository;
 
-    private final FictionBookSpringRepository bookSpringRepository;
+    private final BookSpringRepository        bookSpringRepository;
 
     private final DonorSpringRepository       donorSpringRepository;
 
+    private final FictionBookSpringRepository fictionBookSpringRepository;
+
     private final PublisherSpringRepository   publisherSpringRepository;
 
-    public JpaFictionBookRepository(final FictionBookSpringRepository bookSpringRepo,
-            final AuthorSpringRepository authorSpringRepo, final PublisherSpringRepository publisherSpringRepo,
-            final DonorSpringRepository donorSpringRepo, final BookLendingSpringRepository bookLendingSpringRepo) {
+    public JpaFictionBookRepository(final FictionBookSpringRepository fictionBookSpringRepo,
+            final BookSpringRepository bookSpringRepo, final AuthorSpringRepository authorSpringRepo,
+            final PublisherSpringRepository publisherSpringRepo, final DonorSpringRepository donorSpringRepo,
+            final BookLendingSpringRepository bookLendingSpringRepo) {
         super();
 
         bookSpringRepository = Objects.requireNonNull(bookSpringRepo);
+        fictionBookSpringRepository = Objects.requireNonNull(fictionBookSpringRepo);
         authorSpringRepository = Objects.requireNonNull(authorSpringRepo);
         publisherSpringRepository = Objects.requireNonNull(publisherSpringRepo);
         donorSpringRepository = Objects.requireNonNull(donorSpringRepo);
@@ -102,7 +106,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
     public final void delete(final long number) {
         log.debug("Deleting book {}", number);
 
-        bookSpringRepository.deleteByNumber(number);
+        fictionBookSpringRepository.deleteByNumber(number);
 
         log.debug("Deleted book {}", number);
     }
@@ -113,7 +117,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
         log.debug("Checking if book {} exists", number);
 
-        exists = bookSpringRepository.existsByNumber(number);
+        exists = fictionBookSpringRepository.existsByNumber(number);
 
         log.debug("Book {} exists: {}", number, exists);
 
@@ -126,7 +130,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
         log.debug("Checking if book with ISBN {} exists", isbn);
 
-        exists = bookSpringRepository.existsByIsbn(isbn);
+        exists = fictionBookSpringRepository.existsByIsbn(isbn);
 
         log.debug("Book with ISBN {} exists: {}", isbn, exists);
 
@@ -139,7 +143,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
         log.debug("Checking if book with ISBN {} and number not {} exists", isbn, number);
 
-        exists = bookSpringRepository.existsByIsbnAndNumberNot(isbn, number);
+        exists = fictionBookSpringRepository.existsByIsbnAndNumberNot(isbn, number);
 
         log.debug("Book with ISBN {} and number not {} exists: {}", isbn, number, exists);
 
@@ -161,10 +165,10 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
         pageable = SpringPagination.toPageable(pagination, fixedSorting);
         spec = FictionBookSpecifications.filter(filter);
         if (spec.isEmpty()) {
-            read = bookSpringRepository.findAll(pageable)
+            read = fictionBookSpringRepository.findAll(pageable)
                 .map(this::toDomain);
         } else {
-            read = bookSpringRepository.findAll(spec.get(), pageable)
+            read = fictionBookSpringRepository.findAll(spec.get(), pageable)
                 .map(this::toDomain);
         }
 
@@ -184,7 +188,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
         fixedSorting = fixSorting(sorting);
         sort = SpringSorting.toSort(fixedSorting);
-        read = bookSpringRepository.findAll(sort)
+        read = fictionBookSpringRepository.findAll(sort)
             .stream()
             .map(this::toDomain)
             .toList();
@@ -200,7 +204,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
         log.debug("Finding book {}", number);
 
-        book = bookSpringRepository.findByNumber(number)
+        book = fictionBookSpringRepository.findByNumber(number)
             .map(this::toDomain);
 
         log.debug("Found book {}: {}", number, book);
@@ -218,7 +222,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
 
         log.debug("Saving book {}", book);
 
-        existing = bookSpringRepository.findByNumber(book.number());
+        existing = fictionBookSpringRepository.findByNumber(book.number());
         if (existing.isPresent()) {
             entity = toEntity(existing.get(), book);
         } else {
@@ -227,7 +231,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
             entity.setNumber(number);
         }
 
-        created = bookSpringRepository.save(entity);
+        created = fictionBookSpringRepository.save(entity);
         saved = toDomain(created);
 
         log.debug("Saved book {}", saved);
@@ -262,7 +266,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
             .stream()
             .map(l -> toDomain(entity, l))
             .toList();
-        lent = bookSpringRepository.isLent(entity.getId());
+        lent = fictionBookSpringRepository.isLent(entity.getId());
 
         return FictionBookEntityMapper.toDomain(entity, lent, lendings);
     }

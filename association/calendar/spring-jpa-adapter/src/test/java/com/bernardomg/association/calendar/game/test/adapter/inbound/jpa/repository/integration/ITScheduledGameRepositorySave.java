@@ -10,12 +10,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.calendar.TestApplication;
+import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.ActivityForNumbering;
 import com.bernardomg.association.calendar.game.adapter.inbound.jpa.model.ScheduledGameEntity;
 import com.bernardomg.association.calendar.game.adapter.inbound.jpa.repository.ScheduledGameSpringRepository;
 import com.bernardomg.association.calendar.game.domain.model.ScheduledGame;
 import com.bernardomg.association.calendar.game.domain.repository.ScheduledGameRepository;
 import com.bernardomg.association.calendar.game.test.configuration.data.annotation.ValidTable;
 import com.bernardomg.association.calendar.game.test.configuration.data.annotation.WeeklyScheduledGame;
+import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGameConstants;
 import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGames;
 import com.bernardomg.association.calendar.game.test.factory.ScheduledGameEntities;
 import com.bernardomg.association.profile.test.configuration.data.annotation.ValidProfile;
@@ -146,6 +148,26 @@ class ITScheduledGameRepositorySave {
             .extracting(entity -> entity.getRecurrence()
                 .getLastEvaluatedAt())
             .isEqualTo(evaluatedAt);
+    }
+
+    @Test
+    @ActivityForNumbering
+    @ValidProfile
+    @DisplayName("When a scheduled game is created after an activity, then it receives the next calendar number")
+    void testSave_ExistingActivity_NextNumber() {
+        final ScheduledGame scheduledGame;
+        final ScheduledGame created;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.weeklyOneshot();
+
+        // WHEN
+        created = repository.save(scheduledGame);
+
+        // THEN
+        Assertions.assertThat(created.number())
+            .as("The game receives the next number in the shared calendar series")
+            .isEqualTo(ScheduledGameConstants.NUMBER + 1);
     }
 
     @Test

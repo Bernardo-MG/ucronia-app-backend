@@ -140,6 +140,46 @@ class ITMemberRepositorySaveAll {
     }
 
     @Test
+    @PositiveFeeType
+    @DisplayName("When multiple new members are saved, then consecutive member numbers are assigned")
+    void testSaveAll_NewMembers_MemberNumbers() {
+        final List<Member>       members;
+        final Collection<Member> created;
+
+        // GIVEN
+        members = List.of(Members.forCreation(2), Members.forCreation(3));
+
+        // WHEN
+        created = repository.saveAll(members);
+
+        // THEN
+        Assertions.assertThat(created)
+            .as("The new members receive consecutive membership numbers")
+            .extracting(Member::memberNumber)
+            .containsExactly(1L, 2L);
+    }
+
+    @Test
+    @PositiveFeeType
+    @DisplayName("When multiple new members are saved, then consecutive profile numbers are assigned")
+    void testSaveAll_NewMembers_ProfileNumbers() {
+        final List<Member>       members;
+        final Collection<Member> created;
+
+        // GIVEN
+        members = List.of(Members.forCreation(2), Members.forCreation(3));
+
+        // WHEN
+        created = repository.saveAll(members);
+
+        // THEN
+        Assertions.assertThat(created)
+            .as("The new profiles receive consecutive numbers")
+            .extracting(Member::number)
+            .containsExactly(1L, 2L);
+    }
+
+    @Test
     @DisplayName("When there is a valid member, then the member is persisted")
     @PositiveFeeType
     void testSaveAll_PersistedData() {

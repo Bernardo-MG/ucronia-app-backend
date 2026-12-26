@@ -22,7 +22,7 @@ import com.bernardomg.test.configuration.argument.DecimalArgumentsProvider;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("FeeTransactionRepository - save")
+@DisplayName("JpaFeeTransactionRepository - save")
 class ITFeeTransactionRepositorySave {
 
     @Autowired
@@ -117,13 +117,50 @@ class ITFeeTransactionRepositorySave {
     }
 
     @Test
+    @PositiveTransaction
+    @DisplayName("When a fee transaction is saved after an existing transaction, then it receives the next index")
+    void testSave_ExistingTransaction_NextIndex() {
+        final FeeTransaction transaction;
+        final FeeTransaction created;
+
+        // GIVEN
+        transaction = Transactions.toCreate();
+
+        // WHEN
+        created = repository.save(transaction);
+
+        // THEN
+        Assertions.assertThat(created.index())
+            .as("The existing transaction index is followed by the new index")
+            .isEqualTo(11L);
+    }
+
+    @Test
+    @DisplayName("When the first fee transaction is saved, then its index is one")
+    void testSave_First_Index() {
+        final FeeTransaction transaction;
+        final FeeTransaction created;
+
+        // GIVEN
+        transaction = Transactions.toCreate();
+
+        // WHEN
+        created = repository.save(transaction);
+
+        // THEN
+        Assertions.assertThat(created.index())
+            .as("The first transaction receives index one")
+            .isEqualTo(1L);
+    }
+
+    @Test
     @DisplayName("When valid data is saved, then the data is persisted")
     void testSave_PersistedData() {
         final Iterable<FeeTransactionEntity> transactions;
         final FeeTransaction                 transaction;
 
         // GIVEN
-        transaction = Transactions.positive();
+        transaction = Transactions.toCreate();
 
         // WHEN
         repository.save(transaction);
@@ -135,25 +172,27 @@ class ITFeeTransactionRepositorySave {
             .as("The transaction is persisted")
             .singleElement()
             .usingRecursiveComparison()
-            .ignoringFields("id", "audit")
+            .ignoringFields("id", "index", "audit")
             .isEqualTo(TransactionEntities.valid());
     }
 
     @Test
-    @DisplayName("When the component is queried, then the created data is returned")
+    @DisplayName("When a transaction is created, then the saved data is returned")
     void testSave_ReturnedData() {
         final FeeTransaction created;
         final FeeTransaction transaction;
 
         // GIVEN
-        transaction = Transactions.positive();
+        transaction = Transactions.toCreate();
 
         // WHEN
         created = repository.save(transaction);
 
         // THEN
         Assertions.assertThat(created)
-            .as("When the component is queried, then the created data is returned")
+            .as("The saved data is returned")
+            .usingRecursiveComparison()
+            .ignoringFields("index")
             .isEqualTo(Transactions.positive());
     }
 

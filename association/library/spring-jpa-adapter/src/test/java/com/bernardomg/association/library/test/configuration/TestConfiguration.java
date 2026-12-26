@@ -109,25 +109,26 @@ public class TestConfiguration {
     }
 
     @Bean("fictionBookRepository")
-    public FictionBookRepository getFictionBookRepository(final FictionBookSpringRepository bookSpringRepository,
-            final AuthorSpringRepository authorSpringRepository,
+    public FictionBookRepository getFictionBookRepository(final FictionBookSpringRepository fictionBookSpringRepository,
+            final BookSpringRepository bookSpringRepository, final AuthorSpringRepository authorSpringRepository,
             final PublisherSpringRepository publisherSpringRepository,
             final DonorSpringRepository donorSpringRepository,
             final BookLendingSpringRepository bookLendingSpringRepository) {
-        return new JpaFictionBookRepository(bookSpringRepository, authorSpringRepository, publisherSpringRepository,
-            donorSpringRepository, bookLendingSpringRepository);
+        return new JpaFictionBookRepository(fictionBookSpringRepository, bookSpringRepository, authorSpringRepository,
+            publisherSpringRepository, donorSpringRepository, bookLendingSpringRepository);
     }
 
     @Bean("gameBookRepository")
-    public GameBookRepository getGameBookRepository(final GameBookSpringRepository bookSpringRepository,
-            final AuthorSpringRepository authorSpringRepository,
+    public GameBookRepository getGameBookRepository(final GameBookSpringRepository gameBookSpringRepository,
+            final BookSpringRepository bookSpringRepository, final AuthorSpringRepository authorSpringRepository,
             final PublisherSpringRepository publisherSpringRepository,
             final BookTypeSpringRepository bookTypeSpringRepository,
             final GameSystemSpringRepository gameSystemSpringRepository,
             final DonorSpringRepository donorSpringRepository,
             final BookLendingSpringRepository bookLendingSpringRepository) {
-        return new JpaGameBookRepository(bookSpringRepository, authorSpringRepository, publisherSpringRepository,
-            bookTypeSpringRepository, gameSystemSpringRepository, donorSpringRepository, bookLendingSpringRepository);
+        return new JpaGameBookRepository(gameBookSpringRepository, bookSpringRepository, authorSpringRepository,
+            publisherSpringRepository, bookTypeSpringRepository, gameSystemSpringRepository, donorSpringRepository,
+            bookLendingSpringRepository);
     }
 
     @Bean("gameSystemRepository")

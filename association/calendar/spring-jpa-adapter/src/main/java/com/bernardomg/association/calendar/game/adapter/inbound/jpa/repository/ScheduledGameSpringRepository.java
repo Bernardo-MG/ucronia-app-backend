@@ -28,7 +28,6 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Query;
 
 import com.bernardomg.association.calendar.game.adapter.inbound.jpa.model.ScheduledGameEntity;
 
@@ -38,8 +37,5 @@ public interface ScheduledGameSpringRepository
     public boolean existsByNumber(long number);
 
     public Optional<ScheduledGameEntity> findByNumber(long number);
-
-    @Query("SELECT COALESCE(MAX(g.number), 0) + 1 FROM ScheduledGame g")
-    public Long findNextNumber();
 
 }

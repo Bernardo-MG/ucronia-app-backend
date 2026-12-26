@@ -86,23 +86,27 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
     private final BookLendingSpringRepository bookLendingSpringRepository;
 
-    private final GameBookSpringRepository    bookSpringRepository;
+    private final BookSpringRepository        bookSpringRepository;
 
     private final BookTypeSpringRepository    bookTypeSpringRepository;
 
     private final DonorSpringRepository       donorSpringRepository;
 
+    private final GameBookSpringRepository    gameBookSpringRepository;
+
     private final GameSystemSpringRepository  gameSystemSpringRepository;
 
     private final PublisherSpringRepository   publisherSpringRepository;
 
-    public JpaGameBookRepository(final GameBookSpringRepository bookSpringRepo,
-            final AuthorSpringRepository authorSpringRepo, final PublisherSpringRepository publisherSpringRepo,
-            final BookTypeSpringRepository bookTypeSpringRepo, final GameSystemSpringRepository gameSystemSpringRepo,
-            final DonorSpringRepository donorSpringRepo, final BookLendingSpringRepository bookLendingSpringRepo) {
+    public JpaGameBookRepository(final GameBookSpringRepository gameBookSpringRepo,
+            final BookSpringRepository bookSpringRepo, final AuthorSpringRepository authorSpringRepo,
+            final PublisherSpringRepository publisherSpringRepo, final BookTypeSpringRepository bookTypeSpringRepo,
+            final GameSystemSpringRepository gameSystemSpringRepo, final DonorSpringRepository donorSpringRepo,
+            final BookLendingSpringRepository bookLendingSpringRepo) {
         super();
 
         bookSpringRepository = Objects.requireNonNull(bookSpringRepo);
+        gameBookSpringRepository = Objects.requireNonNull(gameBookSpringRepo);
         authorSpringRepository = Objects.requireNonNull(authorSpringRepo);
         publisherSpringRepository = Objects.requireNonNull(publisherSpringRepo);
         bookTypeSpringRepository = Objects.requireNonNull(bookTypeSpringRepo);
@@ -115,7 +119,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
     public final void delete(final long number) {
         log.debug("Deleting book {}", number);
 
-        bookSpringRepository.deleteByNumber(number);
+        gameBookSpringRepository.deleteByNumber(number);
 
         log.debug("Deleted book {}", number);
     }
@@ -126,7 +130,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
         log.debug("Checking if book {} exists", number);
 
-        exists = bookSpringRepository.existsByNumber(number);
+        exists = gameBookSpringRepository.existsByNumber(number);
 
         log.debug("Book {} exists: {}", number, exists);
 
@@ -139,7 +143,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
         log.debug("Checking if book with ISBN {} exists", isbn);
 
-        exists = bookSpringRepository.existsByIsbn(isbn);
+        exists = gameBookSpringRepository.existsByIsbn(isbn);
 
         log.debug("Book with ISBN {} exists: {}", isbn, exists);
 
@@ -152,7 +156,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
         log.debug("Checking if book with ISBN {} and number not {} exists", isbn, number);
 
-        exists = bookSpringRepository.existsByIsbnAndNumberNot(isbn, number);
+        exists = gameBookSpringRepository.existsByIsbnAndNumberNot(isbn, number);
 
         log.debug("Book with ISBN {} and number not {} exists: {}", isbn, number, exists);
 
@@ -173,10 +177,10 @@ public final class JpaGameBookRepository implements GameBookRepository {
         pageable = SpringPagination.toPageable(pagination, fixedSorting);
         spec = GameBookSpecifications.filter(filter);
         if (spec.isEmpty()) {
-            read = bookSpringRepository.findAll(pageable)
+            read = gameBookSpringRepository.findAll(pageable)
                 .map(this::toDomain);
         } else {
-            read = bookSpringRepository.findAll(spec.get(), pageable)
+            read = gameBookSpringRepository.findAll(spec.get(), pageable)
                 .map(this::toDomain);
         }
 
@@ -196,7 +200,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
         fixedSorting = fixSorting(sorting);
         sort = SpringSorting.toSort(fixedSorting);
-        read = bookSpringRepository.findAll(sort)
+        read = gameBookSpringRepository.findAll(sort)
             .stream()
             .map(this::toDomain)
             .toList();
@@ -212,7 +216,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
         log.debug("Finding book {}", number);
 
-        book = bookSpringRepository.findByNumber(number)
+        book = gameBookSpringRepository.findByNumber(number)
             .map(this::toDomain);
 
         log.debug("Found book {}: {}", number, book);
@@ -230,7 +234,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
 
         log.debug("Saving book {}", book);
 
-        existing = bookSpringRepository.findByNumber(book.number());
+        existing = gameBookSpringRepository.findByNumber(book.number());
         if (existing.isPresent()) {
             entity = toEntity(existing.get(), book);
         } else {
@@ -239,7 +243,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
             entity.setNumber(number);
         }
 
-        created = bookSpringRepository.save(entity);
+        created = gameBookSpringRepository.save(entity);
         saved = toDomain(created);
 
         log.debug("Saved book {}", saved);
@@ -274,7 +278,7 @@ public final class JpaGameBookRepository implements GameBookRepository {
             .stream()
             .map(l -> toDomain(entity, l))
             .toList();
-        lent = bookSpringRepository.isLent(entity.getId());
+        lent = gameBookSpringRepository.isLent(entity.getId());
 
         return GameBookEntityMapper.toDomain(entity, lent, lendings);
     }

@@ -28,6 +28,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
+import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.GameTableSpringRepository;
@@ -65,10 +66,11 @@ public class AssociationGameSessionAutoConfiguration {
             final CalendarTypeSpringRepository calendarTypeSpringRepository,
             final CalendarStatusSpringRepository calendarStatusSpringRepository,
             final RecurrenceStatusSpringRepository recurrenceStatusSpringRepository,
-            final GameTableSpringRepository gameTableSpringRepository) {
+            final GameTableSpringRepository gameTableSpringRepository,
+            final CalendarInfoSpringRepository calendarInfoSpringRepository) {
         return new JpaScheduledGameRepository(scheduledGameSpringRepository, scheduledGameProfileSpringRepository,
             calendarTypeSpringRepository, calendarStatusSpringRepository, recurrenceStatusSpringRepository,
-            gameTableSpringRepository);
+            gameTableSpringRepository, calendarInfoSpringRepository);
     }
 
     @Bean("scheduledGameService")

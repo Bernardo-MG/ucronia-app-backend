@@ -388,7 +388,6 @@ public final class DefaultFeeService implements FeeService {
         final String         dates;
         final String         message;
         final Object[]       messageArguments;
-        final Long           index;
 
         // Calculate amount
         feeAmount = feeType.amount() * feeMonths.size();
@@ -407,8 +406,7 @@ public final class DefaultFeeService implements FeeService {
         message = messageSource.getMessage("fee.payment.message", messageArguments, LocaleContextHolder.getLocale());
 
         // Register payment
-        index = transactionRepository.findNextIndex();
-        transaction = new FeeTransaction(index, payDate, feeAmount, message);
+        transaction = new FeeTransaction(0, payDate, feeAmount, message);
 
         return transactionRepository.save(transaction);
     }

@@ -32,6 +32,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoEntity;
 
@@ -62,6 +64,16 @@ public interface CalendarInfoSpringRepository
     public Optional<CalendarInfoEntity> findByNumber(final long number);
 
     @Query("SELECT COALESCE(MAX(a.number), 0) + 1 FROM CalendarInfo a")
-    public Long findNextNumber();
+    public Long findNextAvailableNumber();
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public default Long findNextNumber() {
+        lockNumberGeneration();
+        return findNextAvailableNumber();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 1)", nativeQuery = true)
+    public Integer lockNumberGeneration();
 
 }

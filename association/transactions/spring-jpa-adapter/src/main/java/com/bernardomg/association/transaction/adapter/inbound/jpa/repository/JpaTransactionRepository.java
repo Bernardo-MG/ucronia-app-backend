@@ -34,6 +34,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.transaction.adapter.inbound.jpa.model.TransactionEntity;
 import com.bernardomg.association.transaction.adapter.inbound.jpa.model.TransactionEntityMapper;
@@ -177,6 +178,7 @@ public final class JpaTransactionRepository implements TransactionRepository {
     }
 
     @Override
+    @Transactional
     public final Transaction save(final Transaction transaction) {
         final Optional<TransactionEntity> existing;
         final TransactionEntity           entity;
@@ -192,7 +194,7 @@ public final class JpaTransactionRepository implements TransactionRepository {
             entity = TransactionEntityMapper.toEntity(existing.get(), transaction);
         } else {
             entity = TransactionEntityMapper.toEntity(transaction);
-            index = transactionSpringRepository.findNextIndex();
+            index = transactionSpringRepository.findNextNumber();
             entity.setIndex(index);
         }
 

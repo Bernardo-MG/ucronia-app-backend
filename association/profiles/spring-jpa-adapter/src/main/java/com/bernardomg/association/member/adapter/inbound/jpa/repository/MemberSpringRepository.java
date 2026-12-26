@@ -39,6 +39,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MemberEntity;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MembershipEvolutionMonthEntity;
@@ -100,6 +102,15 @@ public interface MemberSpringRepository
     @EntityGraph(attributePaths = "profile", type = EntityGraph.EntityGraphType.LOAD)
     public Optional<MemberEntity> findByProfileNumber(final Long number);
 
+    @Query("SELECT COALESCE(MAX(m.memberNumber), 0) + 1 FROM Member m")
+    public Long findNextAvailableNumber();
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public default Long findNextNumber() {
+        lockNumberGeneration();
+        return findNextAvailableNumber();
+    }
+
     @Query("""
             SELECT new com.bernardomg.association.member.adapter.inbound.jpa.model.MembershipEvolutionMonthEntity(
               f.month,
@@ -113,7 +124,8 @@ public interface MemberSpringRepository
     public Collection<MembershipEvolutionMonthEntity> getMonthlyMembershipEvolution(@Param("from") final Instant from,
             @Param("to") final Instant to, final Sort sort);
 
-    @Query("SELECT COALESCE(MAX(m.memberNumber), 0) + 1 FROM Member m")
-    public Long nextMemberNumber();
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 12)", nativeQuery = true)
+    public Integer lockNumberGeneration();
 
 }
