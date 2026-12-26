@@ -74,8 +74,7 @@ class TestFeeServiceUpdate {
         given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.notPaid()));
         given(feeRepository.save(Fees.paid())).willReturn(Fees.paid());
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
-        given(transactionRepository.findNextIndex()).willReturn(TransactionConstants.INDEX);
-        given(transactionRepository.save(Transactions.positive())).willReturn(Transactions.positive());
+        given(transactionRepository.save(Transactions.toCreate())).willReturn(Transactions.positive());
         given(messageSource.getMessage(ArgumentMatchers.anyString(), ArgumentMatchers.any(), ArgumentMatchers.any()))
             .willReturn(TransactionConstants.DESCRIPTION);
 
@@ -97,8 +96,7 @@ class TestFeeServiceUpdate {
         given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.notPaid()));
         given(feeRepository.save(Fees.paid())).willReturn(Fees.paid());
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
-        given(transactionRepository.findNextIndex()).willReturn(TransactionConstants.INDEX);
-        given(transactionRepository.save(Transactions.positive())).willReturn(Transactions.positive());
+        given(transactionRepository.save(Transactions.toCreate())).willReturn(Transactions.positive());
         given(messageSource.getMessage(ArgumentMatchers.anyString(), ArgumentMatchers.any(), ArgumentMatchers.any()))
             .willReturn(TransactionConstants.DESCRIPTION);
 
@@ -106,7 +104,8 @@ class TestFeeServiceUpdate {
         service.update(toUpdate);
 
         // THEN
-        verify(transactionRepository).save(Transactions.positive());
+        verify(transactionRepository, Mockito.description("The payment is saved without an assigned index"))
+            .save(Transactions.toCreate());
     }
 
     @Test

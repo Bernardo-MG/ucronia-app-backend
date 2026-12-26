@@ -5,10 +5,10 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarTypeEntity;
-
-import jakarta.transaction.Transactional;
 
 public interface CalendarTypeSpringRepository extends JpaRepository<CalendarTypeEntity, Long> {
 
@@ -19,13 +19,13 @@ public interface CalendarTypeSpringRepository extends JpaRepository<CalendarType
     @Query("SELECT COALESCE(MAX(t.number), 0) + 1 FROM CalendarType t")
     public Long findNextAvailableNumber();
 
-    @Transactional(Transactional.TxType.MANDATORY)
+    @Transactional(propagation = Propagation.MANDATORY)
     public default Long findNextNumber() {
         lockNumberGeneration();
         return findNextAvailableNumber();
     }
 
-    // Serialize calendar type number allocation until the transaction ends.
+    @Transactional(propagation = Propagation.MANDATORY)
     @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 2)", nativeQuery = true)
     public Integer lockNumberGeneration();
 

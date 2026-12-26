@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.bernardomg.association.calendar.TestApplication;
+import com.bernardomg.association.calendar.activity.test.configuration.data.annotation.ActivityForNumbering;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarDateEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarDateSpringRepository;
 import com.bernardomg.association.calendar.domain.model.Recurrence.RecurrenceUnit;
@@ -233,6 +234,26 @@ class ITScheduledGameRepositorySave {
             .extracting(entity -> entity.getRecurrence()
                 .getLastEvaluatedAt())
             .isEqualTo(evaluatedAt);
+    }
+
+    @Test
+    @DisplayName("When a scheduled game is created after an activity, then it receives the next calendar number")
+    @ActivityForNumbering
+    @ValidProfile
+    void testSave_ExistingActivity_NextNumber() {
+        final ScheduledGame scheduledGame;
+        final ScheduledGame created;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.weeklyOneshot();
+
+        // WHEN
+        created = repository.save(scheduledGame);
+
+        // THEN
+        Assertions.assertThat(created.number())
+            .as("The game receives the next number in the shared calendar series")
+            .isEqualTo(ScheduledGameConstants.NUMBER + 1);
     }
 
     @Test

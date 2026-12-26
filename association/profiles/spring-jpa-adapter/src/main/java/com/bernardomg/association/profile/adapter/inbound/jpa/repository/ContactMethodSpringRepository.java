@@ -30,6 +30,8 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ContactMethodEntity;
 
@@ -48,6 +50,16 @@ public interface ContactMethodSpringRepository extends JpaRepository<ContactMeth
     public Optional<ContactMethodEntity> findByNumber(final Long number);
 
     @Query("SELECT COALESCE(MAX(m.number), 0) + 1 FROM ContactMethod m")
-    public Long findNextNumber();
+    public Long findNextAvailableNumber();
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public default Long findNextNumber() {
+        lockNumberGeneration();
+        return findNextAvailableNumber();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 13)", nativeQuery = true)
+    public Integer lockNumberGeneration();
 
 }

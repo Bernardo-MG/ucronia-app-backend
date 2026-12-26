@@ -73,8 +73,7 @@ class TestFeeServicePayFees {
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
         given(feeRepository.saveAll(ArgumentMatchers.anyCollection())).willReturn(List.of(Fees.paid()));
         given(messageSource.getMessage(any(), any(), any())).willReturn("", TransactionConstants.DESCRIPTION);
-        given(transactionRepository.findNextIndex()).willReturn(TransactionConstants.INDEX);
-        given(transactionRepository.save(Transactions.positive())).willReturn(Transactions.positive());
+        given(transactionRepository.save(Transactions.toCreate())).willReturn(Transactions.positive());
 
         // WHEN
         fees = service.payFees(FeesPayments.duplicated());
@@ -136,8 +135,7 @@ class TestFeeServicePayFees {
         given(feeRepository.saveAll(ArgumentMatchers.anyCollection()))
             .willReturn(List.of(Fees.paid(), Fees.paidForMonth(Month.MARCH.getValue())));
         given(messageSource.getMessage(any(), any(), any())).willReturn("", TransactionConstants.DESCRIPTION);
-        given(transactionRepository.findNextIndex()).willReturn(TransactionConstants.INDEX);
-        given(transactionRepository.save(Transactions.forAmount(TransactionConstants.AMOUNT * 2)))
+        given(transactionRepository.save(Transactions.toCreate(TransactionConstants.AMOUNT * 2)))
             .willReturn(Transactions.positive());
 
         // WHEN
@@ -213,8 +211,7 @@ class TestFeeServicePayFees {
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
         given(feeRepository.saveAll(List.of(Fees.paid()))).willReturn(List.of(Fees.paid()));
         given(messageSource.getMessage(any(), any(), any())).willReturn("", TransactionConstants.DESCRIPTION);
-        given(transactionRepository.findNextIndex()).willReturn(TransactionConstants.INDEX);
-        given(transactionRepository.save(Transactions.positive())).willReturn(Transactions.positive());
+        given(transactionRepository.save(Transactions.toCreate())).willReturn(Transactions.positive());
 
         // WHEN
         service.payFees(FeesPayments.single());
@@ -235,8 +232,7 @@ class TestFeeServicePayFees {
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
         given(feeRepository.saveAll(ArgumentMatchers.anyCollection())).willReturn(List.of(Fees.paid()));
         given(messageSource.getMessage(any(), any(), any())).willReturn("", TransactionConstants.DESCRIPTION);
-        given(transactionRepository.findNextIndex()).willReturn(TransactionConstants.INDEX);
-        given(transactionRepository.save(Transactions.positive())).willReturn(Transactions.positive());
+        given(transactionRepository.save(Transactions.toCreate())).willReturn(Transactions.positive());
 
         // WHEN
         fees = service.payFees(FeesPayments.single());

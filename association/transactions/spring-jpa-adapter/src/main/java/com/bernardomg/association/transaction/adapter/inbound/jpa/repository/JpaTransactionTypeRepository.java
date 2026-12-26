@@ -30,6 +30,7 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.transaction.adapter.inbound.jpa.model.TransactionTypeEntity;
 import com.bernardomg.association.transaction.adapter.inbound.jpa.model.TransactionTypeEntityMapper;
@@ -119,6 +120,7 @@ public final class JpaTransactionTypeRepository implements TransactionTypeReposi
     }
 
     @Override
+    @Transactional
     public final TransactionType save(final TransactionType transactionType) {
         final Optional<TransactionTypeEntity> existing;
         final TransactionTypeEntity           entity;

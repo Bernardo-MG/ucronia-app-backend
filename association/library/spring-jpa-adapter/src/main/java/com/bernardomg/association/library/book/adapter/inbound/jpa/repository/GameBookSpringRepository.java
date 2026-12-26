@@ -47,12 +47,6 @@ public interface GameBookSpringRepository
     public Optional<GameBookEntity> findByNumber(final long number);
 
     @Query("""
-               SELECT COALESCE(MAX(b.number), 0) + 1
-               FROM Book b
-            """)
-    public Long findNextNumber();
-
-    @Query("""
                SELECT CASE WHEN COUNT(b) > 0 THEN TRUE ELSE FALSE END AS exists
                FROM Book b
                RIGHT JOIN BookLending l ON b.id = l.bookId

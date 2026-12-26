@@ -28,6 +28,8 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.key.adapter.inbound.jpa.model.KeyEntity;
 
@@ -40,6 +42,16 @@ public interface KeySpringRepository extends JpaRepository<KeyEntity, Long> {
     public Optional<KeyEntity> findByNumber(final Long number);
 
     @Query("SELECT COALESCE(MAX(k.number), 0) + 1 FROM Key k")
-    public Long findNextNumber();
+    public Long findNextAvailableNumber();
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public default Long findNextNumber() {
+        lockNumberGeneration();
+        return findNextAvailableNumber();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 10)", nativeQuery = true)
+    public Integer lockNumberGeneration();
 
 }

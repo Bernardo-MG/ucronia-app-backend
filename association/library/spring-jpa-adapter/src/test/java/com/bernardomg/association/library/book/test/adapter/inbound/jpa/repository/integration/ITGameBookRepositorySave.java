@@ -21,6 +21,7 @@ import com.bernardomg.association.library.book.adapter.inbound.jpa.repository.Ga
 import com.bernardomg.association.library.book.domain.exception.MissingDonorException;
 import com.bernardomg.association.library.book.domain.model.GameBook;
 import com.bernardomg.association.library.book.domain.repository.GameBookRepository;
+import com.bernardomg.association.library.book.test.configuration.data.annotation.FictionBookForNumbering;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.FullGameBook;
 import com.bernardomg.association.library.book.test.configuration.data.annotation.MinimalGameBook;
 import com.bernardomg.association.library.book.test.configuration.factory.DonorConstants;
@@ -244,6 +245,25 @@ class ITGameBookRepositorySave {
             .usingRecursiveComparison()
             .ignoringFields("audit")
             .isEqualTo(GameBooks.minimal());
+    }
+
+    @Test
+    @FictionBookForNumbering
+    @DisplayName("When a game book is created after a fiction book, then it receives the next book number")
+    void testSave_ExistingFictionBook_NextNumber() {
+        final GameBook book;
+        final GameBook created;
+
+        // GIVEN
+        book = GameBooks.toCretaeMinimal();
+
+        // WHEN
+        created = repository.save(book);
+
+        // THEN
+        Assertions.assertThat(created.number())
+            .as("The game book receives the next number in the shared book series")
+            .isEqualTo(2L);
     }
 
     @Test

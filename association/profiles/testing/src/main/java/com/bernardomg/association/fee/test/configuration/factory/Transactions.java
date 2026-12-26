@@ -60,8 +60,11 @@ public final class Transactions {
     }
 
     public static final FeeTransaction toCreate() {
-        return new FeeTransaction(0, TransactionConstants.DATE, TransactionConstants.AMOUNT,
-            TransactionConstants.DESCRIPTION);
+        return toCreate(TransactionConstants.AMOUNT);
+    }
+
+    public static final FeeTransaction toCreate(final float amount) {
+        return new FeeTransaction(0, TransactionConstants.DATE, amount, TransactionConstants.DESCRIPTION);
     }
 
 }

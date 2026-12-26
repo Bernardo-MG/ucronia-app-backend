@@ -30,6 +30,8 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.transaction.adapter.inbound.jpa.model.Month;
 import com.bernardomg.association.transaction.adapter.inbound.jpa.model.TransactionEntity;
@@ -45,6 +47,17 @@ public interface TransactionSpringRepository
     public Collection<Month> findMonths();
 
     @Query("SELECT COALESCE(MAX(t.index), 0) + 1 FROM Transaction t")
-    public Long findNextIndex();
+    public Long findNextAvailableNumber();
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public default Long findNextNumber() {
+        lockNumberGeneration();
+        return findNextAvailableNumber();
+    }
+
+    // The transaction table is shared by ordinary transactions and fee payments.
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 14)", nativeQuery = true)
+    public Integer lockNumberGeneration();
 
 }

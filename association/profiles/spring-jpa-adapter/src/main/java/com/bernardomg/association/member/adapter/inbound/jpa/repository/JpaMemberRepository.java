@@ -29,8 +29,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -240,13 +238,11 @@ public final class JpaMemberRepository implements MemberRepository {
 
     @Override
     public final Member save(final Member member) {
-        final Member         created;
-        final Supplier<Long> number;
+        final Member created;
 
         log.debug("Saving member profile {}", member);
 
-        number = () -> profileSpringRepository.findNextNumber();
-        created = MemberEntityMapper.toDomain(memberSpringRepository.save(toEntity(member, number)));
+        created = MemberEntityMapper.toDomain(memberSpringRepository.save(toEntity(member)));
 
         log.debug("Saved member profile {}", created);
 
@@ -255,17 +251,18 @@ public final class JpaMemberRepository implements MemberRepository {
 
     @Override
     public final Collection<Member> saveAll(final Collection<Member> members) {
-        final List<Member>   saved;
-        final Supplier<Long> number;
-        final AtomicLong     sourceNumber;
+        final List<Member> saved;
 
         log.debug("Saving member profiles {}", members);
 
-        sourceNumber = new AtomicLong(profileSpringRepository.findNextNumber());
-        number = () -> sourceNumber.getAndIncrement();
+        if (!members.isEmpty()) {
+            // Acquire both series in the same order used for individual creations.
+            profileSpringRepository.lockNumberGeneration();
+            memberSpringRepository.lockNumberGeneration();
+        }
 
         saved = members.stream()
-            .map(m -> memberSpringRepository.save(toEntity(m, number)))
+            .map(m -> memberSpringRepository.save(toEntity(m)))
             .map(MemberEntityMapper::toDomain)
             .toList();
 
@@ -315,7 +312,7 @@ public final class JpaMemberRepository implements MemberRepository {
         }
     }
 
-    private final MemberEntity toEntity(final Member member, final Supplier<Long> number) {
+    private final MemberEntity toEntity(final Member member) {
         final Optional<MemberEntity>          existing;
         final MemberEntity                    entity;
         final Collection<ContactMethodEntity> contactMethods;
@@ -336,15 +333,18 @@ public final class JpaMemberRepository implements MemberRepository {
                 final ProfileEntity created;
 
                 created = new ProfileEntity();
-                created.setNumber(number.get());
+                created.setNumber(profileSpringRepository.findNextNumber());
                 return created;
             });
 
-        if (member.memberNumber() > 0) {
+        if (existing.isPresent()) {
+            memberNumber = existing.get()
+                .getMemberNumber();
+        } else if (member.memberNumber() > 0) {
+            memberSpringRepository.lockNumberGeneration();
             memberNumber = member.memberNumber();
         } else {
-            memberNumber = existing.map(MemberEntity::getMemberNumber)
-                .orElseGet(memberSpringRepository::nextMemberNumber);
+            memberNumber = memberSpringRepository.findNextNumber();
         }
 
         entity = existing.orElseGet(MemberEntity::new);

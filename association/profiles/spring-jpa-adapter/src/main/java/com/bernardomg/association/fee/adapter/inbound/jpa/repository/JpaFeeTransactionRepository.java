@@ -54,19 +54,6 @@ public final class JpaFeeTransactionRepository implements FeeTransactionReposito
     }
 
     @Override
-    public final long findNextIndex() {
-        final long index;
-
-        log.debug("Finding next index for the transactions");
-
-        index = transactionSpringRepository.findNextIndex();
-
-        log.debug("Found index {}", index);
-
-        return index;
-    }
-
-    @Override
     public final Optional<FeeTransaction> findOne(final Long index) {
         final Optional<FeeTransaction> transaction;
 
@@ -94,6 +81,7 @@ public final class JpaFeeTransactionRepository implements FeeTransactionReposito
             entity = FeeTransactionEntityMapper.toEntity(existing.get(), transaction);
         } else {
             entity = FeeTransactionEntityMapper.toEntity(transaction);
+            entity.setIndex(transactionSpringRepository.findNextNumber());
         }
 
         created = transactionSpringRepository.save(entity);

@@ -30,8 +30,6 @@ import com.bernardomg.association.fee.domain.model.FeeTransaction;
 
 public interface FeeTransactionRepository {
 
-    public long findNextIndex();
-
     public Optional<FeeTransaction> findOne(final Long index);
 
     public FeeTransaction save(final FeeTransaction transaction);

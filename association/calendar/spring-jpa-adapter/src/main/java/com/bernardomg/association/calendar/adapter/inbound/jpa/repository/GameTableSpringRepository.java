@@ -5,10 +5,10 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.calendar.game.adapter.inbound.jpa.model.GameTableEntity;
-
-import jakarta.transaction.Transactional;
 
 public interface GameTableSpringRepository extends JpaRepository<GameTableEntity, Long> {
 
@@ -22,13 +22,13 @@ public interface GameTableSpringRepository extends JpaRepository<GameTableEntity
             """)
     public Long findNextAvailableNumber();
 
-    @Transactional(Transactional.TxType.MANDATORY)
+    @Transactional(propagation = Propagation.MANDATORY)
     public default Long findNextNumber() {
         lockNumberGeneration();
         return findNextAvailableNumber();
     }
 
-    // Serialize game table number allocation until the transaction ends.
+    @Transactional(propagation = Propagation.MANDATORY)
     @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 3)", nativeQuery = true)
     public Integer lockNumberGeneration();
 

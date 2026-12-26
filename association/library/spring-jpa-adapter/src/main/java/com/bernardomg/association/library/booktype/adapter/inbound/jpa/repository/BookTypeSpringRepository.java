@@ -29,6 +29,8 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.library.booktype.adapter.inbound.jpa.model.BookTypeEntity;
 
@@ -50,6 +52,16 @@ public interface BookTypeSpringRepository extends JpaRepository<BookTypeEntity, 
     public Optional<BookTypeEntity> findByNumber(final Long number);
 
     @Query("SELECT COALESCE(MAX(b.number), 0) + 1 FROM BookType b")
-    public Long findNextNumber();
+    public Long findNextAvailableNumber();
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public default Long findNextNumber() {
+        lockNumberGeneration();
+        return findNextAvailableNumber();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 6)", nativeQuery = true)
+    public Integer lockNumberGeneration();
 
 }

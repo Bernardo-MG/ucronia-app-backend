@@ -122,6 +122,15 @@ public final class Members {
             new HashSet<>(List.of(Member.PROFILE_TYPE)));
     }
 
+    public static final Member forCreation(final long number) {
+        final Member member;
+
+        member = forNumber(number);
+        return new Member(member.identifier(), member.number(), -1L, member.name(), member.birthDate(),
+            member.contactChannels(), member.address(), member.comments(), member.active(), member.renew(),
+            member.feeType(), member.types());
+    }
+
     public static final Member forNumber(final long number) {
         final Name    name;
         final FeeType feeType;
