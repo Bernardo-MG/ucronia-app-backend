@@ -30,13 +30,11 @@ public final class ActivityVisibilityAuthorizer {
 
         authentication = SecurityContextHolder.getContext()
             .getAuthentication();
-        if ((authentication == null) || !authentication.isAuthenticated()
-                || trustResolver.isAnonymous(authentication)) {
+        if (((authentication == null) || !authentication.isAuthenticated()
+                || trustResolver.isAnonymous(authentication)) || !activeMemberProvider.isActiveMember()) {
             visibility = CalendarVisibility.PUBLIC;
-        } else if (activeMemberProvider.isActiveMember()) {
-            visibility = CalendarVisibility.MEMBERS;
         } else {
-            visibility = CalendarVisibility.PUBLIC;
+            visibility = CalendarVisibility.MEMBERS;
         }
 
         return visibility;

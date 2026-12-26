@@ -236,6 +236,30 @@ class ITScheduledGameRepositorySave {
     }
 
     @Test
+    @DisplayName("When a scheduled game with monthly recurrence is created, then the recurrence unit is persisted")
+    @ValidProfile
+    void testSave_MonthlyRecurrence_PersistedUnit() {
+        final ScheduledGame                 scheduledGame;
+        final Iterable<ScheduledGameEntity> scheduledGames;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.bimonthly();
+
+        // WHEN
+        repository.save(scheduledGame);
+
+        // THEN
+        scheduledGames = springRepository.findAll();
+
+        Assertions.assertThat(scheduledGames)
+            .as("The only scheduled game retains its monthly recurrence unit")
+            .singleElement()
+            .extracting(entity -> entity.getRecurrence()
+                .getUnit())
+            .isEqualTo(RecurrenceUnit.MONTHLY);
+    }
+
+    @Test
     @DisplayName("When a oneshot is saved, then it is persisted")
     @ValidProfile
     void testSave_Oneshot_PersistedData() {

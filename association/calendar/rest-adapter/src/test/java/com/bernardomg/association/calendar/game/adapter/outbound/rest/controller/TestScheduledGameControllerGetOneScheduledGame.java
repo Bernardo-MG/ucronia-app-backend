@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Optional;
 
+import org.assertj.core.api.Assertions;
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,11 +19,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
+import com.bernardomg.association.calendar.domain.model.CalendarStatus;
+import com.bernardomg.association.calendar.game.domain.model.ScheduledGame;
 import com.bernardomg.association.calendar.game.test.configuration.factory.ScheduledGames;
 import com.bernardomg.association.calendar.game.usecase.service.ScheduledGameService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ScheduledGameController - getOneScheduledGame")
@@ -60,6 +66,32 @@ class TestScheduledGameControllerGetOneScheduledGame {
             // THEN
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    @DisplayName("When the scheduled game is pending review, then its status is returned")
+    void testGetOneScheduledGame_PendingReview() throws Exception {
+        final ScheduledGame scheduledGame;
+        final MvcResult     response;
+        final JsonNode      json;
+
+        // GIVEN
+        scheduledGame = ScheduledGames.forStatus(CalendarStatus.PENDING_REVIEW);
+        given(service.getOne(1L)).willReturn(Optional.of(scheduledGame));
+
+        // WHEN
+        response = mockMvc.perform(get("/game/1").contentType(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+        // THEN
+        json = new ObjectMapper().readTree(response.getResponse()
+            .getContentAsString());
+
+        Assertions.assertThat(json.path("content")
+            .path("status")
+            .asText())
+            .as("The pending-review status is serialized using its correct API value")
+            .isEqualTo("pending_review");
     }
 
 }

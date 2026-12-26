@@ -29,8 +29,8 @@ import java.util.Optional;
 
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.ActivityDateDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.CalendarVisibilityDto;
-import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.PropertyDto.DirectionEnum;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.PropertyDto;
+import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.PropertyDto.DirectionEnum;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.PublicActivityDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.PublicActivityPageResponseDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.PublicActivityResponseDto;
@@ -70,23 +70,6 @@ public final class PublicActivityDtoMapper {
             .sort(sortingResponse);
     }
 
-    private static final PublicActivityDto toDto(final PublicActivity activity) {
-        final List<ActivityDateDto> dates;
-
-        dates = activity.dates()
-            .stream()
-            .map(PublicActivityDtoMapper::toDto)
-            .toList();
-        return new PublicActivityDto().number(activity.number())
-            .title(activity.title())
-            .description(activity.description())
-            .location(activity.location())
-            .image(activity.image())
-            .dates(dates)
-            .visibility(CalendarVisibilityDto.valueOf(activity.visibility()
-                .name()));
-    }
-
     private static final ActivityDateDto toDto(final ActivityDate date) {
         return new ActivityDateDto().start(date.start())
             .end(date.end());
@@ -102,6 +85,23 @@ public final class PublicActivityDtoMapper {
         }
         return new PropertyDto().name(property.name())
             .direction(direction);
+    }
+
+    private static final PublicActivityDto toDto(final PublicActivity activity) {
+        final List<ActivityDateDto> dates;
+
+        dates = activity.dates()
+            .stream()
+            .map(PublicActivityDtoMapper::toDto)
+            .toList();
+        return new PublicActivityDto().number(activity.number())
+            .title(activity.title())
+            .description(activity.description())
+            .location(activity.location())
+            .image(activity.image())
+            .dates(dates)
+            .visibility(CalendarVisibilityDto.valueOf(activity.visibility()
+                .name()));
     }
 
     private PublicActivityDtoMapper() {

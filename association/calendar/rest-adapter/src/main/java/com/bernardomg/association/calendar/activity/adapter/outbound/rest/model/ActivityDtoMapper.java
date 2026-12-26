@@ -134,6 +134,7 @@ public final class ActivityDtoMapper {
         return new ActivityDto().number(activity.number())
             .title(activity.title())
             .description(activity.description())
+            .location(activity.location())
             .image(activity.image())
             .dates(dates)
             .visibility(CalendarVisibilityDto.valueOf(activity.visibility()

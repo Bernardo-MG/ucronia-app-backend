@@ -63,8 +63,7 @@ class TestPublicActivityControllerGetOnePublicActivity {
         given(service.getOne(1L, visibility)).willReturn(Optional.of(activity));
 
         // WHEN
-        response = mockMvc.perform(get("/activity/public/1")
-            .contentType(MediaType.APPLICATION_JSON))
+        response = mockMvc.perform(get("/activity/public/1").contentType(MediaType.APPLICATION_JSON))
             .andReturn();
 
         // THEN
@@ -92,8 +91,7 @@ class TestPublicActivityControllerGetOnePublicActivity {
         given(service.getOne(1L, visibility)).willReturn(Optional.of(activity));
 
         // WHEN
-        response = mockMvc.perform(get("/activity/public/1")
-            .contentType(MediaType.APPLICATION_JSON))
+        response = mockMvc.perform(get("/activity/public/1").contentType(MediaType.APPLICATION_JSON))
             .andReturn();
 
         // THEN

@@ -85,6 +85,22 @@ class TestActivityVisibilityAuthorizer {
     }
 
     @Test
+    @DisplayName("When authentication is anonymous, then membership is not queried")
+    void testGetReadAccess_Anonymous_NoMembershipQuery() {
+        final Authentication authentication;
+
+        // GIVEN
+        authentication = authenticate();
+        given(trustResolver.isAnonymous(authentication)).willReturn(true);
+
+        // WHEN
+        authorizer.getReadAccess();
+
+        // THEN
+        verifyNoInteractions(activeMemberProvider);
+    }
+
+    @Test
     @DisplayName("When the user is not an active member, then only public activities can be read")
     void testGetReadAccess_InactiveMember() {
         final CalendarVisibility visibility;
@@ -117,22 +133,6 @@ class TestActivityVisibilityAuthorizer {
         Assertions.assertThat(visibility)
             .as("When there is no authentication, then only public activities can be read")
             .isEqualTo(CalendarVisibility.PUBLIC);
-    }
-
-    @Test
-    @DisplayName("When authentication is anonymous, then membership is not queried")
-    void testGetReadAccess_Anonymous_NoMembershipQuery() {
-        final Authentication authentication;
-
-        // GIVEN
-        authentication = authenticate();
-        given(trustResolver.isAnonymous(authentication)).willReturn(true);
-
-        // WHEN
-        authorizer.getReadAccess();
-
-        // THEN
-        verifyNoInteractions(activeMemberProvider);
     }
 
     @Test

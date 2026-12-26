@@ -57,9 +57,8 @@ class TestActivityControllerGetAllActivities {
     @DisplayName("When there are activities, then they are returned")
     void testGetAllActivities() throws Exception {
         // GIVEN
-        given(service.getAll(
-            eq(new ActivityFilter(Optional.empty(), Optional.empty())),
-            eq(new Pagination(1, 10)), any())).willReturn(
+        given(service.getAll(eq(new ActivityFilter(Optional.empty(), Optional.empty())), eq(new Pagination(1, 10)),
+            any())).willReturn(
                 new Page<>(List.of(Activities.singleDay()), 1, 1, 0, 0, 0, false, false, Sorting.unsorted()));
 
         // WHEN
@@ -70,6 +69,36 @@ class TestActivityControllerGetAllActivities {
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
             .andExpect(jsonPath("$.content", hasSize(1)));
+    }
+
+    @Test
+    @DisplayName("When an activity has a location, then its location is returned in the page")
+    void testGetAllActivities_Location() throws Exception {
+        final Activity  activity;
+        final MvcResult response;
+        final JsonNode  json;
+
+        // GIVEN
+        activity = Activities.singleDay();
+        given(service.getAll(eq(new ActivityFilter(Optional.empty(), Optional.empty())), eq(new Pagination(1, 10)),
+            any())).willReturn(new Page<>(List.of(activity), 1, 10, 1, 1, 1, true, true, Sorting.unsorted()));
+
+        // WHEN
+        response = mockMvc.perform(get("/activity").param("page", "1")
+            .param("size", "10")
+            .contentType(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+        // THEN
+        json = new ObjectMapper().readTree(response.getResponse()
+            .getContentAsString());
+
+        Assertions.assertThat(json.path("content"))
+            .as("The page contains only the activity with its location")
+            .singleElement()
+            .extracting(node -> node.path("location")
+                .asText())
+            .isEqualTo(activity.location());
     }
 
 }

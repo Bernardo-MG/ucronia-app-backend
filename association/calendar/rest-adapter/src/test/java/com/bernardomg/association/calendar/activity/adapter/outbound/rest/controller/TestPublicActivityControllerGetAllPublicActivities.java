@@ -68,8 +68,8 @@ class TestPublicActivityControllerGetAllPublicActivities {
         activity = PublicActivities.publicActivity();
         given(visibilityAuthorizer.getReadAccess()).willReturn(visibility);
         given(service.getAll(eq(new PublicActivityFilter(Optional.empty(), Optional.empty(), visibility)),
-            eq(new Pagination(1, 10)), any())).willReturn(
-                new Page<>(List.of(activity), 1, 1, 1, 1, 1, true, true, Sorting.unsorted()));
+            eq(new Pagination(1, 10)), any()))
+                .willReturn(new Page<>(List.of(activity), 1, 1, 1, 1, 1, true, true, Sorting.unsorted()));
 
         // WHEN
         response = mockMvc.perform(get("/activity/public").param("page", "1")
@@ -101,8 +101,8 @@ class TestPublicActivityControllerGetAllPublicActivities {
         activity = PublicActivities.publicActivity();
         given(visibilityAuthorizer.getReadAccess()).willReturn(visibility);
         given(service.getAll(eq(new PublicActivityFilter(Optional.empty(), Optional.empty(), visibility)),
-            eq(new Pagination(1, 10)), any())).willReturn(
-                new Page<>(List.of(activity), 1, 1, 1, 1, 1, true, true, Sorting.unsorted()));
+            eq(new Pagination(1, 10)), any()))
+                .willReturn(new Page<>(List.of(activity), 1, 1, 1, 1, 1, true, true, Sorting.unsorted()));
 
         // WHEN
         response = mockMvc.perform(get("/activity/public").param("page", "1")
@@ -117,7 +117,8 @@ class TestPublicActivityControllerGetAllPublicActivities {
         Assertions.assertThat(json.get("content"))
             .as("The public response contains only the requested activity")
             .singleElement()
-            .extracting(node -> node.get("number").asLong())
+            .extracting(node -> node.get("number")
+                .asLong())
             .isEqualTo(activity.number());
     }
 

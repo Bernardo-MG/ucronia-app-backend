@@ -49,8 +49,7 @@ class TestActivityControllerGetOneActivity {
     @DisplayName("When the activity exists, then it is returned")
     void testGetOneActivity() throws Exception {
         // GIVEN
-        given(service.getOne(1L))
-            .willReturn(Optional.of(Activities.singleDay()));
+        given(service.getOne(1L)).willReturn(Optional.of(Activities.singleDay()));
 
         // WHEN
         mockMvc.perform(get("/activity/1").contentType(MediaType.APPLICATION_JSON))
@@ -58,6 +57,32 @@ class TestActivityControllerGetOneActivity {
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
             .andExpect(jsonPath("$.content.number").exists());
+    }
+
+    @Test
+    @DisplayName("When the activity has a location, then its location is returned")
+    void testGetOneActivity_Location() throws Exception {
+        final Activity  activity;
+        final MvcResult response;
+        final JsonNode  json;
+
+        // GIVEN
+        activity = Activities.singleDay();
+        given(service.getOne(1L)).willReturn(Optional.of(activity));
+
+        // WHEN
+        response = mockMvc.perform(get("/activity/1").contentType(MediaType.APPLICATION_JSON))
+            .andReturn();
+
+        // THEN
+        json = new ObjectMapper().readTree(response.getResponse()
+            .getContentAsString());
+
+        Assertions.assertThat(json.path("content")
+            .path("location")
+            .asText())
+            .as("The response contains the activity location")
+            .isEqualTo(activity.location());
     }
 
 }
