@@ -36,7 +36,6 @@ import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
 import com.bernardomg.association.calendar.activity.usecase.validation.ActivityEndAfterDateRule;
 import com.bernardomg.association.calendar.domain.event.CalendarEventFactory;
-import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.event.emitter.EventEmitter;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
@@ -133,12 +132,12 @@ public final class DefaultActivityService implements ActivityService {
     }
 
     @Override
-    public final Optional<Activity> getOne(final long number, final Optional<CalendarVisibility> visibility) {
+    public final Optional<Activity> getOne(final long number) {
         final Optional<Activity> activity;
 
         log.debug("Reading activity with number {}", number);
 
-        activity = activityRepository.findOne(number, visibility);
+        activity = activityRepository.findOne(number);
         if (activity.isEmpty()) {
             log.error("Missing activity {}", number);
             throw new MissingActivityException(number);

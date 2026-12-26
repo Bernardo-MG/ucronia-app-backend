@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,9 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
-import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -35,15 +32,12 @@ import com.bernardomg.pagination.domain.Sorting;
 class TestActivityControllerPagination {
 
     @InjectMocks
-    private ActivityController           controller;
+    private ActivityController controller;
 
-    private MockMvc                      mockMvc;
-
-    @Mock
-    private ActivityService              service;
+    private MockMvc            mockMvc;
 
     @Mock
-    private ActivityVisibilityAuthorizer visibilityAuthorizer;
+    private ActivityService    service;
 
     @BeforeEach
     void setUp() {
@@ -54,7 +48,6 @@ class TestActivityControllerPagination {
     @DisplayName("When querying another page, then it is accepted")
     void testGetAllActivities_AnotherPage() throws Exception {
         // GIVEN
-        given(visibilityAuthorizer.getReadAccess()).willReturn(Optional.of(CalendarVisibility.PUBLIC));
         given(service.getAll(any(), eq(new Pagination(2, 5)), any()))
             .willReturn(new Page<>(List.of(), 10, 5, 0, 0, 0, false, false, Sorting.unsorted()));
 
@@ -72,7 +65,6 @@ class TestActivityControllerPagination {
     @DisplayName("When querying the first page, then it is accepted")
     void testGetAllActivities_FirstPage() throws Exception {
         // GIVEN
-        given(visibilityAuthorizer.getReadAccess()).willReturn(Optional.of(CalendarVisibility.PUBLIC));
         given(service.getAll(any(), eq(new Pagination(1, 10)), any()))
             .willReturn(new Page<>(List.of(), 10, 5, 0, 0, 0, false, false, Sorting.unsorted()));
 

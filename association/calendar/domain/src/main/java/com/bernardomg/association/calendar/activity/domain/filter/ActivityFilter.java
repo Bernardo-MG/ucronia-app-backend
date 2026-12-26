@@ -28,15 +28,11 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
-import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
+public final record ActivityFilter(Optional<Instant> from, Optional<Instant> to) {
 
-public final record ActivityFilter(Optional<Instant> from, Optional<Instant> to, Optional<CalendarVisibility> access) {
-
-    public ActivityFilter(final Optional<Instant> from, final Optional<Instant> to,
-            final Optional<CalendarVisibility> access) {
+    public ActivityFilter(final Optional<Instant> from, final Optional<Instant> to) {
         this.from = Objects.requireNonNull(from);
         this.to = Objects.requireNonNull(to);
-        this.access = Objects.requireNonNull(access);
     }
 
 }

@@ -20,7 +20,6 @@ import com.bernardomg.association.calendar.activity.domain.repository.ActivityRe
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.ActivityConstants;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
-import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.event.emitter.EventEmitter;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,11 +41,10 @@ class TestActivityServiceGetOne {
         final Optional<Activity> activity;
 
         // GIVEN
-        given(activityRepository.findOne(ActivityConstants.NUMBER, Optional.of(CalendarVisibility.PUBLIC)))
-            .willReturn(Optional.of(Activities.singleDay()));
+        given(activityRepository.findOne(ActivityConstants.NUMBER)).willReturn(Optional.of(Activities.singleDay()));
 
         // WHEN
-        activity = service.getOne(ActivityConstants.NUMBER, Optional.of(CalendarVisibility.PUBLIC));
+        activity = service.getOne(ActivityConstants.NUMBER);
 
         // THEN
         Assertions.assertThat(activity)
@@ -60,11 +58,10 @@ class TestActivityServiceGetOne {
         final ThrowingCallable action;
 
         // GIVEN
-        given(activityRepository.findOne(ActivityConstants.NUMBER, Optional.of(CalendarVisibility.PUBLIC)))
-            .willReturn(Optional.empty());
+        given(activityRepository.findOne(ActivityConstants.NUMBER)).willReturn(Optional.empty());
 
         // WHEN
-        action = () -> service.getOne(ActivityConstants.NUMBER, Optional.of(CalendarVisibility.PUBLIC));
+        action = () -> service.getOne(ActivityConstants.NUMBER);
 
         // THEN
         Assertions.assertThatThrownBy(action)

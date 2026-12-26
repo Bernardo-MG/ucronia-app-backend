@@ -28,7 +28,6 @@ import java.util.Optional;
 
 import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
-import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -78,11 +77,9 @@ public interface ActivityService {
      *
      * @param id
      *            id of the activity to acquire
-     * @param visibility
-     *            authorized visibility, or empty for unrestricted reads
      * @return an {@code Optional} with the activity, if it exists, of an empty {@code Optional} otherwise
      */
-    public Optional<Activity> getOne(final long id, final Optional<CalendarVisibility> visibility);
+    public Optional<Activity> getOne(final long id);
 
     /**
      * Updates the received activity.

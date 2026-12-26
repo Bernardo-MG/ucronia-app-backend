@@ -31,7 +31,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.repository.JpaActivityRepository;
+import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.repository.JpaPublicActivityRepository;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
+import com.bernardomg.association.calendar.activity.domain.repository.PublicActivityRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
@@ -73,6 +75,12 @@ public class TestConfiguration {
     @Bean("gameTableRepository")
     public GameTableRepository getGameTableRepository(final GameTableSpringRepository gameTableSpringRepository) {
         return new JpaGameTableRepository(gameTableSpringRepository);
+    }
+
+    @Bean("publicActivityRepository")
+    public PublicActivityRepository
+            getPublicActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepository) {
+        return new JpaPublicActivityRepository(calendarInfoSpringRepository);
     }
 
     @Bean("scheduledGameRepository")

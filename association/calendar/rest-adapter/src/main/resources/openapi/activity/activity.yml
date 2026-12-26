@@ -11,3 +11,7 @@ paths:
     $ref: paths/activities.yml
   /activity/{number}:
     $ref: paths/activities_by_id.yml
+  /activity/public:
+    $ref: paths/public_activities.yml
+  /activity/public/{number}:
+    $ref: paths/public_activities_by_id.yml

@@ -1,0 +1,25 @@
+get:
+  summary: Get all visible published activities.
+  operationId: getAllPublicActivities
+  tags: [PublicActivity]
+  parameters:
+    - $ref: '../common/pagination.yml#/components/parameters/pageParam'
+    - $ref: '../common/pagination.yml#/components/parameters/sizeParam'
+    - $ref: '../components/activities.yml#/components/parameters/activitiesSortParam'
+    - name: from
+      description: Starting date to query for.
+      in: query
+      schema:
+        $ref: '../common/dates.yml#/components/schemas/Date'
+    - name: to
+      description: Ending date to query for.
+      in: query
+      schema:
+        $ref: '../common/dates.yml#/components/schemas/Date'
+  responses:
+    '200':
+      description: Activities page
+      content:
+        application/json:
+          schema:
+            $ref: '../components/activities.yml#/components/schemas/PublicActivityPageResponse'

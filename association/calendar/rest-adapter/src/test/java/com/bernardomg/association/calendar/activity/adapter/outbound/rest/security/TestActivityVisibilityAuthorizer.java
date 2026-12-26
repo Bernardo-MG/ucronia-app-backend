@@ -4,8 +4,6 @@ package com.bernardomg.association.calendar.activity.adapter.outbound.rest.secur
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import java.util.Optional;
-
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,8 +19,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.association.security.session.usecase.ActiveMemberInSessionProvider;
-import com.bernardomg.security.domain.permission.constant.Actions;
-import com.bernardomg.security.springframework.access.interceptor.ResourcePermissionEvaluator;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ActivityVisibilityAuthorizer - getReadAccess")
@@ -33,9 +29,6 @@ class TestActivityVisibilityAuthorizer {
 
     @InjectMocks
     private ActivityVisibilityAuthorizer  authorizer;
-
-    @Mock
-    private ResourcePermissionEvaluator   permissionEvaluator;
 
     @Mock
     private AuthenticationTrustResolver   trustResolver;
@@ -57,7 +50,7 @@ class TestActivityVisibilityAuthorizer {
     @Test
     @DisplayName("When the user is an active member, then member activities can be read")
     void testGetReadAccess_ActiveMember() {
-        final Optional<CalendarVisibility> visibility;
+        final CalendarVisibility visibility;
 
         // GIVEN
         authenticate();
@@ -69,14 +62,14 @@ class TestActivityVisibilityAuthorizer {
         // THEN
         Assertions.assertThat(visibility)
             .as("When the user is an active member, then member activities can be read")
-            .contains(CalendarVisibility.MEMBERS);
+            .isEqualTo(CalendarVisibility.MEMBERS);
     }
 
     @Test
     @DisplayName("When authentication is anonymous, then only public activities can be read")
     void testGetReadAccess_Anonymous() {
-        final Authentication               authentication;
-        final Optional<CalendarVisibility> visibility;
+        final Authentication     authentication;
+        final CalendarVisibility visibility;
 
         // GIVEN
         authentication = authenticate();
@@ -88,34 +81,13 @@ class TestActivityVisibilityAuthorizer {
         // THEN
         Assertions.assertThat(visibility)
             .as("When authentication is anonymous, then only public activities can be read")
-            .contains(CalendarVisibility.PUBLIC);
-        verifyNoInteractions(activeMemberProvider, permissionEvaluator);
-    }
-
-    @Test
-    @DisplayName("When activity read permission is granted, then all activities can be read")
-    void testGetReadAccess_Authorized() {
-        final Authentication               authentication;
-        final Optional<CalendarVisibility> visibility;
-
-        // GIVEN
-        authentication = authenticate();
-        given(permissionEvaluator.isAuthorized(authentication, "ACTIVITY", Actions.READ)).willReturn(true);
-
-        // WHEN
-        visibility = authorizer.getReadAccess();
-
-        // THEN
-        Assertions.assertThat(visibility)
-            .as("When activity read permission is granted, then all activities can be read")
-            .isEmpty();
-        verifyNoInteractions(activeMemberProvider);
+            .isEqualTo(CalendarVisibility.PUBLIC);
     }
 
     @Test
     @DisplayName("When the user is not an active member, then only public activities can be read")
     void testGetReadAccess_InactiveMember() {
-        final Optional<CalendarVisibility> visibility;
+        final CalendarVisibility visibility;
 
         // GIVEN
         authenticate();
@@ -127,13 +99,13 @@ class TestActivityVisibilityAuthorizer {
         // THEN
         Assertions.assertThat(visibility)
             .as("When the user is not an active member, then only public activities can be read")
-            .contains(CalendarVisibility.PUBLIC);
+            .isEqualTo(CalendarVisibility.PUBLIC);
     }
 
     @Test
     @DisplayName("When there is no authentication, then only public activities can be read")
     void testGetReadAccess_NoAuthentication() {
-        final Optional<CalendarVisibility> visibility;
+        final CalendarVisibility visibility;
 
         // GIVEN
         SecurityContextHolder.clearContext();
@@ -144,8 +116,36 @@ class TestActivityVisibilityAuthorizer {
         // THEN
         Assertions.assertThat(visibility)
             .as("When there is no authentication, then only public activities can be read")
-            .contains(CalendarVisibility.PUBLIC);
-        verifyNoInteractions(activeMemberProvider, permissionEvaluator, trustResolver);
+            .isEqualTo(CalendarVisibility.PUBLIC);
+    }
+
+    @Test
+    @DisplayName("When authentication is anonymous, then membership is not queried")
+    void testGetReadAccess_Anonymous_NoMembershipQuery() {
+        final Authentication authentication;
+
+        // GIVEN
+        authentication = authenticate();
+        given(trustResolver.isAnonymous(authentication)).willReturn(true);
+
+        // WHEN
+        authorizer.getReadAccess();
+
+        // THEN
+        verifyNoInteractions(activeMemberProvider);
+    }
+
+    @Test
+    @DisplayName("When there is no authentication, then membership is not queried")
+    void testGetReadAccess_NoAuthentication_NoMembershipQuery() {
+        // GIVEN
+        SecurityContextHolder.clearContext();
+
+        // WHEN
+        authorizer.getReadAccess();
+
+        // THEN
+        verifyNoInteractions(activeMemberProvider, trustResolver);
     }
 
 }

@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Optional;
 
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,26 +20,25 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
-import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
+import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.test.configuration.factory.Activities;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
-import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ActivityController - getOneActivity")
 class TestActivityControllerGetOneActivity {
 
     @InjectMocks
-    private ActivityController           controller;
+    private ActivityController controller;
 
-    private MockMvc                      mockMvc;
-
-    @Mock
-    private ActivityService              service;
+    private MockMvc            mockMvc;
 
     @Mock
-    private ActivityVisibilityAuthorizer visibilityAuthorizer;
+    private ActivityService    service;
 
     @BeforeEach
     void setUp() {
@@ -49,8 +49,7 @@ class TestActivityControllerGetOneActivity {
     @DisplayName("When the activity exists, then it is returned")
     void testGetOneActivity() throws Exception {
         // GIVEN
-        given(visibilityAuthorizer.getReadAccess()).willReturn(Optional.of(CalendarVisibility.PUBLIC));
-        given(service.getOne(1L, Optional.of(CalendarVisibility.PUBLIC)))
+        given(service.getOne(1L))
             .willReturn(Optional.of(Activities.singleDay()));
 
         // WHEN

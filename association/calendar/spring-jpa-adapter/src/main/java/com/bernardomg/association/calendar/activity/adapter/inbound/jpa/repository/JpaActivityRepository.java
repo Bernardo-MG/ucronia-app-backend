@@ -50,7 +50,6 @@ import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.Calend
 import com.bernardomg.association.calendar.domain.exception.MissingCalendarStatusException;
 import com.bernardomg.association.calendar.domain.exception.MissingCalendarTypeException;
 import com.bernardomg.association.calendar.domain.model.CalendarStatus;
-import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -157,23 +156,6 @@ public final class JpaActivityRepository implements ActivityRepository {
             .map(ActivityEntityMapper::toDomain);
 
         log.debug("Found activity with number {}: {}", number, activity);
-
-        return activity;
-    }
-
-    @Override
-    public final Optional<Activity> findOne(final Long number, final Optional<CalendarVisibility> visibility) {
-        final Optional<Activity>                activity;
-        final Specification<CalendarInfoEntity> spec;
-
-        log.debug("Finding activity with number {} and visibility {}", number, visibility);
-
-        spec = ActivitySpecifications.number(number)
-            .and(ActivitySpecifications.access(visibility));
-        activity = calendarInfoSpringRepository.findOne(spec)
-            .map(ActivityEntityMapper::toDomain);
-
-        log.debug("Found activity with number {} and visibility {}: {}", number, visibility, activity);
 
         return activity;
     }

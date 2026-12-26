@@ -31,22 +31,30 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationTrustResolver;
 
 import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.repository.JpaActivityRepository;
+import com.bernardomg.association.calendar.activity.adapter.inbound.jpa.repository.JpaPublicActivityRepository;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
 import com.bernardomg.association.calendar.activity.domain.repository.ActivityRepository;
+import com.bernardomg.association.calendar.activity.domain.repository.PublicActivityRepository;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
 import com.bernardomg.association.calendar.activity.usecase.service.DefaultActivityService;
+import com.bernardomg.association.calendar.activity.usecase.service.DefaultPublicActivityService;
+import com.bernardomg.association.calendar.activity.usecase.service.PublicActivityService;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarInfoSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarStatusSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarTypeSpringRepository;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.repository.CalendarVisibilitySpringRepository;
 import com.bernardomg.association.security.session.usecase.ActiveMemberInSessionProvider;
 import com.bernardomg.event.emitter.EventEmitter;
-import com.bernardomg.security.springframework.access.interceptor.ResourcePermissionEvaluator;
 import com.bernardomg.security.springframework.web.whitelist.WhitelistRoute;
 
 @AutoConfiguration
 @ComponentScan({ "com.bernardomg.association.calendar.activity.adapter.outbound.rest.controller" })
 public class AssociationActivityAutoConfiguration {
+
+    @Bean("activityWhitelist")
+    public WhitelistRoute getActivityDetailWhitelist() {
+        return WhitelistRoute.of("/activity/public/{number}", HttpMethod.GET, HttpMethod.OPTIONS);
+    }
 
     @Bean("activityRepository")
     public ActivityRepository getActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepository,
@@ -65,14 +73,24 @@ public class AssociationActivityAutoConfiguration {
 
     @Bean("activityVisibilityAuthorizer")
     public ActivityVisibilityAuthorizer getActivityVisibilityAuthorizer(
-            final ActiveMemberInSessionProvider activeMemberProvider,
-            final ResourcePermissionEvaluator permissionEvaluator, final AuthenticationTrustResolver trustResolver) {
-        return new ActivityVisibilityAuthorizer(activeMemberProvider, permissionEvaluator, trustResolver);
+            final ActiveMemberInSessionProvider activeMemberProvider, final AuthenticationTrustResolver trustResolver) {
+        return new ActivityVisibilityAuthorizer(activeMemberProvider, trustResolver);
     }
 
     @Bean("activityWhitelist")
-    public WhitelistRoute getOpenApiWhitelist() {
-        return WhitelistRoute.of("/activity", HttpMethod.GET, HttpMethod.OPTIONS);
+    public WhitelistRoute getActivityWhitelist() {
+        return WhitelistRoute.of("/activity/public", HttpMethod.GET, HttpMethod.OPTIONS);
+    }
+
+    @Bean("publicActivityRepository")
+    public PublicActivityRepository
+            getPublicActivityRepository(final CalendarInfoSpringRepository calendarInfoSpringRepository) {
+        return new JpaPublicActivityRepository(calendarInfoSpringRepository);
+    }
+
+    @Bean("publicActivityService")
+    public PublicActivityService getPublicActivityService(final PublicActivityRepository publicActivityRepository) {
+        return new DefaultPublicActivityService(publicActivityRepository);
     }
 
 }

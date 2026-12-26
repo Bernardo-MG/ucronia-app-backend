@@ -1,0 +1,17 @@
+get:
+  summary: Get a visible published activity
+  operationId: getOnePublicActivity
+  tags: [PublicActivity]
+  parameters:
+    - in: path
+      name: number
+      required: true
+      schema:
+        $ref: '../common/ids.yml#/components/schemas/Id'
+  responses:
+    '200':
+      description: Activity details
+      content:
+        application/json:
+          schema:
+            $ref: '../components/activities.yml#/components/schemas/PublicActivityResponse'

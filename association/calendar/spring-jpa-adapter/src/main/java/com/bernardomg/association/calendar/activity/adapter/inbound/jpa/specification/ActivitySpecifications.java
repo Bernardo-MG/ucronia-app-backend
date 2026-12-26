@@ -31,6 +31,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.domain.Specification;
 
 import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
+import com.bernardomg.association.calendar.activity.domain.filter.PublicActivityFilter;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarDateEntity;
 import com.bernardomg.association.calendar.adapter.inbound.jpa.model.CalendarInfoEntity;
 import com.bernardomg.association.calendar.domain.model.CalendarStatus;
@@ -43,21 +44,16 @@ import jakarta.persistence.criteria.Subquery;
 
 public final class ActivitySpecifications {
 
-    public static final Specification<CalendarInfoEntity> access(final Optional<CalendarVisibility> access) {
-        return (root, query, cb) -> {
-            if (access.isEmpty()) {
-                return cb.conjunction();
-            }
-            return switch (access.orElseThrow()) {
-                case MEMBERS -> cb.equal(root.get("status")
-                    .get("name"), CalendarStatus.PUBLISHED);
-                case PUBLIC -> cb.and(cb.equal(root.get("status")
-                    .get("name"), CalendarStatus.PUBLISHED), cb.equal(
-                        root.get("visibility")
-                            .get("name"),
-                        CalendarVisibility.PUBLIC));
-            };
-        };
+    public static final Specification<CalendarInfoEntity> access(final CalendarVisibility access) {
+        return (root, query, cb) -> (switch (access) {
+            case MEMBERS -> cb.equal(root.get("status")
+                .get("name"), CalendarStatus.PUBLISHED);
+            case PUBLIC -> cb.and(cb.equal(root.get("status")
+                .get("name"), CalendarStatus.PUBLISHED), cb.equal(
+                    root.get("visibility")
+                        .get("name"),
+                    CalendarVisibility.PUBLIC));
+        });
     }
 
     public static final Specification<CalendarInfoEntity> filter(final ActivityFilter filter) {
@@ -73,7 +69,11 @@ public final class ActivitySpecifications {
             .stream()
             .filter(Optional::isPresent)
             .map(Optional::get)
-            .reduce(activity().and(access(filter.access())), Specification::and);
+            .reduce(activity(), Specification::and);
+    }
+
+    public static final Specification<CalendarInfoEntity> filter(final PublicActivityFilter filter) {
+        return filter(new ActivityFilter(filter.from(), filter.to())).and(access(filter.access()));
     }
 
     public static final Specification<CalendarInfoEntity> number(final long number) {

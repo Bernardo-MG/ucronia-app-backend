@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
 
 @ExtendWith(MockitoExtension.class)
@@ -23,15 +22,12 @@ import com.bernardomg.association.calendar.activity.usecase.service.ActivityServ
 class TestActivityControllerValidationCreateActivity {
 
     @InjectMocks
-    private ActivityController           controller;
+    private ActivityController controller;
 
-    private MockMvc                      mockMvc;
-
-    @Mock
-    private ActivityService              service;
+    private MockMvc            mockMvc;
 
     @Mock
-    private ActivityVisibilityAuthorizer visibilityAuthorizer;
+    private ActivityService    service;
 
     @BeforeEach
     void setUp() {

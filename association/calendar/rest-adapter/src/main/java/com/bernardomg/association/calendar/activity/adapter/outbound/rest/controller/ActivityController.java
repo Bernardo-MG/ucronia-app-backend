@@ -35,13 +35,10 @@ import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.Ac
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.ActivityResponseDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.dto.ActivityUpdateDto;
 import com.bernardomg.association.calendar.activity.adapter.outbound.rest.model.ActivityDtoMapper;
-import com.bernardomg.association.calendar.activity.adapter.outbound.rest.security.ActivityVisibilityAuthorizer;
 import com.bernardomg.association.calendar.activity.domain.filter.ActivityFilter;
 import com.bernardomg.association.calendar.activity.domain.model.Activity;
 import com.bernardomg.association.calendar.activity.usecase.service.ActivityService;
-import com.bernardomg.association.calendar.domain.model.CalendarVisibility;
 import com.bernardomg.framework.security.access.annotation.RequireResourceAuthorization;
-import com.bernardomg.framework.security.access.annotation.Unsecured;
 import com.bernardomg.pagination.domain.Page;
 import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
@@ -60,15 +57,12 @@ public class ActivityController implements ActivityApi {
     /**
      * Activity service.
      */
-    private final ActivityService              service;
+    private final ActivityService service;
 
-    private final ActivityVisibilityAuthorizer visibilityAuthorizer;
-
-    public ActivityController(final ActivityService service, final ActivityVisibilityAuthorizer visibilityAuthorizer) {
+    public ActivityController(final ActivityService service) {
         super();
 
         this.service = service;
-        this.visibilityAuthorizer = visibilityAuthorizer;
     }
 
     @Override
@@ -94,32 +88,28 @@ public class ActivityController implements ActivityApi {
     }
 
     @Override
-    @Unsecured
+    @RequireResourceAuthorization(resource = "ACTIVITY", action = Actions.READ)
     public ActivityPageResponseDto getAllActivities(final Integer page, final Integer size, final List<String> sort,
             final Instant from, final Instant to) {
-        final ActivityFilter               filter;
-        final Pagination                   pagination;
-        final Sorting                      sorting;
-        final Page<Activity>               activities;
-        final Optional<CalendarVisibility> visibility;
+        final ActivityFilter filter;
+        final Pagination     pagination;
+        final Sorting        sorting;
+        final Page<Activity> activities;
 
         pagination = new Pagination(page, size);
         sorting = WebSorting.toSorting(sort);
-        visibility = visibilityAuthorizer.getReadAccess();
-        filter = new ActivityFilter(Optional.ofNullable(from), Optional.ofNullable(to), visibility);
+        filter = new ActivityFilter(Optional.ofNullable(from), Optional.ofNullable(to));
         activities = service.getAll(filter, pagination, sorting);
 
         return ActivityDtoMapper.toResponseDto(activities);
     }
 
     @Override
-    @Unsecured
+    @RequireResourceAuthorization(resource = "ACTIVITY", action = Actions.READ)
     public ActivityResponseDto getOneActivity(final Long number) {
-        final Optional<Activity>           activity;
-        final Optional<CalendarVisibility> visibility;
+        final Optional<Activity> activity;
 
-        visibility = visibilityAuthorizer.getReadAccess();
-        activity = service.getOne(number, visibility);
+        activity = service.getOne(number);
 
         return ActivityDtoMapper.toResponseDto(activity);
     }
