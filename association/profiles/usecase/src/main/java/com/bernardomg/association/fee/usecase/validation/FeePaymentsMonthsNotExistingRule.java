@@ -25,6 +25,8 @@
 package com.bernardomg.association.fee.usecase.validation;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,6 +34,7 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.bernardomg.association.fee.domain.model.Fee;
 import com.bernardomg.association.fee.domain.model.FeePayments;
 import com.bernardomg.association.fee.domain.repository.FeeRepository;
 import com.bernardomg.association.member.domain.model.Member;
@@ -40,8 +43,7 @@ import com.bernardomg.validation.domain.model.FieldFailure;
 import com.bernardomg.validation.validator.FieldRule;
 
 /**
- * Checks the fee's months are not registered. There is an special case, as dates for unpaid fees are ignored, to allow
- * paying those dates.
+ * Checks that each requested month has a registered, unpaid fee.
  */
 public final class FeePaymentsMonthsNotExistingRule implements FieldRule<FeePayments> {
 
@@ -65,19 +67,28 @@ public final class FeePaymentsMonthsNotExistingRule implements FieldRule<FeePaym
     public final Optional<FieldFailure> check(final FeePayments payments) {
         final Optional<FieldFailure> failure;
         final FieldFailure           fieldFailure;
-        final List<Instant>          existing;
+        final List<Instant>          paid    = new ArrayList<>();
+        final List<Instant>          missing = new ArrayList<>();
         final Member                 member;
 
         member = memberRepository.findOne(payments.member())
             .get();
         // TODO: use a single query
-        existing = payments.months()
-            .stream()
-            .filter(date -> feeRepository.existsPaid(member.number(), date))
-            .toList();
-        if (!existing.isEmpty()) {
-            log.error("Dates {} are already registered", existing);
-            fieldFailure = new FieldFailure("existing", "months[]", existing);
+        for (final Instant date : new LinkedHashSet<>(payments.months())) {
+            final Optional<Fee> fee = feeRepository.findOne(member.number(), date);
+            if (fee.isEmpty()) {
+                missing.add(date);
+            } else if (fee.get().paid()) {
+                paid.add(date);
+            }
+        }
+        if (!paid.isEmpty()) {
+            log.error("Fees for dates {} are already paid", paid);
+            fieldFailure = new FieldFailure("existing", "months[]", paid);
+            failure = Optional.of(fieldFailure);
+        } else if (!missing.isEmpty()) {
+            log.error("Fees for dates {} are not registered", missing);
+            fieldFailure = new FieldFailure("missing", "months[]", missing);
             failure = Optional.of(fieldFailure);
         } else {
             failure = Optional.empty();

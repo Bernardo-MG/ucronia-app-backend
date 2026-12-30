@@ -4,7 +4,9 @@ package com.bernardomg.association.fee.member.service.unit;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.assertArg;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.time.Month;
 import java.util.Collection;
@@ -71,6 +73,7 @@ class TestFeeServicePayFees {
         // GIVEN
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.notPaid()));
         given(feeRepository.saveAll(ArgumentMatchers.anyCollection())).willReturn(List.of(Fees.paid()));
         given(messageSource.getMessage(any(), any(), any())).willReturn("", TransactionConstants.DESCRIPTION);
         given(transactionRepository.save(Transactions.toCreate())).willReturn(Transactions.positive());
@@ -113,7 +116,7 @@ class TestFeeServicePayFees {
         // GIVEN
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
-        given(feeRepository.existsPaid(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(true);
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.paid()));
 
         // WHEN
         action = () -> service.payFees(FeesPayments.single());
@@ -132,6 +135,9 @@ class TestFeeServicePayFees {
         // GIVEN
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.notPaid()));
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.NEXT_DATE))
+            .willReturn(Optional.of(Fees.notPaidForMonth(2, Month.MARCH)));
         given(feeRepository.saveAll(ArgumentMatchers.anyCollection()))
             .willReturn(List.of(Fees.paid(), Fees.paidForMonth(Month.MARCH.getValue())));
         given(messageSource.getMessage(any(), any(), any())).willReturn("", TransactionConstants.DESCRIPTION);
@@ -156,7 +162,7 @@ class TestFeeServicePayFees {
         // GIVEN
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
-        given(feeRepository.existsPaid(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(true);
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.paid()));
 
         // WHEN
         action = () -> service.payFees(FeesPayments.multiple());
@@ -165,6 +171,47 @@ class TestFeeServicePayFees {
         failure = new FieldFailure("existing", "months[]", "months[].existing", List.of(FeeConstants.DATE));
 
         ValidationAssertions.assertThatFieldFails(action, failure);
+    }
+
+    @Test
+    @DisplayName("When a fee is not registered, then no payment is recorded")
+    void testPayFees_NotRegistered() {
+        final ThrowingCallable action;
+        final FieldFailure     failure;
+
+        // GIVEN
+        given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
+        given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
+
+        // WHEN
+        action = () -> service.payFees(FeesPayments.single());
+
+        // THEN
+        failure = new FieldFailure("missing", "months[]", "months[].missing", List.of(FeeConstants.DATE));
+        ValidationAssertions.assertThatFieldFails(action, failure);
+        verify(feeRepository, never()).saveAll(any());
+        verifyNoInteractions(transactionRepository, eventEmitter);
+    }
+
+    @Test
+    @DisplayName("When one month is not registered, then the whole payment is rejected")
+    void testPayFees_MultipleDates_OneMissing() {
+        final ThrowingCallable action;
+        final FieldFailure     failure;
+
+        // GIVEN
+        given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
+        given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.notPaid()));
+
+        // WHEN
+        action = () -> service.payFees(FeesPayments.multiple());
+
+        // THEN
+        failure = new FieldFailure("missing", "months[]", "months[].missing", List.of(FeeConstants.NEXT_DATE));
+        ValidationAssertions.assertThatFieldFails(action, failure);
+        verify(feeRepository, never()).saveAll(any());
+        verifyNoInteractions(transactionRepository, eventEmitter);
     }
 
     @Test
@@ -193,6 +240,7 @@ class TestFeeServicePayFees {
         // GIVEN
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.notPaid()));
 
         // WHEN
         action = () -> service.payFees(FeesPayments.paidFuture());
@@ -209,6 +257,7 @@ class TestFeeServicePayFees {
         // GIVEN
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.notPaid()));
         given(feeRepository.saveAll(List.of(Fees.paid()))).willReturn(List.of(Fees.paid()));
         given(messageSource.getMessage(any(), any(), any())).willReturn("", TransactionConstants.DESCRIPTION);
         given(transactionRepository.save(Transactions.toCreate())).willReturn(Transactions.positive());
@@ -230,6 +279,7 @@ class TestFeeServicePayFees {
         // GIVEN
         given(memberRepository.findOne(MemberConstants.NUMBER)).willReturn(Optional.of(Members.active()));
         given(memberRepository.findFeeType(MemberConstants.NUMBER)).willReturn(Optional.of(FeeTypes.positive()));
+        given(feeRepository.findOne(MemberConstants.NUMBER, FeeConstants.DATE)).willReturn(Optional.of(Fees.notPaid()));
         given(feeRepository.saveAll(ArgumentMatchers.anyCollection())).willReturn(List.of(Fees.paid()));
         given(messageSource.getMessage(any(), any(), any())).willReturn("", TransactionConstants.DESCRIPTION);
         given(transactionRepository.save(Transactions.toCreate())).willReturn(Transactions.positive());
