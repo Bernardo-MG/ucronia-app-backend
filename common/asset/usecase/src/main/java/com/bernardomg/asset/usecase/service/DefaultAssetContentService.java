@@ -10,6 +10,8 @@ import com.bernardomg.asset.domain.model.Content;
 import com.bernardomg.asset.domain.repository.AssetRepository;
 import com.bernardomg.asset.domain.repository.ContentRepository;
 
+import jakarta.transaction.Transactional;
+
 public final class DefaultAssetContentService implements AssetContentService {
 
     private final AssetRepository   assetRepository;
@@ -29,6 +31,7 @@ public final class DefaultAssetContentService implements AssetContentService {
     }
 
     @Override
+    @Transactional
     public final Asset getOne(final Long number) {
         return assetRepository.findOne(number)
             .orElseThrow(() -> new AssetNotExistingException(number));

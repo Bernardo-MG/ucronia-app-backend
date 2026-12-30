@@ -63,9 +63,6 @@ import com.bernardomg.pagination.domain.Pagination;
 import com.bernardomg.pagination.domain.Sorting;
 import com.bernardomg.pagination.springframework.SpringPagination;
 
-import jakarta.transaction.Transactional;
-
-@Transactional
 public final class JpaScheduledGameRepository implements ScheduledGameRepository {
 
     /**

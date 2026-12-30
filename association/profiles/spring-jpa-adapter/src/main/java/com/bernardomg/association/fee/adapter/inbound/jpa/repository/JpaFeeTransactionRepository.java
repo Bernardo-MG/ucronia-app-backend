@@ -35,9 +35,6 @@ import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeTransactionEn
 import com.bernardomg.association.fee.domain.model.FeeTransaction;
 import com.bernardomg.association.fee.domain.repository.FeeTransactionRepository;
 
-import jakarta.transaction.Transactional;
-
-@Transactional
 public final class JpaFeeTransactionRepository implements FeeTransactionRepository {
 
     /**

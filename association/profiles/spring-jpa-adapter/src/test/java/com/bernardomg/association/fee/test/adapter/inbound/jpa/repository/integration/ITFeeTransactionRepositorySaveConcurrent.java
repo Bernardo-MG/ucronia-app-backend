@@ -14,8 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.bernardomg.association.TestApplication;
 import com.bernardomg.association.fee.domain.model.FeeTransaction;
@@ -34,10 +36,13 @@ import com.bernardomg.test.annotation.IntegrationTest;
 class ITFeeTransactionRepositorySaveConcurrent {
 
     @Autowired
-    private FeeTransactionRepository repository;
+    private FeeTransactionRepository   repository;
 
     @Autowired
-    private TransactionRepository    transactionRepository;
+    private PlatformTransactionManager transactionManager;
+
+    @Autowired
+    private TransactionRepository      transactionRepository;
 
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -51,6 +56,7 @@ class ITFeeTransactionRepositorySaveConcurrent {
         final Future<FeeTransaction> firstSave;
         final Future<Transaction>    secondSave;
         final List<Long>             indexes;
+        final TransactionTemplate    transaction;
 
         // GIVEN
         first = new FeeTransaction(0L, TransactionConstants.DATE, TransactionConstants.AMOUNT,
@@ -59,16 +65,17 @@ class ITFeeTransactionRepositorySaveConcurrent {
             "Concurrent transaction B");
         barrier = new CyclicBarrier(2);
         executor = Executors.newFixedThreadPool(2);
+        transaction = new TransactionTemplate(transactionManager);
 
         // WHEN
         try (executor) {
             firstSave = executor.submit(() -> {
                 barrier.await(10, TimeUnit.SECONDS);
-                return repository.save(first);
+                return transaction.execute(status -> repository.save(first));
             });
             secondSave = executor.submit(() -> {
                 barrier.await(10, TimeUnit.SECONDS);
-                return transactionRepository.save(second);
+                return transaction.execute(status -> transactionRepository.save(second));
             });
 
             indexes = List.of(firstSave.get(20, TimeUnit.SECONDS)

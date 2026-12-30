@@ -7,7 +7,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.asset.adapter.inbound.jpa.model.AssetFolderEntity;
 import com.bernardomg.asset.adapter.inbound.jpa.model.AssetFolderEntityMapper;
@@ -15,7 +14,6 @@ import com.bernardomg.asset.domain.exception.AssetFolderNotExistingException;
 import com.bernardomg.asset.domain.model.AssetFolder;
 import com.bernardomg.asset.domain.repository.AssetFolderRepository;
 
-@Transactional
 public final class JpaAssetFolderRepository implements AssetFolderRepository {
 
     /**

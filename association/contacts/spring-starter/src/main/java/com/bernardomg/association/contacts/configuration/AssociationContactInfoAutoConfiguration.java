@@ -24,6 +24,8 @@
 
 package com.bernardomg.association.contacts.configuration;
 
+import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -49,7 +51,13 @@ public class AssociationContactInfoAutoConfiguration {
         return WhitelistRoute.of("/contact", HttpMethod.GET, HttpMethod.OPTIONS);
     }
 
-    @Bean(name = "contactSettingsLoader", initMethod = "run")
+    @Bean("contactSettingsInitializer")
+    public SmartInitializingSingleton getContactSettingsInitializer(
+            @Qualifier("contactSettingsLoader") final Runnable loader) {
+        return loader::run;
+    }
+
+    @Bean("contactSettingsLoader")
     public Runnable getContactSettingsLoader(final SettingRepository settingRepository) {
         return new ContactSettingsLoader(settingRepository);
     }

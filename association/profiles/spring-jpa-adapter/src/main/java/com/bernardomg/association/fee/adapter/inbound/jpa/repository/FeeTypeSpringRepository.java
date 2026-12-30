@@ -50,7 +50,6 @@ public interface FeeTypeSpringRepository extends JpaRepository<FeeTypeEntity, Lo
         return findNextAvailableNumber();
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
     @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 9)", nativeQuery = true)
     public Integer lockNumberGeneration();
 

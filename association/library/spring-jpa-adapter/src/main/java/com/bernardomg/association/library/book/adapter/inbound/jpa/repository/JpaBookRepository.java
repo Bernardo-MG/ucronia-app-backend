@@ -30,7 +30,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.BookEntity;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.BookEntityMapper;
@@ -42,7 +41,6 @@ import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.Book
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.model.BookLendingEntityMapper;
 import com.bernardomg.association.library.lending.adapter.inbound.jpa.repository.BookLendingSpringRepository;
 
-@Transactional
 public final class JpaBookRepository implements BookRepository {
 
     /**

@@ -29,7 +29,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.security.user.adapter.inbound.jpa.model.UserAssignedProfileEntity;
 import com.bernardomg.association.security.user.adapter.inbound.jpa.model.UserProfileEntity;
@@ -40,7 +39,6 @@ import com.bernardomg.association.security.user.domain.repository.UserProfileRep
 import com.bernardomg.security.adapter.inbound.jpa.model.user.UserEntity;
 import com.bernardomg.security.domain.user.exception.MissingUsernameException;
 
-@Transactional
 public final class JpaUserProfileRepository implements UserProfileRepository {
 
     /**

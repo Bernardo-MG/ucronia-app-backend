@@ -32,7 +32,6 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MembershipEvolutionMonthEntity;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.MembershipEvolutionMonthEntityMapper;
@@ -41,7 +40,6 @@ import com.bernardomg.association.member.domain.repository.MembershipEvolutionRe
 import com.bernardomg.pagination.domain.Sorting;
 import com.bernardomg.pagination.springframework.SpringSorting;
 
-@Transactional
 public final class JpaMembershipEvolutionRepository implements MembershipEvolutionRepository {
 
     /**

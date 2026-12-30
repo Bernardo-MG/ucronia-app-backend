@@ -32,14 +32,12 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.settings.adapter.inbound.jpa.model.SettingsEntity;
 import com.bernardomg.settings.adapter.inbound.jpa.model.SettingsEntityMapper;
 import com.bernardomg.settings.domain.model.Setting;
 import com.bernardomg.settings.domain.repository.SettingRepository;
 
-@Transactional
 public final class JpaSettingsRepository implements SettingRepository {
 
     /**

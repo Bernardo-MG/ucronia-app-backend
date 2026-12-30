@@ -56,7 +56,6 @@ public interface BookSpringRepository extends JpaRepository<BookEntity, Long> {
             """)
     public boolean isLent(@Param("bookId") final long bookId);
 
-    @Transactional(propagation = Propagation.MANDATORY)
     @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 5)", nativeQuery = true)
     public Integer lockNumberGeneration();
 

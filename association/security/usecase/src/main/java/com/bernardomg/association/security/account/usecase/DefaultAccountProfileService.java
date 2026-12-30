@@ -12,6 +12,9 @@ import com.bernardomg.association.security.user.domain.repository.UserProfileRep
 import com.bernardomg.association.security.user.usecase.service.DefaultUserProfileService;
 import com.bernardomg.security.usecase.session.UsernameInSessionProvider;
 
+import jakarta.transaction.Transactional;
+
+@Transactional
 public final class DefaultAccountProfileService implements AccountProfileService {
 
     /**

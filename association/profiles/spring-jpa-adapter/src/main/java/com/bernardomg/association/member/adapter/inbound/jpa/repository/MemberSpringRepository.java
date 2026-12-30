@@ -124,7 +124,6 @@ public interface MemberSpringRepository
     public Collection<MembershipEvolutionMonthEntity> getMonthlyMembershipEvolution(@Param("from") final Instant from,
             @Param("to") final Instant to, final Sort sort);
 
-    @Transactional(propagation = Propagation.MANDATORY)
     @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 12)", nativeQuery = true)
     public Integer lockNumberGeneration();
 

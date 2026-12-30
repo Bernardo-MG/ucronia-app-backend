@@ -1,13 +1,13 @@
 
 package com.bernardomg.association.test.architecture.test;
 
-import com.bernardomg.association.test.architecture.rule.EntityRules;
 import com.bernardomg.association.test.architecture.rule.SecurityRules;
 import com.bernardomg.framework.testing.architecture.rule.CodingRules;
 import com.bernardomg.framework.testing.architecture.rule.DependencyRules;
 import com.bernardomg.framework.testing.architecture.rule.JpaEntityRules;
 import com.bernardomg.framework.testing.architecture.rule.RepositoryRules;
 import com.bernardomg.framework.testing.architecture.rule.ServiceRules;
+import com.bernardomg.framework.testing.architecture.rule.TransactionalRules;
 import com.bernardomg.framework.testing.architecture.rule.ValidationRules;
 import com.bernardomg.framework.testing.architecture.rule.springframework.SpringControllerRules;
 import com.bernardomg.framework.testing.architecture.rule.springframework.SpringRules;
@@ -28,10 +28,6 @@ class TestArchitectureRules {
     @ArchTest
     static final ArchTests dependencyRules       = ArchTests.in(DependencyRules.class);
 
-    // TODO: merge with JpaEntityRules
-    @ArchTest
-    static final ArchTests entityRules           = ArchTests.in(EntityRules.class);
-
     @ArchTest
     static final ArchTests jpaEntityRules        = ArchTests.in(JpaEntityRules.class);
 
@@ -50,9 +46,8 @@ class TestArchitectureRules {
     @ArchTest
     static final ArchTests springRules           = ArchTests.in(SpringRules.class);
 
-    // TODO: fix so it accepts jakarta annotations
-    // @ArchTest
-    // static final ArchTests transactionalRules = ArchTests.in(TransactionalRules.class);
+    @ArchTest
+    static final ArchTests transactionalRules    = ArchTests.in(TransactionalRules.class);
 
     @ArchTest
     static final ArchTests validationRules       = ArchTests.in(ValidationRules.class);

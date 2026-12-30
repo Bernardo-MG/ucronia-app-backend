@@ -60,7 +60,6 @@ public interface GameSystemSpringRepository extends JpaRepository<GameSystemEnti
         return findNextAvailableNumber();
     }
 
-    @Transactional(propagation = Propagation.MANDATORY)
     @Query(value = "SELECT 1 FROM pg_advisory_xact_lock(1128352844, 7)", nativeQuery = true)
     public Integer lockNumberGeneration();
 

@@ -36,7 +36,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.member.adapter.inbound.jpa.model.PaidMembership;
 import com.bernardomg.association.member.adapter.inbound.jpa.model.PublicMemberEntity;
@@ -51,7 +50,6 @@ import com.bernardomg.pagination.domain.Sorting;
 import com.bernardomg.pagination.domain.Sorting.Property;
 import com.bernardomg.pagination.springframework.SpringPagination;
 
-@Transactional
 public final class JpaPublicMemberRepository implements PublicMemberRepository {
 
     /**

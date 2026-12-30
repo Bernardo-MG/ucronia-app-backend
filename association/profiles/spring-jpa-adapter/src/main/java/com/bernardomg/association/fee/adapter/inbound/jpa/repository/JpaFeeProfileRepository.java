@@ -29,14 +29,12 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.fee.adapter.inbound.jpa.model.FeeProfileEntityMapper;
 import com.bernardomg.association.fee.domain.model.FeeProfile;
 import com.bernardomg.association.fee.domain.repository.FeeProfileRepository;
 import com.bernardomg.association.profile.adapter.inbound.jpa.model.ProfileEntity;
 
-@Transactional
 public final class JpaFeeProfileRepository implements FeeProfileRepository {
 
     /**

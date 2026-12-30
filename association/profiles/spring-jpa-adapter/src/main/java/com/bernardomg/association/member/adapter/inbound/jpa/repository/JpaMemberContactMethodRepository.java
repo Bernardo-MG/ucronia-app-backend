@@ -26,12 +26,10 @@ package com.bernardomg.association.member.adapter.inbound.jpa.repository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bernardomg.association.member.domain.repository.MemberContactMethodRepository;
 import com.bernardomg.association.profile.adapter.inbound.jpa.repository.ContactMethodSpringRepository;
 
-@Transactional
 public final class JpaMemberContactMethodRepository implements MemberContactMethodRepository {
 
     /**

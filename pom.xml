@@ -196,7 +196,7 @@
       <bernardomg.framework.event.version>1.0.3</bernardomg.framework.event.version>
       <bernardomg.framework.pagination.version>1.0.2</bernardomg.framework.pagination.version>
       <bernardomg.framework.security.access.version>1.0.0</bernardomg.framework.security.access.version>
-      <bernardomg.framework.test.architecture>1.0.8</bernardomg.framework.test.architecture>
+      <bernardomg.framework.test.architecture>1.0.11</bernardomg.framework.test.architecture>
       <bernardomg.framework.validation.version>0.2.5</bernardomg.framework.validation.version>
       <bernardomg.framework.version>0.7.0</bernardomg.framework.version>
       <bernardomg.framework.security.version>0.15.24</bernardomg.framework.security.version>
