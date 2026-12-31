@@ -24,16 +24,16 @@
 
 package com.bernardomg.association.contacts.configuration;
 
-import org.springframework.beans.factory.SmartInitializingSingleton;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.http.HttpMethod;
 
-import com.bernardomg.association.contacts.usecase.loader.ContactSettingsLoader;
 import com.bernardomg.association.contacts.usecase.service.ContactInfoService;
+import com.bernardomg.association.contacts.usecase.service.ContactSettingsLoaderService;
 import com.bernardomg.association.contacts.usecase.service.DefaultContactInfoService;
+import com.bernardomg.association.contacts.usecase.service.DefaultContactSettingsLoaderService;
 import com.bernardomg.security.springframework.web.whitelist.WhitelistRoute;
 import com.bernardomg.settings.domain.repository.SettingRepository;
 
@@ -51,15 +51,14 @@ public class AssociationContactInfoAutoConfiguration {
         return WhitelistRoute.of("/contact", HttpMethod.GET, HttpMethod.OPTIONS);
     }
 
-    @Bean("contactSettingsInitializer")
-    public SmartInitializingSingleton getContactSettingsInitializer(
-            @Qualifier("contactSettingsLoader") final Runnable loader) {
-        return loader::run;
+    @Bean("contactSettingsLoader")
+    public ApplicationRunner getContactSettingsLoader(final ContactSettingsLoaderService service) {
+        return arguments -> service.load();
     }
 
-    @Bean("contactSettingsLoader")
-    public Runnable getContactSettingsLoader(final SettingRepository settingRepository) {
-        return new ContactSettingsLoader(settingRepository);
+    @Bean("contactSettingsLoaderService")
+    public ContactSettingsLoaderService getContactSettingsLoaderService(final SettingRepository settingRepository) {
+        return new DefaultContactSettingsLoaderService(settingRepository);
     }
 
 }
