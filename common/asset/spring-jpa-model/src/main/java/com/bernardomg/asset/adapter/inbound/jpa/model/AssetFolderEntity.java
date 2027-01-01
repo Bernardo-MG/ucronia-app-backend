@@ -36,7 +36,7 @@ public class AssetFolderEntity implements Serializable {
     @Column(nullable = false, length = 100)
     private String            name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private Long              number;
 
     @ManyToOne(fetch = FetchType.LAZY)

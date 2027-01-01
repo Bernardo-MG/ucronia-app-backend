@@ -153,9 +153,7 @@ public final class JpaContactMethodRepository implements ContactMethodRepository
 
         created = contactMethodSpringRepository.save(entity);
 
-        saved = contactMethodSpringRepository.findByNumber(created.getNumber())
-            .map(ContactMethodEntityMapper::toDomain)
-            .get();
+        saved = ContactMethodEntityMapper.toDomain(created);
 
         log.debug("Saved contact method {}", saved);
 

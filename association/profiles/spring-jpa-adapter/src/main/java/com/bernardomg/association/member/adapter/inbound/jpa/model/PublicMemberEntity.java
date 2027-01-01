@@ -27,23 +27,23 @@ public class PublicMemberEntity implements Serializable {
     @Column(name = "active", table = "members", nullable = false)
     private Boolean           active;
 
-    @Column(name = "first_name", table = "profiles", nullable = false)
+    @Column(name = "first_name", table = "profiles", nullable = false, length = 50)
     private String            firstName;
 
     @Id
     @Column(name = "id", table = "members", nullable = false, unique = true)
     private Long              id;
 
-    @Column(name = "last_name", table = "profiles")
+    @Column(name = "last_name", table = "profiles", length = 50)
     private String            lastName;
 
-    @Column(name = "member_number", table = "members")
+    @Column(name = "member_number", table = "members", unique = true)
     private Long              memberNumber;
 
-    @Column(name = "nickname", table = "profiles")
+    @Column(name = "nickname", table = "profiles", length = 50)
     private String            nickname;
 
-    @Column(name = "number", table = "profiles")
+    @Column(name = "number", table = "profiles", unique = true)
     private Long              number;
 
     @Column(name = "renew_membership", table = "members", nullable = false)

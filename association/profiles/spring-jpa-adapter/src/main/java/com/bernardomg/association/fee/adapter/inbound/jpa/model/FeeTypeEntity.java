@@ -52,10 +52,10 @@ public class FeeTypeEntity implements Serializable {
     @Column(name = "id", nullable = false, unique = true)
     private Long              id;
 
-    @Column(name = "name")
+    @Column(name = "name", unique = true, length = 50)
     private String            name;
 
-    @Column(name = "number")
+    @Column(name = "number", unique = true)
     private Long              number;
 
     public Float getAmount() {

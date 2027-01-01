@@ -24,6 +24,7 @@
 
 package com.bernardomg.settings.adapter.inbound.jpa.repository;
 
+import java.util.Collection;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -33,6 +34,8 @@ import com.bernardomg.settings.adapter.inbound.jpa.model.SettingsEntity;
 public interface SettingsSpringRepository extends JpaRepository<SettingsEntity, Long> {
 
     public boolean existsByCode(final String code);
+
+    public Collection<SettingsEntity> findAllByCodeIn(final Collection<String> codes);
 
     public Optional<SettingsEntity> findByCode(final String code);
 

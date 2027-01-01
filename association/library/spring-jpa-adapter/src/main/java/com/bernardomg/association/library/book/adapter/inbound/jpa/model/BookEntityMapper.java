@@ -24,6 +24,7 @@
 
 package com.bernardomg.association.library.book.adapter.inbound.jpa.model;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -142,6 +143,36 @@ public final class BookEntityMapper {
         name = new Name(entity.getFirstName(), entity.getLastName(), Optional.ofNullable(entity.getNickname()));
 
         return new Donor(entity.getNumber(), name);
+    }
+
+    public static final void updateRelationships(final BookEntity entity, final Collection<AuthorEntity> authors,
+            final Collection<PublisherEntity> publishers, final Collection<DonorEntity> donors) {
+        if (entity.getAuthors() == null) {
+            entity.setAuthors(new ArrayList<>(authors));
+        } else if (!new ArrayList<>(entity.getAuthors()).equals(new ArrayList<>(authors))) {
+            entity.getAuthors()
+                .clear();
+            entity.getAuthors()
+                .addAll(authors);
+        }
+
+        if (entity.getPublishers() == null) {
+            entity.setPublishers(new ArrayList<>(publishers));
+        } else if (!new ArrayList<>(entity.getPublishers()).equals(new ArrayList<>(publishers))) {
+            entity.getPublishers()
+                .clear();
+            entity.getPublishers()
+                .addAll(publishers);
+        }
+
+        if (entity.getDonors() == null) {
+            entity.setDonors(new ArrayList<>(donors));
+        } else if (!new ArrayList<>(entity.getDonors()).equals(new ArrayList<>(donors))) {
+            entity.getDonors()
+                .clear();
+            entity.getDonors()
+                .addAll(donors);
+        }
     }
 
     private static final AuditUser toAuditDomain(final AuditUserEntity user) {

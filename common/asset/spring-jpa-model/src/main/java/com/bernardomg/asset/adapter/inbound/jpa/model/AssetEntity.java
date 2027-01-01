@@ -53,7 +53,7 @@ public class AssetEntity implements Serializable {
     @Column(name = "name", nullable = false, length = 100)
     private String            name;
 
-    @Column(name = "number", nullable = false)
+    @Column(name = "number", nullable = false, unique = true)
     private Long              number;
 
     @Column(name = "public_access", nullable = false)

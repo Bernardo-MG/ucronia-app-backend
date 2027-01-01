@@ -45,7 +45,7 @@ public class KeyEntity implements Serializable {
     @Column(name = "available", nullable = false)
     private Boolean           available;
 
-    @Column(name = "description", nullable = false)
+    @Column(name = "description", nullable = false, length = 250)
     private String            description;
 
     @Id

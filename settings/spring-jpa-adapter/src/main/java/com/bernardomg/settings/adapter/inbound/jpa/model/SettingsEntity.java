@@ -51,7 +51,7 @@ public class SettingsEntity implements Serializable {
     @Embedded
     private AuditMetadata     audit            = new AuditMetadata();
 
-    @Column(name = "code", nullable = false)
+    @Column(name = "code", nullable = false, unique = true, length = 60)
     private String            code;
 
     @Id
@@ -59,10 +59,10 @@ public class SettingsEntity implements Serializable {
     @Column(name = "id", nullable = false, unique = true)
     private Long              id;
 
-    @Column(name = "value_type", nullable = false)
+    @Column(name = "value_type", nullable = false, length = 60)
     private String            type;
 
-    @Column(name = "config_value", nullable = false)
+    @Column(name = "config_value", nullable = false, length = 300)
     private String            value;
 
     public AuditMetadata getAudit() {

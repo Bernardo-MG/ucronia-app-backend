@@ -87,10 +87,10 @@ public abstract class BookEntity implements Serializable {
     @Column(name = "id", nullable = false, unique = true)
     private Long                        id;
 
-    @Column(name = "isbn", nullable = false)
+    @Column(name = "isbn", nullable = false, length = 17)
     private String                      isbn;
 
-    @Column(name = "language", nullable = false)
+    @Column(name = "language", nullable = false, length = 15)
     private String                      language;
 
     @Column(name = "number", nullable = false, unique = true)
@@ -105,13 +105,13 @@ public abstract class BookEntity implements Serializable {
             inverseJoinColumns = { @JoinColumn(name = "publisher_id", referencedColumnName = "id") })
     private Collection<PublisherEntity> publishers;
 
-    @Column(name = "subtitle", nullable = false)
+    @Column(name = "subtitle", nullable = false, length = 100)
     private String                      subtitle;
 
-    @Column(name = "supertitle", nullable = false)
+    @Column(name = "supertitle", nullable = false, length = 100)
     private String                      supertitle;
 
-    @Column(name = "title", nullable = false)
+    @Column(name = "title", nullable = false, length = 100)
     private String                      title;
 
     public AuditMetadata getAudit() {

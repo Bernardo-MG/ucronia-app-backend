@@ -23,7 +23,7 @@ import com.bernardomg.test.annotation.IntegrationTest;
 
 @IntegrationTest
 @SpringBootTest(classes = TestApplication.class)
-@DisplayName("SettingRepository - saveAll")
+@DisplayName("JpaSettingsRepository - saveAll")
 class ITSettingRepositorySaveAll {
 
     @Autowired
@@ -92,6 +92,54 @@ class ITSettingRepositorySaveAll {
         Assertions.assertThat(created)
             .as("When no data is received, then nothing is saved")
             .isEmpty();
+    }
+
+    @Test
+    @DisplayName("When a batch contains an existing and a new setting, then both settings are persisted")
+    @CleanSetting
+    @IntegerSetting
+    void testSaveAll_ExistingAndNew_Persisted() {
+        final Setting                    existing;
+        final Setting                    added;
+        final Collection<SettingsEntity> persisted;
+
+        // GIVEN
+        existing = Settings.floatValue();
+        added = Settings.first();
+
+        // WHEN
+        repository.saveAll(List.of(existing, added));
+
+        // THEN
+        persisted = settingSpringRepository.findAll();
+
+        Assertions.assertThat(persisted)
+            .as("The updated and the new setting are persisted")
+            .extracting(SettingsEntity::getValue)
+            .containsExactlyInAnyOrder(existing.value(), added.value());
+    }
+
+    @Test
+    @DisplayName("When a batch contains an existing and a new setting, then both settings are returned")
+    @CleanSetting
+    @IntegerSetting
+    void testSaveAll_ExistingAndNew_Returned() {
+        final Setting             existing;
+        final Setting             added;
+        final Collection<Setting> saved;
+
+        // GIVEN
+        existing = Settings.floatValue();
+        added = Settings.first();
+
+        // WHEN
+        saved = repository.saveAll(List.of(existing, added));
+
+        // THEN
+        Assertions.assertThat(saved)
+            .as("Both the updated and the new setting are returned")
+            .extracting(Setting::code)
+            .containsExactly(existing.code(), added.code());
     }
 
     @Test

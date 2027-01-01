@@ -26,8 +26,10 @@ package com.bernardomg.settings.adapter.inbound.jpa.repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -140,13 +142,25 @@ public final class JpaSettingsRepository implements SettingRepository {
 
     @Override
     public final Collection<Setting> saveAll(final Collection<Setting> settings) {
-        final List<SettingsEntity> entities;
-        final List<Setting>        saved;
+        final Collection<String>          codes;
+        final Map<String, SettingsEntity> existing;
+        final List<SettingsEntity>        entities;
+        final List<Setting>               saved;
 
         log.trace("Saving settings {}", settings);
 
+        codes = settings.stream()
+            .map(Setting::code)
+            .distinct()
+            .toList();
+        existing = settingSpringRepository.findAllByCodeIn(codes)
+            .stream()
+            .collect(Collectors.toMap(SettingsEntity::getCode, entity -> entity));
+
         entities = settings.stream()
-            .map(this::toEntity)
+            .map(setting -> Optional.ofNullable(existing.get(setting.code()))
+                .map(entity -> SettingsEntityMapper.toEntity(setting, entity))
+                .orElseGet(() -> SettingsEntityMapper.toEntity(setting)))
             .toList();
 
         saved = settingSpringRepository.saveAll(entities)
@@ -160,17 +174,9 @@ public final class JpaSettingsRepository implements SettingRepository {
     }
 
     private final SettingsEntity toEntity(final Setting setting) {
-        final Optional<SettingsEntity> existing;
-        final SettingsEntity           entity;
-
-        existing = settingSpringRepository.findByCode(setting.code());
-        if (existing.isPresent()) {
-            entity = SettingsEntityMapper.toEntity(setting, existing.get());
-        } else {
-            entity = SettingsEntityMapper.toEntity(setting);
-        }
-
-        return entity;
+        return settingSpringRepository.findByCode(setting.code())
+            .map(existing -> SettingsEntityMapper.toEntity(setting, existing))
+            .orElseGet(() -> SettingsEntityMapper.toEntity(setting));
     }
 
 }

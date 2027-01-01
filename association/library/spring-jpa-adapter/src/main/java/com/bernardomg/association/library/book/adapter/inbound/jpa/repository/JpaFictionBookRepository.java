@@ -42,6 +42,7 @@ import com.bernardomg.association.library.author.adapter.inbound.jpa.model.Autho
 import com.bernardomg.association.library.author.adapter.inbound.jpa.repository.AuthorSpringRepository;
 import com.bernardomg.association.library.author.domain.exception.MissingAuthorException;
 import com.bernardomg.association.library.author.domain.model.Author;
+import com.bernardomg.association.library.book.adapter.inbound.jpa.model.BookEntityMapper;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.DonorEntity;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.FictionBookEntity;
 import com.bernardomg.association.library.book.adapter.inbound.jpa.model.FictionBookEntityMapper;
@@ -361,9 +362,7 @@ public final class JpaFictionBookRepository implements FictionBookRepository {
         } else {
             entity.setDonationDate(null);
         }
-        entity.setAuthors(authors);
-        entity.setPublishers(publishers);
-        entity.setDonors(donors);
+        BookEntityMapper.updateRelationships(entity, authors, publishers, donors);
 
         return entity;
     }

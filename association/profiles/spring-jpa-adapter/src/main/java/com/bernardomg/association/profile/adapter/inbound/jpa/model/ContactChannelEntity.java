@@ -51,7 +51,7 @@ public class ContactChannelEntity implements Serializable {
     @JoinColumn(name = "contact_method_id", nullable = false)
     private ContactMethodEntity contactMethod;
 
-    @Column(name = "detail", nullable = false)
+    @Column(name = "detail", nullable = false, length = 50)
     private String              detail;
 
     @Id

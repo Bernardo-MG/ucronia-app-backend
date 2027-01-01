@@ -60,7 +60,7 @@ public class ProfileEntity implements Serializable {
     @Transient
     private static final long                serialVersionUID = 1328776989450853491L;
 
-    @Column(name = "address")
+    @Column(name = "address", length = 250)
     private String                           address;
 
     @Embedded
@@ -69,14 +69,14 @@ public class ProfileEntity implements Serializable {
     @Column(name = "birth_date")
     private Instant                          birthDate;
 
-    @Column(name = "comments")
+    @Column(name = "comments", length = 250)
     private String                           comments;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "profile_id", nullable = false)
     private Collection<ContactChannelEntity> contactChannels;
 
-    @Column(name = "first_name", nullable = false)
+    @Column(name = "first_name", nullable = false, length = 50)
     private String                           firstName;
 
     @Id
@@ -84,16 +84,16 @@ public class ProfileEntity implements Serializable {
     @Column(name = "id", nullable = false, unique = true)
     private Long                             id;
 
-    @Column(name = "identifier")
+    @Column(name = "identifier", length = 15)
     private String                           identifier;
 
-    @Column(name = "last_name")
+    @Column(name = "last_name", length = 50)
     private String                           lastName;
 
-    @Column(name = "nickname")
+    @Column(name = "nickname", length = 50)
     private String                           nickname;
 
-    @Column(name = "number")
+    @Column(name = "number", unique = true)
     private Long                             number;
 
     @JdbcTypeCode(SqlTypes.JSON)
