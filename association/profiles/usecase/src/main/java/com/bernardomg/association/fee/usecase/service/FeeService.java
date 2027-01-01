@@ -45,8 +45,7 @@ import com.bernardomg.pagination.domain.Sorting;
 public interface FeeService {
 
     /**
-     * Pays fees for a member. This creates the fees for the received months, and registers a payment on the received
-     * date.
+     * Registers an unpaid fee for the given member and month.
      *
      * @param month
      *            fee month
@@ -101,11 +100,10 @@ public interface FeeService {
     public YearsRange getRange();
 
     /**
-     * Pays fees for a member. This creates the fees for the received months, and registers a payment on the received
-     * date.
+     * Pays a member's registered, unpaid fees. All requested months must be eligible before a payment is recorded.
      *
      * @param feesPayments
-     *            data to create new fees
+     *            member, fee months and payment date
      * @return all the paid fees
      */
     public Collection<Fee> payFees(final FeePayments feesPayments);
